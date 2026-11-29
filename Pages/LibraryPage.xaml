@@ -400,9 +400,9 @@
                     Stroke="{StaticResource QC_CardBorder}"
                     StrokeThickness="1"
                     StrokeShape="RoundRectangle 22"
-                    Padding="16,14,16,14">
+                    Padding="16,10,16,10">
                 <ScrollView BackgroundColor="Transparent">
-                    <VerticalStackLayout Spacing="8">
+                    <VerticalStackLayout Spacing="6">
 
                         <Label x:Name="FormTitle" Text="New ingredient" Style="{StaticResource QC_H2}" />
 
@@ -522,7 +522,7 @@
                                     Direction="Row"
                                     Wrap="Wrap"
                                     JustifyContent="Start"
-                                    AlignItems="Start"
+                                    AlignItems="Center"
                                     AlignContent="Start" />
 
                         <Grid ColumnDefinitions="*,*" ColumnSpacing="10"

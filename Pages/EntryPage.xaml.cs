@@ -703,12 +703,6 @@ public partial class EntryPage : ContentPage
 
         var name = _editEntry.SnapshotName;
 
-        var confirmed = await DisplayAlert(
-            "Delete this entry?",
-            $"Remove {name} from this day's log. This cannot be undone.",
-            "Delete", "Cancel");
-
-        if (!confirmed) return;
 
         try
         {

@@ -1263,10 +1263,10 @@ public partial class LibraryPage : ContentPage
         // Pencil chip last: a shortcut into the label manager without leaving the form.
         var pencil = new Border
             {
-                WidthRequest = 28,
-                HeightRequest = 28,
+                WidthRequest = 30,
+                HeightRequest = 30,
                 StrokeThickness = 1,
-                StrokeShape = new Microsoft.Maui.Controls.Shapes.RoundRectangle { CornerRadius = 14 },
+                StrokeShape = new Microsoft.Maui.Controls.Shapes.RoundRectangle { CornerRadius = 15 },
                 Padding = new Thickness(0),
                 Margin = new Thickness(0, 0, 4, 4),
                 BackgroundColor = Color.FromArgb("#E7F1FB"),
@@ -1274,8 +1274,8 @@ public partial class LibraryPage : ContentPage
                 Content = new Image
                 {
                     Source = "pencil.png",
-                    WidthRequest = 17,
-                    HeightRequest = 17,
+                    WidthRequest = 18,
+                    HeightRequest = 18,
                     Aspect = Aspect.AspectFit,
                     HorizontalOptions = LayoutOptions.Center,
                     VerticalOptions = LayoutOptions.Center
