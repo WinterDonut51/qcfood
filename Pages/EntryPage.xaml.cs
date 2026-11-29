@@ -1,0 +1,726 @@
+using System.Collections.ObjectModel;
+using System.Globalization;
+using QCFood.Charts;
+using QCFood.Controls;
+using QCFood.Data;
+using QCFood.Models;
+using QCFood.Services;
+using QCFood.ViewModels;
+
+namespace QCFood.Pages;
+
+public partial class EntryPage : ContentPage
+{
+    private static readonly Color BarGreen = Color.FromArgb("#12B76A");
+    private static readonly Color BarRed = Color.FromArgb("#D32F2F");
+
+    private readonly LibraryService _library = new();
+    private readonly LogService _log = new();
+    private readonly TargetService _targets = new();
+    private readonly AppSettings _settings = AppSettings.Instance;
+
+    private readonly ProgressBarDrawable _energyBar = new();
+    private readonly ProgressBarDrawable _proteinBar = new();
+
+    private CancellationTokenSource? _toastCts;
+
+    private FoodLogEntry? _editEntry;
+    private FoodItem? _editFood;
+    private bool _editCooked;
+    private MealCategory _editMeal;
+
+    private DateTime _viewDate = DateTime.Today;
+    private DateTime _calendarMonth = DateTime.Today;
+
+    private DateTime _lastDayChange = DateTime.MinValue;
+
+    private NutritionTotals _totals = NutritionTotals.Zero;
+    private DailyTargets _goals = DailyTargets.Empty;
+
+    private readonly Dictionary<DateTime, (List<FoodLogEntry> Entries, NutritionTotals Totals)> _dayCache = new();
+    private readonly Dictionary<DateTime, DailyTargets> _goalCache = new();
+    private HashSet<int> _liveFoodIds = new();
+
+    public ObservableCollection<MealSection> MealSections { get; } = new();
+
+    public string DayTitle { get; private set; } = "Today";
+    public string DateLine { get; private set; } = string.Empty;
+    public string EnergyLine { get; private set; } = string.Empty;
+    public string ProteinLine { get; private set; } = string.Empty;
+    public bool CanGoForward { get; private set; }
+
+    public EntryPage()
+    {
+        InitializeComponent();
+        BindingContext = this;
+
+        EnergyBar.Drawable = _energyBar;
+        ProteinBar.Drawable = _proteinBar;
+
+        EnergyBar.SizeChanged += (_, _) => EnergyBar.Invalidate();
+        ProteinBar.SizeChanged += (_, _) => ProteinBar.Invalidate();
+    }
+
+    protected override async void OnAppearing()
+    {
+        base.OnAppearing();
+
+        var pending = DateContext.Take();
+        if (pending is not null) _viewDate = pending.Value;
+
+        try
+        {
+            await QcDatabase.Instance.InitializeAsync();
+
+            _liveFoodIds = await _library.GetFoodIdSetAsync();
+            await PrefetchAsync();
+
+            await RefreshAsync();
+
+            var toast = InsertContext.TakeToast();
+            if (toast is not null) ShowToast(toast);
+        }
+        catch (Exception ex)
+        {
+            await DisplayAlert("Database error", ex.ToString(), "OK");
+        }
+    }
+
+    protected override bool OnBackButtonPressed()
+    {
+        if (CalendarOverlay.IsVisible)
+        {
+            CalendarOverlay.IsVisible = false;
+            Unblur();
+            return true;
+        }
+
+        if (EditOverlay.IsVisible)
+        {
+            _ = CloseEditSheetAsync();
+            return true;
+        }
+
+        if (_viewDate.Date != DateTime.Today)
+        {
+            _ = GoToDayAsync(0, DateTime.Today);
+            return true;
+        }
+
+        return true;
+    }
+
+    // ===================== Cache =====================
+
+    private async Task PrefetchAsync()
+    {
+        _dayCache.Clear();
+        _goalCache.Clear();
+
+        var today = DateTime.Today;
+        var start = today.AddDays(-7);
+
+        var entries = await _log.GetRangeEntriesAsync(start, 8);
+        var goals = await _targets.GetRangeAsync(start, 8);
+
+        for (var i = 0; i <= 7; i++)
+        {
+            var day = start.AddDays(i);
+            var list = entries.TryGetValue(day, out var found) ? found : new List<FoodLogEntry>();
+
+            var totals = NutritionTotals.Zero;
+            foreach (var entry in list)
+                totals += new NutritionTotals(
+                    entry.CalculatedKj, entry.CalculatedProtein, entry.CalculatedFat, entry.CalculatedCarbs);
+
+            _dayCache[day] = (list, totals);
+            _goalCache[day] = goals.TryGetValue(day, out var goal) ? goal : DailyTargets.Empty;
+        }
+    }
+
+    private async Task<(List<FoodLogEntry> Entries, NutritionTotals Totals)> GetDayAsync(DateTime day)
+    {
+        if (_dayCache.TryGetValue(day.Date, out var cached)) return cached;
+
+        var entries = await _log.GetDayEntriesAsync(day);
+        var totals = await _log.GetDayTotalsAsync(day);
+
+        var bundle = (entries, totals);
+        _dayCache[day.Date] = bundle;
+
+        return bundle;
+    }
+
+    private async Task<DailyTargets> GetGoalsAsync(DateTime day)
+    {
+        if (_goalCache.TryGetValue(day.Date, out var cached)) return cached;
+
+        var goals = await _targets.GetForDayAsync(day);
+        _goalCache[day.Date] = goals;
+
+        return goals;
+    }
+
+    private void Invalidate(DateTime day)
+    {
+        _dayCache.Remove(day.Date);
+        _goalCache.Remove(day.Date);
+    }
+
+    // ===================== Blur =====================
+
+    private void Blur() => BlurBackdrop.Set(PageContent, true);
+
+    private void Unblur() => BlurBackdrop.Set(PageContent, false);
+
+    // ===================== Render =====================
+
+    private async Task RefreshAsync()
+    {
+        var today = DateTime.Today;
+        var isToday = _viewDate.Date == today;
+
+        var (entries, totals) = await GetDayAsync(_viewDate);
+        var goals = await GetGoalsAsync(_viewDate);
+
+        _totals = totals;
+        _goals = goals;
+
+        BuildMealSections(entries, isToday);
+
+        DayTitle = isToday
+            ? "Today"
+            : _viewDate.Date == today.AddDays(-1)
+                ? "Yesterday"
+                : _viewDate.ToString("dddd");
+
+        DateLine = _viewDate.ToString("d MMMM yyyy");
+        CanGoForward = !isToday;
+
+        EnergyLine = goals.EnergyKj > 0
+            ? $"{totals.Kj:N0} / {goals.EnergyKj:N0} kJ"
+            : $"{totals.Kj:N0} kJ";
+
+        ProteinLine = goals.ProteinG > 0
+            ? $"{totals.Protein:N0} / {goals.ProteinG:N0} g protein"
+            : $"{totals.Protein:N0} g protein";
+
+        var hasKey = await _settings.HasAiKeyAsync();
+        Fab.BackgroundColor = hasKey
+            ? Color.FromArgb("#0072CE")
+            : Color.FromArgb("#C3CDD8");
+
+        OnPropertyChanged(nameof(DayTitle));
+        OnPropertyChanged(nameof(DateLine));
+        OnPropertyChanged(nameof(CanGoForward));
+        OnPropertyChanged(nameof(EnergyLine));
+        OnPropertyChanged(nameof(ProteinLine));
+
+        PaintBars();
+    }
+
+    private void PaintBars()
+    {
+        void Paint(ProgressBarDrawable bar, GraphicsView host, double value, double target)
+        {
+            if (target <= 0)
+            {
+                bar.Fraction = 0;
+                host.Invalidate();
+                return;
+            }
+
+            bar.Fraction = Math.Clamp(value / target, 0, 1);
+            bar.Fill = value > target ? BarRed : BarGreen;
+            host.Invalidate();
+        }
+
+        Paint(_energyBar, EnergyBar, _totals.Kj, _goals.EnergyKj);
+        Paint(_proteinBar, ProteinBar, _totals.Protein, _goals.ProteinG);
+    }
+
+    private void BuildMealSections(List<FoodLogEntry> entries, bool isToday)
+    {
+        MealSections.Clear();
+
+        var order = new[] { MealCategory.Breakfast, MealCategory.Lunch, MealCategory.Dinner };
+
+        foreach (var meal in order)
+        {
+            var mealEntries = entries.Where(x => x.MealCategory == meal).ToList();
+
+            var kj = mealEntries.Sum(x => x.CalculatedKj);
+            var protein = mealEntries.Sum(x => x.CalculatedProtein);
+
+            var section = new MealSection
+            {
+                Meal = meal,
+                Title = meal.ToString(),
+                TotalsLine = mealEntries.Count == 0
+                    ? string.Empty
+                    : $"{kj:N0} kJ / {protein:N0} g protein",
+                CanAddFood = isToday
+            };
+
+            foreach (var row in LogRow.BuildGrouped(mealEntries, !isToday, _liveFoodIds))
+                section.Rows.Add(row);
+
+            MealSections.Add(section);
+        }
+    }
+
+    // ===================== Day navigation =====================
+
+    private bool AcceptDayChange()
+    {
+        var now = DateTime.UtcNow;
+
+        if ((now - _lastDayChange).TotalMilliseconds < 200) return false;
+
+        _lastDayChange = now;
+        return true;
+    }
+
+    private async void OnPrevDayTapped(object sender, TappedEventArgs e) => await GoToDayAsync(-1);
+
+    private async void OnNextDayTapped(object sender, TappedEventArgs e) => await GoToDayAsync(1);
+
+    private async void OnSwipePreviousDay(object sender, SwipedEventArgs e) => await GoToDayAsync(-1);
+
+    private async void OnSwipeNextDay(object sender, SwipedEventArgs e) => await GoToDayAsync(1);
+
+    private async Task GoToDayAsync(int offset, DateTime? absolute = null)
+    {
+        if (!AcceptDayChange()) return;
+
+        var target = absolute ?? _viewDate.AddDays(offset);
+
+        if (target.Date > DateTime.Today) return;
+        if (target.Date == _viewDate.Date) return;
+
+        _viewDate = target.Date;
+        await RefreshAsync();
+    }
+
+    // ===================== Calendar =====================
+
+    private async void OnOpenCalendar(object sender, TappedEventArgs e)
+    {
+        _calendarMonth = new DateTime(_viewDate.Year, _viewDate.Month, 1);
+
+        // Card first, then fill it: opening should feel instant.
+        CalendarOverlay.IsVisible = true;
+        Blur();
+
+        await RenderCalendarAsync();
+    }
+
+    private async void OnPrevMonth(object sender, TappedEventArgs e)
+    {
+        _calendarMonth = _calendarMonth.AddMonths(-1);
+        await RenderCalendarAsync();
+    }
+
+    private async void OnNextMonth(object sender, TappedEventArgs e)
+    {
+        _calendarMonth = _calendarMonth.AddMonths(1);
+        await RenderCalendarAsync();
+    }
+
+    private void OnCalendarCloseClicked(object sender, EventArgs e)
+    {
+        CalendarOverlay.IsVisible = false;
+        Unblur();
+    }
+
+    private async void OnCalendarTodayClicked(object sender, EventArgs e)
+    {
+        CalendarOverlay.IsVisible = false;
+        Unblur();
+
+        if (_viewDate.Date == DateTime.Today) return;
+
+        _viewDate = DateTime.Today;
+        await RefreshAsync();
+    }
+
+    private async Task RenderCalendarAsync()
+    {
+        CalendarMonthLabel.Text = _calendarMonth.ToString("MMMM yyyy");
+
+        await CalendarBuilder.BuildAsync(
+            CalendarGrid,
+            _calendarMonth,
+            _log,
+            _targets,
+            _settings.WeekStart,
+            _viewDate,
+            DateTime.Today,
+            OnCalendarDayPicked);
+    }
+
+    private async void OnCalendarDayPicked(DateTime date)
+    {
+        CalendarOverlay.IsVisible = false;
+        Unblur();
+
+        if (date.Date > DateTime.Today) return;
+
+        _viewDate = date.Date;
+        await RefreshAsync();
+    }
+
+    // ===================== Row actions =====================
+
+    private async void OnCopyRowTapped(object sender, TappedEventArgs e)
+    {
+        if (sender is not BindableObject { BindingContext: LogRow row }) return;
+        if (row.FirstEntryId <= 0) return;
+
+        try
+        {
+            var copied = await _log.CopyEntryToTodayAsync(row.FirstEntryId);
+
+            Invalidate(DateTime.Today);
+
+            ShowToast(copied
+                ? $"Added {row.Name} to today"
+                : "Could not copy that entry");
+        }
+        catch (Exception ex)
+        {
+            await DisplayAlert("Could not copy", ex.Message, "OK");
+        }
+    }
+
+    private async void OnAddFoodTapped(object sender, TappedEventArgs e)
+    {
+        if (sender is not BindableObject { BindingContext: MealSection section })
+            return;
+
+        InsertContext.Set(section.Meal);
+        await Shell.Current.GoToAsync("//library");
+    }
+
+    private async void OnFabTapped(object sender, TappedEventArgs e)
+    {
+        await DisplayAlert(
+            "Assistant",
+            "Hands-free voice logging ships with the Assistant delivery, along with AI key setup.",
+            "OK");
+    }
+
+    // ===================== Toast =====================
+
+    private async void ShowToast(string message)
+    {
+        ToastLabel.Text = message;
+        ToastBar.IsVisible = true;
+
+        _toastCts?.Cancel();
+        _toastCts?.Dispose();
+        _toastCts = new CancellationTokenSource();
+        var token = _toastCts.Token;
+
+        try
+        {
+            await Task.Delay(4000, token);
+            ToastBar.IsVisible = false;
+        }
+        catch (OperationCanceledException)
+        {
+        }
+    }
+
+    // ===================== Log rows =====================
+
+    private async void OnLogRowTapped(object sender, TappedEventArgs e)
+    {
+        if (sender is not BindableObject { BindingContext: LogRow row })
+            return;
+
+        if (row.IsDetached)
+        {
+            await OpenEditSheetAsync(row.Entries[0].Id);
+            return;
+        }
+
+        if (row.Entries.Count == 1)
+        {
+            await OpenEditSheetAsync(row.Entries[0].Id);
+            return;
+        }
+
+        await OpenGroupedPickerAsync(row);
+    }
+
+    private async Task OpenGroupedPickerAsync(LogRow row)
+    {
+        var unit = row.Entries[0].MeasuredInMl ? "ml" : "g";
+
+        var options = row.Entries
+            .Select(x => $"{x.Timestamp:h:mm tt} · {x.ConsumedGrams:0} {unit} · {x.CalculatedKj:N0} kJ")
+            .ToArray();
+
+        var pick = await DisplayActionSheet(
+            $"{row.Name} · {row.Entries.Count} entries",
+            "Cancel",
+            "Delete all",
+            options);
+
+        if (pick is null || pick == "Cancel") return;
+
+        if (pick == "Delete all")
+        {
+            var confirmed = await DisplayAlert(
+                "Delete all of these?",
+                $"Removes {row.Entries.Count} entries of {row.Name} from this day.",
+                "Delete", "Cancel");
+
+            if (!confirmed) return;
+
+            try
+            {
+                foreach (var entry in row.Entries)
+                    await _log.DeleteEntryAsync(entry.Id);
+
+                Invalidate(_viewDate);
+                await RefreshAsync();
+                ShowToast($"Deleted {row.Entries.Count} entries of {row.Name}");
+            }
+            catch (Exception ex)
+            {
+                await DisplayAlert("Could not delete", ex.Message, "OK");
+            }
+
+            return;
+        }
+
+        var at = Array.IndexOf(options, pick);
+        if (at < 0 || at >= row.Entries.Count) return;
+
+        await OpenEditSheetAsync(row.Entries[at].Id);
+    }
+
+    // ===================== Edit =====================
+
+    private async Task OpenEditSheetAsync(int entryId)
+    {
+        var entry = await _log.GetEntryAsync(entryId);
+        if (entry is null) return;
+
+        _editEntry = entry;
+        _editFood = entry.FoodItemId is int foodId
+            ? await _library.GetFoodAsync(foodId)
+            : null;
+
+        _editCooked = entry.IsCooked;
+        _editMeal = entry.MealCategory;
+
+        EditName.Text = entry.SnapshotName;
+
+        var servings = entry.Quantity <= 0 ? 1 : entry.Quantity;
+        var unit = entry.MeasuredInMl ? "ml" : "g";
+
+        EditAmountLabel.Text = $"Amount per serving ({unit})";
+        EditGramsEntry.Text = (entry.ConsumedGrams / servings).ToString("0.##");
+        EditQtyEntry.Text = servings.ToString("0.##");
+
+        var detached = _editFood is null;
+
+        var canCook = !detached && _editFood!.CookedFactor > 1.001;
+
+        EditCookedGroup.IsVisible = canCook;
+
+        if (!canCook) _editCooked = false;
+
+        EditMealLabel.IsVisible = !detached;
+        EditMealGrid.IsVisible = !detached;
+        EditGramsEntry.IsEnabled = !detached;
+        EditQtyEntry.IsEnabled = !detached;
+        EditSaveButton.IsVisible = !detached;
+        EditReadOnlyHint.IsVisible = detached;
+
+        EditMeta.Text = detached
+            ? "Source ingredient was deleted - amounts scale proportionally."
+            : $"{_editFood!.EnergyKj:0} kJ per 100 {unit}";
+
+        ApplyEditSegments();
+
+        EditOverlay.IsVisible = true;
+        EditPanel.TranslationY = 760;
+        await EditPanel.TranslateTo(0, 0, 200, Easing.CubicOut);
+
+        RecalcEdit();
+    }
+
+    private async Task CloseEditSheetAsync()
+    {
+        await EditPanel.TranslateTo(0, 760, 160, Easing.CubicIn);
+        EditOverlay.IsVisible = false;
+        _editEntry = null;
+        _editFood = null;
+    }
+
+    private void OnEditGramsChanged(object sender, TextChangedEventArgs e) => RecalcEdit();
+
+    private void OnEditRawTapped(object sender, TappedEventArgs e)
+    {
+        _editCooked = false;
+        ApplyEditSegments();
+        RecalcEdit();
+    }
+
+    private void OnEditCookedTapped(object sender, TappedEventArgs e)
+    {
+        if (_editFood is null) return;
+
+        _editCooked = true;
+        ApplyEditSegments();
+        RecalcEdit();
+    }
+
+    private void OnEditMealBreakfast(object sender, TappedEventArgs e) { _editMeal = MealCategory.Breakfast; ApplyEditSegments(); }
+    private void OnEditMealLunch(object sender, TappedEventArgs e) { _editMeal = MealCategory.Lunch; ApplyEditSegments(); }
+    private void OnEditMealDinner(object sender, TappedEventArgs e) { _editMeal = MealCategory.Dinner; ApplyEditSegments(); }
+
+    private void ApplyEditSegments()
+    {
+        EditRawSeg.BackgroundColor = _editCooked ? Colors.Transparent : Color.FromArgb("#FFFFFF");
+        EditRawSegLabel.TextColor = _editCooked
+            ? Color.FromArgb("#5C6B7A")
+            : Color.FromArgb("#15202B");
+
+        EditCookedSeg.BackgroundColor = _editCooked ? Color.FromArgb("#FFFFFF") : Colors.Transparent;
+        EditCookedSegLabel.TextColor = _editCooked
+            ? Color.FromArgb("#15202B")
+            : Color.FromArgb("#5C6B7A");
+
+        PaintMealSegment(EditMealBreakfastSeg, EditMealBreakfastLabel, MealCategory.Breakfast);
+        PaintMealSegment(EditMealLunchSeg, EditMealLunchLabel, MealCategory.Lunch);
+        PaintMealSegment(EditMealDinnerSeg, EditMealDinnerLabel, MealCategory.Dinner);
+    }
+
+    private void PaintMealSegment(Border border, Label label, MealCategory meal)
+    {
+        var active = _editMeal == meal;
+
+        border.BackgroundColor = active ? Color.FromArgb("#0072CE") : Color.FromArgb("#FFFFFF");
+        border.Stroke = active ? Color.FromArgb("#0072CE") : Color.FromArgb("#E2E8F0");
+        label.TextColor = active ? Color.FromArgb("#FFFFFF") : Color.FromArgb("#15202B");
+    }
+
+    private static double ParseNumber(string? text)
+    {
+        var clean = text?.Trim().Replace(',', '.') ?? string.Empty;
+
+        if (!double.TryParse(clean, NumberStyles.Any, CultureInfo.InvariantCulture, out var value))
+            return 0;
+
+        return value < 0 ? 0 : value;
+    }
+
+    private double EditTotalAmount() =>
+        ParseNumber(EditGramsEntry.Text) * Math.Max(ParseNumber(EditQtyEntry.Text), 0.01);
+
+    private NutritionTotals EditTotals()
+    {
+        if (_editEntry is null) return NutritionTotals.Zero;
+
+        var total = EditTotalAmount();
+
+        if (_editFood is { } food)
+            return food.NutritionFor(total, _editCooked);
+
+        var oldTotal = Math.Max(_editEntry.ConsumedGrams, 0.0001);
+        var ratio = total / oldTotal;
+
+        return new NutritionTotals(
+            _editEntry.CalculatedKj * ratio,
+            _editEntry.CalculatedProtein * ratio,
+            _editEntry.CalculatedFat * ratio,
+            _editEntry.CalculatedCarbs * ratio);
+    }
+
+    private void RecalcEdit()
+    {
+        if (_editEntry is null) return;
+
+        var totals = EditTotals();
+
+        EditKjValue.Text = $"{totals.Kj:N0} kJ";
+        EditProteinValue.Text = $"{totals.Protein:0.#} g";
+        EditFatValue.Text = $"{totals.Fat:0.#} g";
+        EditCarbsValue.Text = $"{totals.Carbs:0.#} g";
+    }
+
+    private async void OnEditSaveClicked(object sender, EventArgs e)
+    {
+        if (_editEntry is null) return;
+
+        var total = EditTotalAmount();
+
+        if (total <= 0)
+        {
+            await DisplayAlert("Check the amount", "Enter an amount above zero.", "OK");
+            return;
+        }
+
+        try
+        {
+            var totals = EditTotals();
+
+            _editEntry.ConsumedGrams = total;
+            _editEntry.Quantity = Math.Max(ParseNumber(EditQtyEntry.Text), 0.01);
+            _editEntry.IsCooked = _editFood is not null && _editCooked;
+            _editEntry.MealCategory = _editMeal;
+            _editEntry.CalculatedKj = totals.Kj;
+            _editEntry.CalculatedProtein = totals.Protein;
+            _editEntry.CalculatedFat = totals.Fat;
+            _editEntry.CalculatedCarbs = totals.Carbs;
+
+            await _log.UpdateEntryAsync(_editEntry);
+
+            var name = _editEntry.SnapshotName;
+
+            Invalidate(_viewDate);
+
+            await CloseEditSheetAsync();
+            await RefreshAsync();
+            ShowToast($"Updated {name} · {totals.Kj:N0} kJ");
+        }
+        catch (Exception ex)
+        {
+            await DisplayAlert("Could not save", ex.Message, "OK");
+        }
+    }
+
+    private async void OnEditDeleteClicked(object sender, EventArgs e)
+    {
+        if (_editEntry is null) return;
+
+        var name = _editEntry.SnapshotName;
+
+        var confirmed = await DisplayAlert(
+            "Delete this entry?",
+            $"Remove {name} from this day's log. This cannot be undone.",
+            "Delete", "Cancel");
+
+        if (!confirmed) return;
+
+        try
+        {
+            await _log.DeleteEntryAsync(_editEntry.Id);
+
+            Invalidate(_viewDate);
+
+            await CloseEditSheetAsync();
+            await RefreshAsync();
+            ShowToast($"Deleted {name}");
+        }
+        catch (Exception ex)
+        {
+            await DisplayAlert("Could not delete", ex.Message, "OK");
+        }
+    }
+}

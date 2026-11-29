@@ -1,0 +1,186 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="QCFood.Pages.ProfilePage"
+             Title="Profile"
+             BackgroundColor="{StaticResource QC_PageBackground}">
+
+    <ScrollView>
+        <VerticalStackLayout Padding="16,14,16,32" Spacing="14">
+
+            <Label Text="Profile" Style="{StaticResource QC_H1}" />
+
+            <Border Style="{StaticResource QC_Card}">
+                <VerticalStackLayout Spacing="10">
+                    <Label Text="Daily targets" Style="{StaticResource QC_H2}" />
+                    <Label Text="Saves automatically. A change applies from today onward; past days keep the goal they had."
+                           Style="{StaticResource QC_Caption}" />
+
+                    <Grid ColumnDefinitions="*,110" ColumnSpacing="10">
+                        <Label Text="Energy (kJ)" Style="{StaticResource QC_Body}" VerticalOptions="Center" />
+                        <Entry x:Name="TargetEnergy" Grid.Column="1" Style="{StaticResource QC_Entry}"
+                               Keyboard="Numeric" Placeholder="none" MaxLength="9"
+                               Unfocused="OnTargetChanged" Completed="OnTargetCompleted" />
+                    </Grid>
+                    <Grid ColumnDefinitions="*,110" ColumnSpacing="10">
+                        <Label Text="Protein (g)" Style="{StaticResource QC_Body}" VerticalOptions="Center" />
+                        <Entry x:Name="TargetProtein" Grid.Column="1" Style="{StaticResource QC_Entry}"
+                               Keyboard="Numeric" Placeholder="none" MaxLength="9"
+                               Unfocused="OnTargetChanged" Completed="OnTargetCompleted" />
+                    </Grid>
+                    <Grid ColumnDefinitions="*,110" ColumnSpacing="10">
+                        <Label Text="Fat (g)" Style="{StaticResource QC_Body}" VerticalOptions="Center" />
+                        <Entry x:Name="TargetFat" Grid.Column="1" Style="{StaticResource QC_Entry}"
+                               Keyboard="Numeric" Placeholder="none" MaxLength="9"
+                               Unfocused="OnTargetChanged" Completed="OnTargetCompleted" />
+                    </Grid>
+                    <Grid ColumnDefinitions="*,110" ColumnSpacing="10">
+                        <Label Text="Carbs (g)" Style="{StaticResource QC_Body}" VerticalOptions="Center" />
+                        <Entry x:Name="TargetCarbs" Grid.Column="1" Style="{StaticResource QC_Entry}"
+                               Keyboard="Numeric" Placeholder="none" MaxLength="9"
+                               Unfocused="OnTargetChanged" Completed="OnTargetCompleted" />
+                    </Grid>
+                </VerticalStackLayout>
+            </Border>
+
+            <Border IsVisible="False" Style="{StaticResource QC_Card}">
+                <VerticalStackLayout Spacing="10">
+                    <Label Text="Calendar &amp; meal windows" Style="{StaticResource QC_H2}" />
+                    <Label Text="Saves automatically. Anything after lunch counts as dinner."
+                           Style="{StaticResource QC_Caption}" />
+
+                    <Grid ColumnDefinitions="*,140" ColumnSpacing="10">
+                        <Label Text="Week starts on" Style="{StaticResource QC_Body}" VerticalOptions="Center" />
+                        <Picker x:Name="WeekStartPicker" Grid.Column="1"
+                                SelectedIndexChanged="OnWeekStartChanged">
+                            <Picker.ItemsSource>
+                                <x:Array Type="{x:Type x:String}">
+                                    <x:String>Monday</x:String>
+                                    <x:String>Sunday</x:String>
+                                </x:Array>
+                            </Picker.ItemsSource>
+                        </Picker>
+                    </Grid>
+
+                    <Grid ColumnDefinitions="*,140" ColumnSpacing="10">
+                        <Label Text="Breakfast ends" Style="{StaticResource QC_Body}" VerticalOptions="Center" />
+                        <TimePicker x:Name="BreakfastPicker" Grid.Column="1" Format="h:mm tt" />
+                    </Grid>
+                    <Grid ColumnDefinitions="*,140" ColumnSpacing="10">
+                        <Label Text="Lunch ends" Style="{StaticResource QC_Body}" VerticalOptions="Center" />
+                        <TimePicker x:Name="LunchPicker" Grid.Column="1" Format="h:mm tt" />
+                    </Grid>
+                    <Grid ColumnDefinitions="*,140" ColumnSpacing="10">
+                        <Label Text="Dinner ends" Style="{StaticResource QC_Body}" VerticalOptions="Center" />
+                        <TimePicker x:Name="DinnerPicker" Grid.Column="1" Format="h:mm tt" />
+                    </Grid>
+
+                    <Label x:Name="RejectLabel"
+                           IsVisible="False"
+                           Style="{StaticResource QC_Caption}"
+                           TextColor="{StaticResource QC_Danger}" />
+                </VerticalStackLayout>
+            </Border>
+
+            <!-- Icon style: five pencil options for the library header -->
+            <Border Style="{StaticResource QC_Card}">
+                <VerticalStackLayout Spacing="10">
+                    <Label Text="Icon style" Style="{StaticResource QC_H2}" />
+                    <Label Text="The pencil used in the Library header. Tap to choose."
+                           Style="{StaticResource QC_Caption}" />
+
+                    <HorizontalStackLayout Spacing="8">
+                        <Border x:Name="IconOpt1" WidthRequest="56" HeightRequest="56"
+                                StrokeThickness="1" Stroke="{StaticResource QC_CardBorder}"
+                                StrokeShape="RoundRectangle 12"
+                                BackgroundColor="{StaticResource QC_White}"
+                                Padding="0">
+                            <Border.GestureRecognizers>
+                                <TapGestureRecognizer Tapped="OnIcon1" />
+                            </Border.GestureRecognizers>
+                            <Image Source="pencil.png" WidthRequest="22" HeightRequest="22"
+                                   HorizontalOptions="Center" VerticalOptions="Center" />
+                        </Border>
+
+                        <Border x:Name="IconOpt2" WidthRequest="56" HeightRequest="56"
+                                StrokeThickness="1" Stroke="{StaticResource QC_CardBorder}"
+                                StrokeShape="RoundRectangle 12"
+                                BackgroundColor="{StaticResource QC_White}"
+                                Padding="0">
+                            <Border.GestureRecognizers>
+                                <TapGestureRecognizer Tapped="OnIcon2" />
+                            </Border.GestureRecognizers>
+                            <Image Source="pencil.png" WidthRequest="22" HeightRequest="22"
+                                   HorizontalOptions="Center" VerticalOptions="Center" />
+                        </Border>
+
+                        <Border x:Name="IconOpt3" WidthRequest="56" HeightRequest="56"
+                                StrokeThickness="1" Stroke="{StaticResource QC_CardBorder}"
+                                StrokeShape="RoundRectangle 12"
+                                BackgroundColor="{StaticResource QC_White}"
+                                Padding="0">
+                            <Border.GestureRecognizers>
+                                <TapGestureRecognizer Tapped="OnIcon3" />
+                            </Border.GestureRecognizers>
+                            <Image Source="pencil.png" WidthRequest="22" HeightRequest="22"
+                                   HorizontalOptions="Center" VerticalOptions="Center" />
+                        </Border>
+
+                        <Border x:Name="IconOpt4" WidthRequest="56" HeightRequest="56"
+                                StrokeThickness="1" Stroke="{StaticResource QC_CardBorder}"
+                                StrokeShape="RoundRectangle 12"
+                                BackgroundColor="{StaticResource QC_White}"
+                                Padding="0">
+                            <Border.GestureRecognizers>
+                                <TapGestureRecognizer Tapped="OnIcon4" />
+                            </Border.GestureRecognizers>
+                            <Image Source="pencil.png" WidthRequest="22" HeightRequest="22"
+                                   HorizontalOptions="Center" VerticalOptions="Center" />
+                        </Border>
+
+                        <Border x:Name="IconOpt5" WidthRequest="56" HeightRequest="56"
+                                StrokeThickness="1" Stroke="{StaticResource QC_CardBorder}"
+                                StrokeShape="RoundRectangle 12"
+                                BackgroundColor="{StaticResource QC_White}"
+                                Padding="0">
+                            <Border.GestureRecognizers>
+                                <TapGestureRecognizer Tapped="OnIcon5" />
+                            </Border.GestureRecognizers>
+                            <Image Source="pencil.png" WidthRequest="22" HeightRequest="22"
+                                   HorizontalOptions="Center" VerticalOptions="Center" />
+                        </Border>
+                    </HorizontalStackLayout>
+                </VerticalStackLayout>
+            </Border>
+
+            <Border Style="{StaticResource QC_Card}">
+                <VerticalStackLayout Spacing="8">
+                    <Label Text="Sample history" Style="{StaticResource QC_H2}" />
+                    <Label Text="The charts are filled with sample entries and sample goals so the layout can be judged. Remove them once you have your own data."
+                           Style="{StaticResource QC_Caption}" />
+                    <Button Text="Remove sample data"
+                            Style="{StaticResource QC_ButtonGhost}"
+                            TextColor="{StaticResource QC_Danger}"
+                            Clicked="OnRemoveDemoClicked" />
+                </VerticalStackLayout>
+            </Border>
+
+            <Border Style="{StaticResource QC_Card}">
+                <VerticalStackLayout Spacing="6">
+                    <Label Text="AI connection" Style="{StaticResource QC_H2}" />
+                    <Label Text="Key entry, provider picker and the live verification ping ship with the Assistant."
+                           Style="{StaticResource QC_Caption}" />
+                </VerticalStackLayout>
+            </Border>
+
+            <Border Style="{StaticResource QC_Card}">
+                <VerticalStackLayout Spacing="6">
+                    <Label Text="Backup &amp; restore" Style="{StaticResource QC_H2}" />
+                    <Label Text="Zips the database and thumbnails. Ships after the Assistant."
+                           Style="{StaticResource QC_Caption}" />
+                </VerticalStackLayout>
+            </Border>
+
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

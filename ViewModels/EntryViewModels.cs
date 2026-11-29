@@ -1,0 +1,239 @@
+﻿using System.Collections.ObjectModel;
+using System.ComponentModel;
+using QCFood.Models;
+
+namespace QCFood.ViewModels;
+
+/// <summary>A label chip. Selection is a multi-select toggle; nothing selected means all.</summary>
+public sealed class FilterChip : INotifyPropertyChanged
+{
+    public int? CategoryId { get; init; }
+    public string Name { get; init; } = string.Empty;
+    public bool IsBag { get; init; }
+    public bool IsEdit { get; init; }
+
+    private bool _isSelected;
+
+    public bool IsSelected
+    {
+        get => _isSelected;
+        set
+        {
+            if (_isSelected == value) return;
+            _isSelected = value;
+            Raise(nameof(IsSelected));
+            Raise(nameof(BackgroundColor));
+            Raise(nameof(StrokeColor));
+            Raise(nameof(TextColor));
+        }
+    }
+
+    public Color BackgroundColor =>
+        IsSelected ? Color.FromArgb("#0072CE")
+        : IsEdit ? Color.FromArgb("#E7F1FB")
+        : Color.FromArgb("#FFFFFF");
+
+    public Color StrokeColor =>
+        IsSelected || IsEdit ? Color.FromArgb("#0072CE") : Color.FromArgb("#E2E8F0");
+
+    public Color TextColor =>
+        IsSelected ? Color.FromArgb("#FFFFFF")
+        : IsEdit ? Color.FromArgb("#0072CE")
+        : Color.FromArgb("#15202B");
+
+    public event PropertyChangedEventHandler? PropertyChanged;
+
+    private void Raise(string name) =>
+        PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(name));
+
+    public static FilterChip FromModel(Category category) => new()
+    {
+        CategoryId = category.Id,
+        Name = category.Name,
+        IsBag = category.IsSystem
+    };
+
+    public static FilterChip Edit() => new() { Name = "Edit labels", IsEdit = true };
+}
+
+/// <summary>
+/// One row in the Library. Ingredients show name, "Brand · serving" and the energy for
+/// that serving, deliberately matching the shape of an Entry row so the two screens
+/// read the same way.
+/// </summary>
+public sealed class LibraryTile
+{
+    public bool IsNewTile { get; init; }
+    public bool IsFood { get; init; }
+    public bool IsRecipe { get; init; }
+
+    public int FoodId { get; init; }
+    public int RecipeId { get; init; }
+
+    public string Name { get; init; } = string.Empty;
+    public string Initial { get; init; } = "?";
+    public string Subtitle { get; init; } = string.Empty;
+    public string EnergyText { get; init; } = string.Empty;
+    public double Opacity { get; init; } = 1.0;
+
+    public static LibraryTile NewFood() => new() { IsNewTile = true };
+
+    public static LibraryTile FromFood(FoodItem food, bool archived, double serving)
+    {
+        var grams = serving > 0 ? serving : food.LastConsumedGrams;
+
+        var kj = food.NutritionFor(grams, false).Kj;
+
+        var amount = $"{grams:0} {food.UnitLabel}";
+
+        return new LibraryTile
+        {
+            IsFood = true,
+            FoodId = food.Id,
+            Name = food.Name,
+            Initial = string.IsNullOrWhiteSpace(food.Name) ? "?" : food.Name[..1].ToUpperInvariant(),
+            Subtitle = string.IsNullOrWhiteSpace(food.Brand)
+                ? amount
+                : $"{food.Brand} · {amount}",
+            EnergyText = $"{kj:N0} kJ",
+            Opacity = archived ? 0.5 : 1.0
+        };
+    }
+
+    public static LibraryTile FromRecipe(Recipe recipe) => new()
+    {
+        IsRecipe = true,
+        RecipeId = recipe.Id,
+        Name = recipe.Name,
+        Initial = string.IsNullOrWhiteSpace(recipe.Name) ? "?" : recipe.Name[..1].ToUpperInvariant(),
+        Subtitle = string.IsNullOrWhiteSpace(recipe.Description)
+            ? "No method recorded yet"
+            : recipe.Description
+    };
+}
+
+public sealed class LibraryGroup : List<LibraryTile>
+{
+    public string Title { get; }
+    public string Subtitle { get; }
+
+    public bool HasHeader => !string.IsNullOrWhiteSpace(Title);
+    public bool HasSubtitle => !string.IsNullOrWhiteSpace(Subtitle);
+
+    public Thickness HeaderPadding => HasHeader
+        ? new Thickness(0, 10, 0, 6)
+        : new Thickness(0);
+
+    public LibraryGroup(string title, string subtitle, IEnumerable<LibraryTile> items) : base(items)
+    {
+        Title = title;
+        Subtitle = subtitle;
+    }
+}
+
+/// <summary>
+/// One line inside a meal card. The name heads the row; the brand leads the caption in
+/// front of the amount. A row whose ingredient was deleted stays visible but read-only.
+/// </summary>
+public sealed class LogRow
+{
+    public string Name { get; init; } = string.Empty;
+    public string Detail { get; init; } = string.Empty;
+    public string KjText { get; init; } = string.Empty;
+    public string CountText { get; init; } = string.Empty;
+    public bool HasCount { get; init; }
+    public bool CanCopy { get; init; }
+    public bool IsDetached { get; init; }
+
+    public FontAttributes NameFontAttributes =>
+        IsDetached ? FontAttributes.Italic : FontAttributes.None;
+
+    public Color NameColor =>
+        IsDetached ? Color.FromArgb("#9AA6B2") : Color.FromArgb("#15202B");
+
+    public Color DetailColor =>
+        IsDetached ? Color.FromArgb("#B9C3CD") : Color.FromArgb("#5C6B7A");
+
+    public double RowOpacity => IsDetached ? 0.75 : 1.0;
+
+    public IReadOnlyList<FoodLogEntry> Entries { get; init; } = Array.Empty<FoodLogEntry>();
+
+    public int FirstEntryId => Entries.Count > 0 ? Entries[0].Id : 0;
+
+    public static List<LogRow> BuildGrouped(
+        IEnumerable<FoodLogEntry> entries, bool canCopy, HashSet<int> liveFoodIds)
+    {
+        var buckets = new List<List<FoodLogEntry>>();
+        var index = new Dictionary<string, int>();
+
+        foreach (var entry in entries)
+        {
+            var key = string.Create(System.Globalization.CultureInfo.InvariantCulture,
+                $"{entry.SnapshotName}|{Math.Round(entry.ConsumedGrams, 1)}|{entry.IsCooked}|{entry.MeasuredInMl}|{entry.FoodItemId}");
+
+            if (index.TryGetValue(key, out var at))
+            {
+                buckets[at].Add(entry);
+            }
+            else
+            {
+                index[key] = buckets.Count;
+                buckets.Add(new List<FoodLogEntry> { entry });
+            }
+        }
+
+        var rows = new List<LogRow>(buckets.Count);
+
+        foreach (var items in buckets)
+        {
+            var first = items[0];
+            var count = items.Count;
+
+            var raw = first.SnapshotName;
+            var split = raw.IndexOf(" · ", StringComparison.Ordinal);
+
+            var name = split > 0 ? raw[..split] : raw;
+            var brand = split > 0 ? raw[(split + 3)..] : string.Empty;
+
+            var servings = first.Quantity <= 0 ? 1 : first.Quantity;
+            var perServing = first.ConsumedGrams / servings;
+            var unit = first.MeasuredInMl ? "ml" : "g";
+
+            var amount = servings > 1
+                ? $"{perServing:0} {unit} × {servings:0.##} = {first.ConsumedGrams:0} {unit}"
+                : $"{first.ConsumedGrams:0} {unit}";
+
+            var detail = string.IsNullOrWhiteSpace(brand) ? amount : $"{brand} · {amount}";
+
+            if (first.IsCooked) detail += " · cooked";
+
+            var detached = first.FoodItemId is not int id || !liveFoodIds.Contains(id);
+
+            rows.Add(new LogRow
+            {
+                Name = name,
+                Detail = detail,
+                KjText = $"{items.Sum(x => x.CalculatedKj):N0} kJ",
+                CountText = count > 1 ? $"×{count}" : string.Empty,
+                HasCount = count > 1,
+                CanCopy = canCopy && !detached,
+                IsDetached = detached,
+                Entries = items
+            });
+        }
+
+        return rows;
+    }
+}
+
+public sealed class MealSection
+{
+    public MealCategory Meal { get; init; }
+    public string Title { get; init; } = string.Empty;
+    public string TotalsLine { get; init; } = string.Empty;
+
+    public bool HasTotals => !string.IsNullOrWhiteSpace(TotalsLine);
+    public bool CanAddFood { get; init; }
+
+    public ObservableCollection<LogRow> Rows { get; } = new();
+}

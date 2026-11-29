@@ -1,0 +1,127 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="QCFood.Pages.RecipeEditorPage"
+             Title="Recipe"
+             BackgroundColor="{StaticResource QC_PageBackground}">
+
+    <Grid RowDefinitions="*,Auto" BackgroundColor="{StaticResource QC_PageBackground}">
+
+        <ScrollView Grid.Row="0">
+            <VerticalStackLayout Padding="16,12,16,16" Spacing="10">
+
+                <VerticalStackLayout Spacing="3">
+                    <Label Text="Name" Style="{StaticResource QC_Caption}" />
+                    <Entry x:Name="NameEntry" Style="{StaticResource QC_Entry}"
+                           Placeholder="Chicken parmigiana" />
+                </VerticalStackLayout>
+
+                <VerticalStackLayout Spacing="3">
+                    <Label Text="Method" Style="{StaticResource QC_Caption}" />
+                    <Editor x:Name="MethodEditor"
+                            HeightRequest="90"
+                            FontSize="13"
+                            BackgroundColor="{StaticResource QC_White}"
+                            TextColor="{StaticResource QC_TextPrimary}"
+                            Placeholder="How it is made, or what is in it" />
+                </VerticalStackLayout>
+
+                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8" Margin="0,4,0,0">
+                    <Label Text="Ingredients" Style="{StaticResource QC_H2}"
+                           VerticalOptions="Center" />
+                    <Border Grid.Column="1"
+                            WidthRequest="30" HeightRequest="30"
+                            BackgroundColor="{StaticResource QC_AccentSoft}"
+                            StrokeThickness="0"
+                            StrokeShape="RoundRectangle 15"
+                            Padding="0"
+                            VerticalOptions="Center">
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Tapped="OnAddIngredient" />
+                        </Border.GestureRecognizers>
+                        <Label Text="+"
+                               FontSize="17"
+                               FontAttributes="Bold"
+                               TextColor="{StaticResource QC_Accent}"
+                               HorizontalOptions="Center"
+                               VerticalOptions="Center" />
+                    </Border>
+                </Grid>
+
+                <Border x:Name="LinesCard"
+                        Style="{StaticResource QC_Card}"
+                        Padding="14"
+                        IsVisible="False">
+                    <VerticalStackLayout x:Name="LineRows" Spacing="0" />
+                </Border>
+
+                <Label x:Name="EmptyHint"
+                       Text="No ingredients yet. Tap + to add one."
+                       Style="{StaticResource QC_Caption}" />
+
+                <Border Style="{StaticResource QC_Card}" Padding="14">
+                    <Grid ColumnDefinitions="*,*,*,*" ColumnSpacing="8">
+                        <VerticalStackLayout Spacing="2">
+                            <Label Text="ENERGY" Style="{StaticResource QC_MetricLabel}" />
+                            <Label x:Name="TotalKj" Style="{StaticResource QC_Body}"
+                                   FontAttributes="Bold" Text="0 kJ" />
+                        </VerticalStackLayout>
+                        <VerticalStackLayout Grid.Column="1" Spacing="2">
+                            <Label Text="PROTEIN" Style="{StaticResource QC_MetricLabel}" />
+                            <Label x:Name="TotalProtein" Style="{StaticResource QC_Body}"
+                                   FontAttributes="Bold" Text="0 g" />
+                        </VerticalStackLayout>
+                        <VerticalStackLayout Grid.Column="2" Spacing="2">
+                            <Label Text="FAT" Style="{StaticResource QC_MetricLabel}" />
+                            <Label x:Name="TotalFat" Style="{StaticResource QC_Body}"
+                                   FontAttributes="Bold" Text="0 g" />
+                        </VerticalStackLayout>
+                        <VerticalStackLayout Grid.Column="3" Spacing="2">
+                            <Label Text="CARBS" Style="{StaticResource QC_MetricLabel}" />
+                            <Label x:Name="TotalCarbs" Style="{StaticResource QC_Body}"
+                                   FontAttributes="Bold" Text="0 g" />
+                        </VerticalStackLayout>
+                    </Grid>
+                </Border>
+
+            </VerticalStackLayout>
+        </ScrollView>
+
+        <VerticalStackLayout Grid.Row="1" Padding="16,0,16,14" Spacing="8">
+            <Button Text="Save recipe" Style="{StaticResource QC_ButtonPrimary}"
+                    Clicked="OnSave" />
+            <Button x:Name="DeleteButton" Text="Delete recipe"
+                    Style="{StaticResource QC_ButtonGhost}"
+                    TextColor="{StaticResource QC_Danger}"
+                    IsVisible="False"
+                    Clicked="OnDelete" />
+        </VerticalStackLayout>
+
+        <Grid x:Name="PickerOverlay" Grid.RowSpan="2" IsVisible="False"
+              BackgroundColor="{StaticResource QC_PageBackground}">
+
+            <Grid RowDefinitions="Auto,*" Padding="16,10,16,0">
+
+                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                    <SearchBar x:Name="PickerSearch"
+                               Placeholder="Search ingredients"
+                               BackgroundColor="{StaticResource QC_White}"
+                               CancelButtonColor="{StaticResource QC_Accent}"
+                               TextChanged="OnPickerSearchChanged" />
+                    <Button Grid.Column="1" Text="Done"
+                            FontSize="12" HeightRequest="38" Padding="12,0"
+                            CornerRadius="10"
+                            BackgroundColor="{StaticResource QC_AccentSoft}"
+                            TextColor="{StaticResource QC_Accent}"
+                            VerticalOptions="Center"
+                            Clicked="OnPickerDone" />
+                </Grid>
+
+                <ScrollView Grid.Row="1" Margin="0,4,0,0">
+                    <VerticalStackLayout x:Name="PickerRows" Spacing="0" Padding="0,0,0,24" />
+                </ScrollView>
+            </Grid>
+        </Grid>
+
+    </Grid>
+</ContentPage>

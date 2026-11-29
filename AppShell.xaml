@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<Shell x:Class="QCFood.AppShell"
+       xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+       xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+       xmlns:pages="clr-namespace:QCFood.Pages"
+       FlyoutBehavior="Disabled"
+       Shell.BackgroundColor="{StaticResource QC_White}"
+       Shell.ForegroundColor="{StaticResource QC_TextPrimary}"
+       Shell.TitleColor="{StaticResource QC_TextPrimary}"
+       Shell.TabBarBackgroundColor="{StaticResource QC_White}"
+       Shell.TabBarTitleColor="{StaticResource QC_Accent}"
+       Shell.TabBarUnselectedColor="{StaticResource QC_TextSecondary}">
+
+    <TabBar>
+        <ShellContent Title="Entry"
+                      Route="entry"
+                      Icon="tab_entry.png"
+                      ContentTemplate="{DataTemplate pages:EntryPage}" />
+
+        <ShellContent Title="Library"
+                      Route="library"
+                      Icon="tab_library.png"
+                      ContentTemplate="{DataTemplate pages:LibraryPage}" />
+
+        <ShellContent Title="History"
+                      Route="history"
+                      Icon="tab_history.png"
+                      ContentTemplate="{DataTemplate pages:HistoryPage}" />
+
+        <ShellContent Title="Profile"
+                      Route="profile"
+                      Icon="tab_profile.png"
+                      ContentTemplate="{DataTemplate pages:ProfilePage}" />
+    </TabBar>
+</Shell>

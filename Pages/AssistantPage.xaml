@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
+             x:Class="QCFood.Pages.AssistantPage"
+             Title="Assistant"
+             BackgroundColor="{StaticResource QC_PageBackground}">
+
+    <ScrollView>
+        <VerticalStackLayout Padding="16,40,16,32" Spacing="18">
+
+            <Border Style="{StaticResource QC_Card}" Padding="24">
+                <VerticalStackLayout Spacing="14">
+                    <Label Text="🔒" FontSize="40" HorizontalOptions="Center" />
+                    <Label Text="Assistant is locked" Style="{StaticResource QC_H2}"
+                           HorizontalTextAlignment="Center" />
+                    <Label Text="Hands-free voice logging needs a verified AI key."
+                           Style="{StaticResource QC_Caption}" HorizontalTextAlignment="Center" />
+                    <Button Text="Open Profile" Style="{StaticResource QC_ButtonPrimary}"
+                            Clicked="OnOpenProfileClicked" WidthRequest="200"
+                            HorizontalOptions="Center" />
+                </VerticalStackLayout>
+            </Border>
+
+            <Border Style="{StaticResource QC_Card}">
+                <VerticalStackLayout Spacing="8">
+                    <Label Text="What it will do" Style="{StaticResource QC_H2}" />
+                    <Label Text="• 'Copy yesterday's breakfast'" Style="{StaticResource QC_Caption}" />
+                    <Label Text="• Match a spoken food against your saved library" Style="{StaticResource QC_Caption}" />
+                    <Label Text="• Look up barcodes on Open Food Facts (AU)" Style="{StaticResource QC_Caption}" />
+                    <Label Text="• Fall back to a NIP photo or an eating-out estimate" Style="{StaticResource QC_Caption}" />
+                </VerticalStackLayout>
+            </Border>
+
+        </VerticalStackLayout>
+    </ScrollView>
+</ContentPage>

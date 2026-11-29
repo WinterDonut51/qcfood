@@ -1,0 +1,107 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<?xaml-comp compile="true" ?>
+<ResourceDictionary xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml">
+
+    <!-- ============================================================
+         QCFood palette - myAir-inspired: white cards, hairline
+         grey borders, medical blue accent.
+         ============================================================ -->
+    <Color x:Key="QC_White">#FFFFFF</Color>
+    <Color x:Key="QC_PageBackground">#F4F7FA</Color>
+    <Color x:Key="QC_CardBackground">#FFFFFF</Color>
+    <Color x:Key="QC_CardBorder">#E2E8F0</Color>
+    <Color x:Key="QC_TextPrimary">#15202B</Color>
+    <Color x:Key="QC_TextSecondary">#5C6B7A</Color>
+    <Color x:Key="QC_Accent">#0072CE</Color>
+    <Color x:Key="QC_AccentDark">#005A9E</Color>
+    <Color x:Key="QC_AccentSoft">#E7F1FB</Color>
+    <Color x:Key="QC_Track">#EAEFF5</Color>
+    <Color x:Key="QC_Danger">#D32F2F</Color>
+
+    <!-- Typography -->
+    <Style x:Key="QC_H1" TargetType="Label">
+        <Setter Property="FontSize" Value="26" />
+        <Setter Property="FontAttributes" Value="Bold" />
+        <Setter Property="TextColor" Value="{StaticResource QC_TextPrimary}" />
+    </Style>
+
+    <Style x:Key="QC_H2" TargetType="Label">
+        <Setter Property="FontSize" Value="16" />
+        <Setter Property="FontAttributes" Value="Bold" />
+        <Setter Property="TextColor" Value="{StaticResource QC_TextPrimary}" />
+    </Style>
+
+    <Style x:Key="QC_Body" TargetType="Label">
+        <Setter Property="FontSize" Value="14" />
+        <Setter Property="TextColor" Value="{StaticResource QC_TextPrimary}" />
+    </Style>
+
+    <Style x:Key="QC_Caption" TargetType="Label">
+        <Setter Property="FontSize" Value="12" />
+        <Setter Property="TextColor" Value="{StaticResource QC_TextSecondary}" />
+    </Style>
+
+    <Style x:Key="QC_MetricLabel" TargetType="Label">
+        <Setter Property="FontSize" Value="11" />
+        <Setter Property="CharacterSpacing" Value="0.8" />
+        <Setter Property="TextColor" Value="{StaticResource QC_TextSecondary}" />
+    </Style>
+
+    <!-- Containers -->
+    <Style x:Key="QC_Card" TargetType="Border">
+        <Setter Property="BackgroundColor" Value="{StaticResource QC_CardBackground}" />
+        <Setter Property="Stroke" Value="{StaticResource QC_CardBorder}" />
+        <Setter Property="StrokeThickness" Value="1" />
+        <Setter Property="StrokeShape" Value="RoundRectangle 16" />
+        <Setter Property="Padding" Value="16" />
+    </Style>
+
+    <Style x:Key="QC_Tile" TargetType="Border">
+        <Setter Property="BackgroundColor" Value="{StaticResource QC_White}" />
+        <Setter Property="Stroke" Value="{StaticResource QC_CardBorder}" />
+        <Setter Property="StrokeThickness" Value="1" />
+        <Setter Property="StrokeShape" Value="RoundRectangle 14" />
+        <Setter Property="Padding" Value="4" />
+        <Setter Property="HeightRequest" Value="72" />
+    </Style>
+
+    <Style x:Key="QC_TileLabel" TargetType="Label">
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="TextColor" Value="{StaticResource QC_TextPrimary}" />
+        <Setter Property="HorizontalTextAlignment" Value="Center" />
+        <Setter Property="VerticalTextAlignment" Value="Center" />
+        <Setter Property="HorizontalOptions" Value="Center" />
+        <Setter Property="VerticalOptions" Value="Center" />
+    </Style>
+
+    <!-- Buttons -->
+    <Style x:Key="QC_ButtonPrimary" TargetType="Button">
+        <Setter Property="BackgroundColor" Value="{StaticResource QC_Accent}" />
+        <Setter Property="TextColor" Value="{StaticResource QC_White}" />
+        <Setter Property="CornerRadius" Value="14" />
+        <Setter Property="HeightRequest" Value="50" />
+        <Setter Property="FontAttributes" Value="Bold" />
+        <Setter Property="FontSize" Value="15" />
+    </Style>
+
+    <Style x:Key="QC_ButtonGhost" TargetType="Button">
+        <Setter Property="BackgroundColor" Value="{StaticResource QC_White}" />
+        <Setter Property="TextColor" Value="{StaticResource QC_Accent}" />
+        <Setter Property="BorderColor" Value="{StaticResource QC_CardBorder}" />
+        <Setter Property="BorderWidth" Value="1" />
+        <Setter Property="CornerRadius" Value="12" />
+        <Setter Property="HeightRequest" Value="44" />
+        <Setter Property="FontSize" Value="13" />
+    </Style>
+
+    <!-- Inputs -->
+    <Style x:Key="QC_Entry" TargetType="Entry">
+        <Setter Property="BackgroundColor" Value="{StaticResource QC_White}" />
+        <Setter Property="TextColor" Value="{StaticResource QC_TextPrimary}" />
+        <Setter Property="PlaceholderColor" Value="{StaticResource QC_TextSecondary}" />
+        <Setter Property="FontSize" Value="15" />
+        <Setter Property="HeightRequest" Value="44" />
+    </Style>
+
+</ResourceDictionary>
