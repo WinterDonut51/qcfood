@@ -1262,15 +1262,25 @@ public partial class LibraryPage : ContentPage
 
         // Pencil chip last: a shortcut into the label manager without leaving the form.
         var pencil = new Border
-        {
-            StrokeThickness = 1,
-            StrokeShape = new Microsoft.Maui.Controls.Shapes.RoundRectangle { CornerRadius = 15 },
-            Padding = new Thickness(11, 6),
-            Margin = new Thickness(0, 0, 4, 4),
-            BackgroundColor = Color.FromArgb("#E7F1FB"),
-            Stroke = Color.FromArgb("#0072CE"),
-            Content = new Image { Source = "pencil.png", WidthRequest = 14, HeightRequest = 14, Aspect = Aspect.AspectFit }
-        };
+            {
+                WidthRequest = 28,
+                HeightRequest = 28,
+                StrokeThickness = 1,
+                StrokeShape = new Microsoft.Maui.Controls.Shapes.RoundRectangle { CornerRadius = 14 },
+                Padding = new Thickness(0),
+                Margin = new Thickness(0, 0, 4, 4),
+                BackgroundColor = Color.FromArgb("#E7F1FB"),
+                Stroke = Color.FromArgb("#0072CE"),
+                Content = new Image
+                {
+                    Source = "pencil.png",
+                    WidthRequest = 17,
+                    HeightRequest = 17,
+                    Aspect = Aspect.AspectFit,
+                    HorizontalOptions = LayoutOptions.Center,
+                    VerticalOptions = LayoutOptions.Center
+                }
+            };
 
         FlexLayout.SetGrow(pencil, 0);
         FlexLayout.SetShrink(pencil, 0);
@@ -1641,5 +1651,11 @@ public partial class LibraryPage : ContentPage
         {
             await DisplayAlert("Could not delete", ex.Message, "OK");
         }
+    }
+
+    /// <summary>Closes the add-ingredient sheet without logging anything.</summary>
+    private void OnLogCancelClicked(object sender, TappedEventArgs e)
+    {
+        LogOverlay.IsVisible = false;
     }
 }

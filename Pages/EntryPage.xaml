@@ -20,89 +20,96 @@
                 <CollectionView.Header>
                     <VerticalStackLayout Padding="16,8,16,10" Spacing="8">
 
-                        <Grid ColumnDefinitions="*,146" ColumnSpacing="8">
+                        <!-- One grid, four shared rows. The date row and the
+                             protein bar both sit in row 3, so they align by
+                             structure rather than by margin arithmetic. -->
+                        <Grid ColumnDefinitions="*,146" ColumnSpacing="8"
+                              RowDefinitions="Auto,Auto,Auto,Auto" RowSpacing="4">
 
-                            <VerticalStackLayout Grid.Column="0" Spacing="2"
-                                                 VerticalOptions="Center">
+                            <Label Grid.Row="0" Grid.Column="0"
+                                   Text="{Binding DayTitle}"
+                                   FontSize="22" FontAttributes="Bold"
+                                   MaxLines="1" LineBreakMode="TailTruncation"
+                                   HorizontalTextAlignment="Start"
+                                   HorizontalOptions="Start"
+                                   VerticalOptions="Center"
+                                   TextColor="{StaticResource QC_TextPrimary}">
+                                <Label.GestureRecognizers>
+                                    <TapGestureRecognizer Tapped="OnOpenCalendar" />
+                                </Label.GestureRecognizers>
+                            </Label>
 
-                                <Label Text="{Binding DayTitle}"
-                                       FontSize="22"
-                                       FontAttributes="Bold"
-                                       MaxLines="1"
-                                       LineBreakMode="TailTruncation"
-                                       HorizontalTextAlignment="Start"
-                                       HorizontalOptions="Start"
-                                       TextColor="{StaticResource QC_TextPrimary}">
+                            <Label Grid.Row="0" Grid.Column="1"
+                                   Text="{Binding EnergyLine}"
+                                   Style="{StaticResource QC_Caption}"
+                                   HorizontalTextAlignment="End"
+                                   VerticalOptions="Center" />
+
+                            <GraphicsView Grid.Row="1" Grid.Column="1"
+                                          x:Name="EnergyBar" HeightRequest="6"
+                                          VerticalOptions="Center" />
+
+                            <Label Grid.Row="2" Grid.Column="1"
+                                   Text="{Binding ProteinLine}"
+                                   Style="{StaticResource QC_Caption}"
+                                   HorizontalTextAlignment="End"
+                                   VerticalOptions="Center" />
+
+                            <!-- Chevron columns are 34 wide and the glyph is
+                                 aligned to the outer edge, so < sits flush with
+                                 the title and > flush with the right edge. -->
+                            <Grid Grid.Row="3" Grid.Column="0"
+                                  ColumnDefinitions="34,*,34"
+                                  VerticalOptions="Center">
+
+                                <Border Grid.Column="0"
+                                        WidthRequest="34" HeightRequest="30"
+                                        BackgroundColor="Transparent"
+                                        StrokeThickness="0" Padding="0"
+                                        HorizontalOptions="Start"
+                                        VerticalOptions="Center">
+                                    <Border.GestureRecognizers>
+                                        <TapGestureRecognizer Tapped="OnPrevDayTapped" />
+                                    </Border.GestureRecognizers>
+                                    <Label Text="&#x2039;" FontSize="19"
+                                           HorizontalOptions="Start"
+                                           VerticalOptions="Center"
+                                           TextColor="{StaticResource QC_Accent}" />
+                                </Border>
+
+                                <Label Grid.Column="1"
+                                       Text="{Binding DateLine}"
+                                       Style="{StaticResource QC_Caption}"
+                                       MaxLines="1" LineBreakMode="TailTruncation"
+                                       HorizontalTextAlignment="Center"
+                                       VerticalOptions="Center">
                                     <Label.GestureRecognizers>
+                                        <SwipeGestureRecognizer Direction="Left" Swiped="OnSwipePreviousDay" />
+                                        <SwipeGestureRecognizer Direction="Right" Swiped="OnSwipeNextDay" />
                                         <TapGestureRecognizer Tapped="OnOpenCalendar" />
                                     </Label.GestureRecognizers>
                                 </Label>
 
-                                <Grid ColumnDefinitions="26,*,26">
+                                <Border Grid.Column="2"
+                                        WidthRequest="34" HeightRequest="30"
+                                        IsVisible="{Binding CanGoForward}"
+                                        BackgroundColor="Transparent"
+                                        StrokeThickness="0" Padding="0"
+                                        HorizontalOptions="End"
+                                        VerticalOptions="Center">
+                                    <Border.GestureRecognizers>
+                                        <TapGestureRecognizer Tapped="OnNextDayTapped" />
+                                    </Border.GestureRecognizers>
+                                    <Label Text="&#x203A;" FontSize="19"
+                                           HorizontalOptions="End"
+                                           VerticalOptions="Center"
+                                           TextColor="{StaticResource QC_Accent}" />
+                                </Border>
+                            </Grid>
 
-                                    <Border Grid.Column="0"
-                                            WidthRequest="26" HeightRequest="30"
-                                            BackgroundColor="Transparent"
-                                            StrokeThickness="0" Padding="0"
-                                            VerticalOptions="Center">
-                                        <Border.GestureRecognizers>
-                                            <TapGestureRecognizer Tapped="OnPrevDayTapped" />
-                                        </Border.GestureRecognizers>
-                                        <Label Text="&#x2039;"
-                                               FontSize="19"
-                                               HorizontalOptions="Center"
-                                               VerticalOptions="Center"
-                                               TextColor="{StaticResource QC_Accent}" />
-                                    </Border>
-
-                                    <Label Grid.Column="1"
-                                           Text="{Binding DateLine}"
-                                           Style="{StaticResource QC_Caption}"
-                                           MaxLines="1"
-                                           LineBreakMode="TailTruncation"
-                                           HorizontalTextAlignment="Center"
-                                           VerticalOptions="Center">
-                                        <Label.GestureRecognizers>
-                                            <SwipeGestureRecognizer Direction="Left" Swiped="OnSwipePreviousDay" />
-                                            <SwipeGestureRecognizer Direction="Right" Swiped="OnSwipeNextDay" />
-                                            <TapGestureRecognizer Tapped="OnOpenCalendar" />
-                                        </Label.GestureRecognizers>
-                                    </Label>
-
-                                    <Border Grid.Column="2"
-                                            WidthRequest="26" HeightRequest="30"
-                                            IsVisible="{Binding CanGoForward}"
-                                            BackgroundColor="Transparent"
-                                            StrokeThickness="0" Padding="0"
-                                            VerticalOptions="Center">
-                                        <Border.GestureRecognizers>
-                                            <TapGestureRecognizer Tapped="OnNextDayTapped" />
-                                        </Border.GestureRecognizers>
-                                        <Label Text="&#x203A;"
-                                               FontSize="19"
-                                               HorizontalOptions="Center"
-                                               VerticalOptions="Center"
-                                               TextColor="{StaticResource QC_Accent}" />
-                                    </Border>
-                                </Grid>
-                            </VerticalStackLayout>
-
-                            <VerticalStackLayout Grid.Column="1" Spacing="5"
-                                                 HorizontalOptions="End"
-                                                 VerticalOptions="Center">
-                                <Label Text="{Binding EnergyLine}"
-                                       Style="{StaticResource QC_Caption}"
-                                       HorizontalTextAlignment="End" />
-
-                                <GraphicsView x:Name="EnergyBar" HeightRequest="6" />
-
-                                <Label Text="{Binding ProteinLine}"
-                                       Style="{StaticResource QC_Caption}"
-                                       HorizontalTextAlignment="End"
-                                       Margin="0,2,0,0" />
-
-                                <GraphicsView x:Name="ProteinBar" HeightRequest="6" />
-                            </VerticalStackLayout>
+                            <GraphicsView Grid.Row="3" Grid.Column="1"
+                                          x:Name="ProteinBar" HeightRequest="6"
+                                          VerticalOptions="Center" />
                         </Grid>
 
                     </VerticalStackLayout>
