@@ -4,11 +4,10 @@ namespace QCFood.Services;
 
 /// <summary>
 /// Process-wide memo for the read queries the tabs repeat on every visit.
-///
-/// Every mutation calls Invalidate(), which bumps a version counter. A cached
-/// entry is only served while its version still matches, so a value cannot
-/// outlive the write that changed it. Service signatures are unchanged, so no
-/// page needs to know this exists.
+/// Every mutation bumps a version counter, and a cached entry is only served
+/// while its version still matches, so nothing outlives the write that
+/// changed it. Pages may read Version directly: if it is unchanged since they
+/// last built their views, rebuilding would produce an identical result.
 /// </summary>
 public static class DataStore
 {
@@ -26,9 +25,22 @@ public static class DataStore
         RangeEntries = new();
 
     private static (int Version, List<FoodItem>? Value) _foods;
+    private static (int Version, HashSet<int>? Value) _foodIds;
     private static (int Version, List<Category>? Value) _categories;
     private static (int Version, Dictionary<int, double>? Value) _servingMap;
     private static (int Version, Dictionary<int, int>? Value) _categoryUsage;
+
+    /// <summary>Cache generation. Changes on every write.</summary>
+    public static int Version
+    {
+        get
+        {
+            lock (Gate)
+            {
+                return _version;
+            }
+        }
+    }
 
     /// <summary>Call after any insert, update or delete.</summary>
     public static void Invalidate()
@@ -141,6 +153,26 @@ public static class DataStore
     public static void SetFoods(List<FoodItem> value)
     {
         lock (Gate) { _foods = (_version, value); }
+    }
+
+    public static bool TryGetFoodIds(out HashSet<int> value)
+    {
+        lock (Gate)
+        {
+            if (_foodIds.Value is { } cached && _foodIds.Version == _version)
+            {
+                value = cached;
+                return true;
+            }
+        }
+
+        value = null!;
+        return false;
+    }
+
+    public static void SetFoodIds(HashSet<int> value)
+    {
+        lock (Gate) { _foodIds = (_version, value); }
     }
 
     public static bool TryGetCategories(out List<Category> value)

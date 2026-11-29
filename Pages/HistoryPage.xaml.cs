@@ -38,7 +38,12 @@ public partial class HistoryPage : ContentPage
 
     private DateTime _rangeStart = DateTime.Today.AddDays(-6);
     private DateTime _calendarMonth = DateTime.Today;
+
+    // What the calendar grid currently reflects. If all three still match,
+    // rebuilding it would produce an identical result, so it is skipped.
     private DateTime _builtMonth = DateTime.MinValue;
+    private DateTime _builtRange = DateTime.MinValue;
+    private int _builtVersion = -1;
 
     private Dictionary<DateTime, NutritionTotals> _totals = new();
     private Dictionary<DateTime, DailyTargets> _goals;
@@ -78,13 +83,11 @@ public partial class HistoryPage : ContentPage
         FatChart.Drawable = _fat;
         CarbsChart.Drawable = _carbs;
 
-        // A white tint over a white page is invisible, so this is a dark wash.
         CalendarOverlay.BackgroundColor = Color.FromArgb("#33000000");
 
         var dismiss = new TapGestureRecognizer();
         dismiss.Tapped += (_, _) =>
         {
-            // ignore the tap that just opened a bubble
             if (Environment.TickCount64 - _lastSelectTicks > 300) ClearSelection();
         };
 
@@ -125,14 +128,15 @@ public partial class HistoryPage : ContentPage
 
         await LoadAsync();
 
-        // Reopen the bubble that was showing before the trip to Entry.
         if (_pendingSelect >= 0)
         {
             SetSelection(_pendingSelect);
             _pendingSelect = -1;
         }
 
-        await PreloadCalendarAsync();
+        // Built after the first frame, so the charts appear immediately
+        // instead of waiting on roughly 35 calendar views.
+        Dispatcher.Dispatch(() => { _ = PreloadCalendarAsync(); });
     }
 
     protected override bool OnBackButtonPressed()
@@ -164,10 +168,6 @@ public partial class HistoryPage : ContentPage
 
     private void Unblur() => BlurBackdrop.Set(PageContent, false);
 
-    /// <summary>
-    /// Only dismisses on a deliberate drag. A single pixel of layout jitter used
-    /// to wipe the bubble a moment after it opened.
-    /// </summary>
     private void OnPageScrolled(object sender, ScrolledEventArgs e)
     {
         if (_dragging || _snapping) return;
@@ -232,11 +232,22 @@ public partial class HistoryPage : ContentPage
         return bundle;
     }
 
+    /// <summary>
+    /// Rebuilds the calendar only when something it shows has actually changed.
+    /// The highlight follows _rangeStart, so a day shift also counts as a change.
+    /// </summary>
     private async Task PreloadCalendarAsync()
     {
         try
         {
             var month = new DateTime(_rangeStart.Year, _rangeStart.Month, 1);
+
+            if (_builtMonth == month &&
+                _builtRange == _rangeStart.Date &&
+                _builtVersion == DataStore.Version)
+            {
+                return;
+            }
 
             var current = await MonthDataAsync(month);
 
@@ -267,6 +278,8 @@ public partial class HistoryPage : ContentPage
             OnCalendarDayPicked);
 
         _builtMonth = monthStart;
+        _builtRange = _rangeStart.Date;
+        _builtVersion = DataStore.Version;
     }
 
     private NutritionTotals TotalsFor(DateTime day) =>
@@ -275,14 +288,6 @@ public partial class HistoryPage : ContentPage
     private DailyTargets GoalsFor(DateTime day) =>
         _goals.TryGetValue(day.Date, out var g) ? g : DailyTargets.Empty;
 
-    /// <summary>
-    /// Rebuilds the seven-day window.
-    ///
-    /// silent: true during a drag - updates the drawables but raises no
-    /// bindings, because a mid-gesture layout pass cancels the touch stream.
-    ///
-    /// keepSelection: true when reloading data, so an open bubble survives.
-    /// </summary>
     private void ApplyWindow(bool silent = false, bool keepSelection = false)
     {
         void Fill(WeekBarChartDrawable chart,
@@ -636,7 +641,7 @@ public partial class HistoryPage : ContentPage
         CalendarOverlay.IsVisible = true;
         Blur();
 
-        if (_builtMonth == _calendarMonth)
+        if (_builtMonth == _calendarMonth && _builtVersion == DataStore.Version)
         {
             var cached = MonthDataOrEmpty(_calendarMonth);
 
@@ -649,6 +654,8 @@ public partial class HistoryPage : ContentPage
                 _rangeStart,
                 DateTime.Today,
                 OnCalendarDayPicked);
+
+            _builtRange = _rangeStart.Date;
 
             return;
         }

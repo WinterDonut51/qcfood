@@ -124,14 +124,24 @@ public sealed class LibraryService
     }
 
     /// <summary>
-    /// Live ingredient ids. Any log entry whose FoodItemId is absent here refers
-    /// to a deleted ingredient and is shown as detached: italic, greyed, read-only.
+    /// Live ingredient ids. A log entry whose FoodItemId is absent here refers to
+    /// a deleted ingredient and is shown as detached. Cached, because Entry asks
+    /// for this on every visit.
     /// </summary>
     public async Task<HashSet<int>> GetFoodIdSetAsync()
     {
+        if (DataStore.TryGetFoodIds(out var cached))
+        {
+            return cached;
+        }
+
         var rows = await Db.QueryAsync<FoodItem>("SELECT Id FROM FoodItem");
 
-        return rows.Select(r => r.Id).ToHashSet();
+        var ids = rows.Select(r => r.Id).ToHashSet();
+
+        DataStore.SetFoodIds(ids);
+
+        return ids;
     }
 
     public async Task<List<FoodCategoryMap>> GetAllCategoryMapsAsync()

@@ -38,10 +38,10 @@
                                     </Label.GestureRecognizers>
                                 </Label>
 
-                                <HorizontalStackLayout Spacing="2"
-                                                       HorizontalOptions="Start">
+                                <Grid ColumnDefinitions="26,*,26">
 
-                                    <Border WidthRequest="26" HeightRequest="30"
+                                    <Border Grid.Column="0"
+                                            WidthRequest="26" HeightRequest="30"
                                             BackgroundColor="Transparent"
                                             StrokeThickness="0" Padding="0"
                                             VerticalOptions="Center">
@@ -55,11 +55,13 @@
                                                TextColor="{StaticResource QC_Accent}" />
                                     </Border>
 
-                                    <Label Text="{Binding DateLine}"
+                                    <Label Grid.Column="1"
+                                           Text="{Binding DateLine}"
                                            Style="{StaticResource QC_Caption}"
                                            MaxLines="1"
                                            LineBreakMode="TailTruncation"
-                                           VerticalOptions="Center" HorizontalOptions="Start">
+                                           HorizontalTextAlignment="Center"
+                                           VerticalOptions="Center">
                                         <Label.GestureRecognizers>
                                             <SwipeGestureRecognizer Direction="Left" Swiped="OnSwipePreviousDay" />
                                             <SwipeGestureRecognizer Direction="Right" Swiped="OnSwipeNextDay" />
@@ -67,7 +69,8 @@
                                         </Label.GestureRecognizers>
                                     </Label>
 
-                                    <Border WidthRequest="26" HeightRequest="30"
+                                    <Border Grid.Column="2"
+                                            WidthRequest="26" HeightRequest="30"
                                             IsVisible="{Binding CanGoForward}"
                                             BackgroundColor="Transparent"
                                             StrokeThickness="0" Padding="0"
@@ -81,7 +84,7 @@
                                                VerticalOptions="Center"
                                                TextColor="{StaticResource QC_Accent}" />
                                     </Border>
-                                </HorizontalStackLayout>
+                                </Grid>
                             </VerticalStackLayout>
 
                             <VerticalStackLayout Grid.Column="1" Spacing="5"
