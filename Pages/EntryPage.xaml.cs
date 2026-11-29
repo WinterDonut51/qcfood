@@ -548,6 +548,7 @@ public partial class EntryPage : ContentPage
         ApplyEditSegments();
 
         EditOverlay.IsVisible = true;
+        Blur();
         EditPanel.TranslationY = 760;
         await EditPanel.TranslateTo(0, 0, 200, Easing.CubicOut);
 
@@ -558,6 +559,7 @@ public partial class EntryPage : ContentPage
     {
         await EditPanel.TranslateTo(0, 760, 160, Easing.CubicIn);
         EditOverlay.IsVisible = false;
+        Unblur();
         _editEntry = null;
         _editFood = null;
     }

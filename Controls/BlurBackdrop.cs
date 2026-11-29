@@ -7,7 +7,7 @@ namespace QCFood.Controls;
 public static class BlurBackdrop
 {
     /// <summary>Soft enough to lift the card, light enough to keep the page legible.</summary>
-    private const float DefaultRadius = 7f;
+    private const float DefaultRadius = 5.5f;
 
     public static void Set(Microsoft.Maui.Controls.View? view, bool enabled, float radius = DefaultRadius)
     {

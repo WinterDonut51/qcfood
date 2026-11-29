@@ -8,6 +8,12 @@ namespace QCFood.Controls;
 ///
 /// BuildAsync fetches the month then calls Build. Build takes pre-fetched data, which
 /// lets pages cache a month and reopen it with no database work at all.
+///
+/// Day states:
+///  - under energy goal   : green disc, green fill, green outline
+///  - over energy goal    : red fill, no outline, red cross reaching the disc edge
+///  - data but no goal    : small blue dot
+///  - protein target met  : flexed-arm emoji at the bottom right
 /// </summary>
 public static class CalendarBuilder
 {
@@ -21,7 +27,9 @@ public static class CalendarBuilder
     private static readonly Color WeekBand = Color.FromArgb("#ECEFF4");
 
     private const double DiscSize = 32;
-    private const double CrossSize = 26;
+    private const double CrossSize = 32;   // equal to DiscSize so the tips meet the ring
+    private const double CellHeight = 56;
+    private const double EmojiSize = 24;
 
     public static async Task BuildAsync(
         Grid host,
@@ -140,7 +148,7 @@ public static class CalendarBuilder
             var dayGoals = goals.TryGetValue(date, out var g) ? g : DailyTargets.Empty;
 
             var hasData = dayTotals.Kj > 0 || dayTotals.Protein > 0
-                          || dayTotals.Fat > 0 || dayTotals.Carbs > 0;
+                || dayTotals.Fat > 0 || dayTotals.Carbs > 0;
 
             var cell = MakeCell(date, dayTotals, dayGoals, hasData, date.Date == today, onPick);
 
@@ -158,7 +166,7 @@ public static class CalendarBuilder
         bool isToday,
         Action<DateTime> onPick)
     {
-        var root = new Grid { HeightRequest = 44 };
+        var root = new Grid { HeightRequest = CellHeight };
 
         var hasEnergyGoal = goals.EnergyKj > 0;
         var underGoal = hasEnergyGoal && totals.Kj <= goals.EnergyKj;
@@ -190,7 +198,7 @@ public static class CalendarBuilder
                 {
                     Color = Over,
                     WidthRequest = CrossSize,
-                    HeightRequest = 2.4,
+                    HeightRequest = 2.6,
                     Rotation = 45,
                     HorizontalOptions = LayoutOptions.Center,
                     VerticalOptions = LayoutOptions.Center
@@ -200,7 +208,7 @@ public static class CalendarBuilder
                 {
                     Color = Over,
                     WidthRequest = CrossSize,
-                    HeightRequest = 2.4,
+                    HeightRequest = 2.6,
                     Rotation = -45,
                     HorizontalOptions = LayoutOptions.Center,
                     VerticalOptions = LayoutOptions.Center
@@ -245,10 +253,10 @@ public static class CalendarBuilder
             root.Children.Add(new Label
             {
                 Text = "💪",
-                FontSize = 18,
+                FontSize = EmojiSize,
                 HorizontalOptions = LayoutOptions.End,
                 VerticalOptions = LayoutOptions.End,
-                Margin = new Thickness(0, 0, -3, -3)
+                Margin = new Thickness(0, 0, -3, -2)
             });
         }
 

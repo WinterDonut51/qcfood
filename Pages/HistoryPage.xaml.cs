@@ -2,6 +2,7 @@ using QCFood.Charts;
 using QCFood.Controls;
 using QCFood.Models;
 using QCFood.Services;
+using QCFood.Services;
 
 namespace QCFood.Pages;
 
@@ -31,9 +32,10 @@ public partial class HistoryPage : ContentPage
 
     private DateTime _rangeStart = DateTime.Today.AddDays(-6);
     private DateTime _calendarMonth = DateTime.Today;
+    private DateTime _builtMonth = DateTime.MinValue;
 
     private Dictionary<DateTime, NutritionTotals> _totals = new();
-    private Dictionary<DateTime, DailyTargets> _goals = new();
+    private Dictionary<DateTime, DailyTargets> _goals;
     private readonly Dictionary<DateTime, (Dictionary<DateTime, NutritionTotals> T, Dictionary<DateTime, DailyTargets> G)> _monthCache = new();
 
     private bool _dragging;
@@ -42,9 +44,18 @@ public partial class HistoryPage : ContentPage
     private double _dragDistance;
     private double _travel;
     private float _tapX;
+    private float _tapY;
+
+    private int _selectedIndex = -1;
+    private bool _initialised;
+    private bool _resetting;
 
     public string RangeLine { get; private set; } = string.Empty;
     public string RelativeLine { get; private set; } = string.Empty;
+    public string EnergyAverage { get; private set; } = string.Empty;
+    public string ProteinAverage { get; private set; } = string.Empty;
+    public string FatAverage { get; private set; } = string.Empty;
+    public string CarbsAverage { get; private set; } = string.Empty;
 
     public HistoryPage()
     {
@@ -57,14 +68,41 @@ public partial class HistoryPage : ContentPage
         CarbsChart.Drawable = _carbs;
     }
 
+    private WeekBarChartDrawable? DrawableFor(GraphicsView view)
+    {
+        if (view == EnergyChart) return _energy;
+        if (view == ProteinChart) return _protein;
+        if (view == FatChart) return _fat;
+        if (view == CarbsChart) return _carbs;
+
+        return null;
+    }
+
+    private async Task OpenSelectedDayAsync()
+    {
+        var day = _selectedIndex >= 0 ? _rangeStart.AddDays(_selectedIndex) : _rangeStart.AddDays(6);
+
+        DateContext.Set(day);
+        await Shell.Current.GoToAsync("//entry");
+    }
+
+    // ===================== Lifecycle =====================
+
     protected override async void OnAppearing()
     {
         base.OnAppearing();
 
-        _rangeStart = DateTime.Today.AddDays(-6);
-        _monthCache.Clear();
+        if (!_initialised)
+        {
+            _rangeStart = DateTime.Today.AddDays(-6);
+            _initialised = true;
+        }
 
         await LoadAsync();
+
+        // Calendar is built before it can be asked for, so opening it is
+        // a visibility flip rather than a database read.
+        await PreloadCalendarAsync();
     }
 
     protected override bool OnBackButtonPressed()
@@ -76,6 +114,18 @@ public partial class HistoryPage : ContentPage
             return true;
         }
 
+        if (_selectedIndex >= 0)
+        {
+            ClearSelection();
+            return true;
+        }
+
+        if (_rangeStart.Date != DateTime.Today.AddDays(-6).Date)
+        {
+            _ = ResetToTodayAsync();
+            return true;
+        }
+
         _ = Shell.Current.GoToAsync("//entry");
         return true;
     }
@@ -83,6 +133,36 @@ public partial class HistoryPage : ContentPage
     private void Blur() => BlurBackdrop.Set(PageContent, true);
 
     private void Unblur() => BlurBackdrop.Set(PageContent, false);
+
+    private void OnPageScrolled(object sender, ScrolledEventArgs e)
+    {
+        if (_dragging || _snapping) return;
+
+        ClearSelection();
+    }
+
+    private async Task ResetToTodayAsync()
+    {
+        if (_resetting) return;
+
+        _resetting = true;
+
+        try
+        {
+            await PageContent.FadeTo(0, 130, Easing.CubicIn);
+
+            ClearSelection();
+            _rangeStart = DateTime.Today.AddDays(-6);
+            SetOffset(0);
+            ApplyWindow();
+
+            await PageContent.FadeTo(1, 170, Easing.CubicOut);
+        }
+        finally
+        {
+            _resetting = false;
+        }
+    }
 
     // ===================== Data =====================
 
@@ -96,17 +176,76 @@ public partial class HistoryPage : ContentPage
         ApplyWindow();
     }
 
+    private async Task<(Dictionary<DateTime, NutritionTotals> T, Dictionary<DateTime, DailyTargets> G)>
+        MonthDataAsync(DateTime monthStart)
+    {
+        if (_monthCache.TryGetValue(monthStart, out var cached)) return cached;
+
+        var dayCount = DateTime.DaysInMonth(monthStart.Year, monthStart.Month);
+
+        var totals = await _log.GetRangeTotalsAsync(monthStart, dayCount);
+        var goals = await _targets.GetRangeAsync(monthStart, dayCount);
+
+        var bundle = (totals, goals);
+        _monthCache[monthStart] = bundle;
+
+        return bundle;
+    }
+
+    /// <summary>
+    /// Builds the grid for this month and the two either side, so the
+    /// chevrons never wait on the database.
+    /// </summary>
+    private async Task PreloadCalendarAsync()
+    {
+        try
+        {
+            var month = new DateTime(_rangeStart.Year, _rangeStart.Month, 1);
+
+            var current  = await MonthDataAsync(month);
+            var previous = await MonthDataAsync(month.AddMonths(-1));
+            var next     = await MonthDataAsync(month.AddMonths(1));
+
+            _ = previous;
+            _ = next;
+
+            BuildCalendar(month, current);
+        }
+        catch
+        {
+        }
+    }
+
+    private void BuildCalendar(
+        DateTime monthStart,
+        (Dictionary<DateTime, NutritionTotals> T, Dictionary<DateTime, DailyTargets> G) data)
+    {
+        CalendarMonthLabel.Text = monthStart.ToString("MMMM yyyy");
+
+        CalendarBuilder.Build(
+            CalendarGrid,
+            monthStart,
+            data.T,
+            data.G,
+            _settings.WeekStart,
+            _rangeStart,
+            DateTime.Today,
+            OnCalendarDayPicked);
+
+        _builtMonth = monthStart;
+    }
+
     private NutritionTotals TotalsFor(DateTime day) =>
         _totals.TryGetValue(day.Date, out var t) ? t : NutritionTotals.Zero;
 
     private DailyTargets GoalsFor(DateTime day) =>
         _goals.TryGetValue(day.Date, out var g) ? g : DailyTargets.Empty;
 
-    private void ApplyWindow()
+    private void ApplyWindow(bool silent = false)
     {
         void Fill(WeekBarChartDrawable chart,
-                  Func<NutritionTotals, double> valueOf,
-                  Func<DailyTargets, double> goalOf)
+            Func<NutritionTotals, double> valueOf,
+            Func<DailyTargets, double> goalOf)
         {
             var back = _rangeStart.AddDays(-1);
 
@@ -138,13 +277,51 @@ public partial class HistoryPage : ContentPage
         Fill(_fat, t => t.Fat, g => g.FatG);
         Fill(_carbs, t => t.Carbs, g => g.CarbsG);
 
-        InvalidateAll();
+        if (silent)
+        {
+            InvalidateAll();
+            return;
+        }
 
+        RefreshHeaderTexts();
+        InvalidateAll();
+    }
+
+    private void RefreshHeaderTexts()
+    {
         RangeLine = RangeText(_rangeStart);
         RelativeLine = RelativeText(_rangeStart);
 
+        EnergyAverage = AverageText(t => t.Kj, "kJ");
+        ProteinAverage = AverageText(t => t.Protein, "g");
+        FatAverage = AverageText(t => t.Fat, "g");
+        CarbsAverage = AverageText(t => t.Carbs, "g");
+
         OnPropertyChanged(nameof(RangeLine));
         OnPropertyChanged(nameof(RelativeLine));
+        OnPropertyChanged(nameof(EnergyAverage));
+        OnPropertyChanged(nameof(ProteinAverage));
+        OnPropertyChanged(nameof(FatAverage));
+        OnPropertyChanged(nameof(CarbsAverage));
+    }
+
+    private string AverageText(Func<NutritionTotals, double> valueOf, string unit)
+    {
+        var sum = 0.0;
+        var counted = 0;
+
+        for (var i = 0; i < 7; i++)
+        {
+            var value = valueOf(TotalsFor(_rangeStart.AddDays(i)));
+
+            if (value > 0) { sum += value; counted++; }
+        }
+
+        if (counted == 0) return $"Daily Average \u2013 {unit}";
+
+        var average = Math.Round(sum / counted, MidpointRounding.AwayFromZero);
+
+        return $"Daily Average {average.ToString("N0", System.Globalization.CultureInfo.CurrentCulture)} {unit}";
     }
 
     private static string RangeText(DateTime start)
@@ -152,8 +329,8 @@ public partial class HistoryPage : ContentPage
         var end = start.AddDays(6);
 
         return start.Month == end.Month
-            ? $"{start:ddd d} – {end:ddd d MMM}"
-            : $"{start:ddd d MMM} – {end:ddd d MMM}";
+            ? $"{start:ddd d} \u2013 {end:ddd d MMM}"
+            : $"{start:ddd d MMM} \u2013 {end:ddd d MMM}";
     }
 
     private static string RelativeText(DateTime start)
@@ -176,18 +353,33 @@ public partial class HistoryPage : ContentPage
         CarbsChart.Invalidate();
     }
 
-    private void SetOffset(double offset, bool showLabel)
+    private void SetOffset(double offset)
     {
-        foreach (var chart in Charts)
-        {
-            chart.Offset = offset;
-            chart.ShowGoalLabel = showLabel;
-        }
+        foreach (var chart in Charts) chart.Offset = offset;
 
         InvalidateAll();
     }
 
-    /// <summary>The drawable now spans the full card width, so a slot is simply width / 7.</summary>
+    private void SetSelection(int index)
+    {
+        _selectedIndex = index;
+
+        foreach (var chart in Charts) chart.SelectedIndex = index;
+
+        InvalidateAll();
+    }
+
+    private void ClearSelection()
+    {
+        if (_selectedIndex < 0) return;
+
+        _selectedIndex = -1;
+
+        foreach (var chart in Charts) chart.SelectedIndex = -1;
+
+        InvalidateAll();
+    }
+
     private double SlotWidth()
     {
         var width = EnergyChart.Width;
@@ -200,39 +392,41 @@ public partial class HistoryPage : ContentPage
     private bool CanShift(int days) =>
         _rangeStart.AddDays(days).AddDays(6).Date <= DateTime.Today;
 
-    private void Shift(int days)
-    {
-        if (!CanShift(days)) return;
-
-        _rangeStart = _rangeStart.AddDays(days);
-        ApplyWindow();
-    }
-
     private void OnPreviousDay(object sender, TappedEventArgs e)
     {
-        if (_snapping) return;
+        if (_snapping || _resetting) return;
 
-        SetOffset(0, true);
+        SetOffset(0);
         Shift(-1);
     }
 
     private void OnNextDay(object sender, TappedEventArgs e)
     {
-        if (_snapping) return;
+        if (_snapping || _resetting) return;
 
-        SetOffset(0, true);
+        SetOffset(0);
         Shift(1);
+    }
+
+    private void Shift(int days)
+    {
+        if (!CanShift(days)) return;
+
+        ClearSelection();
+        _rangeStart = _rangeStart.AddDays(days);
+        ApplyWindow();
     }
 
     // ===================== Chart touch =====================
 
     private void OnChartStart(object sender, TouchEventArgs e)
     {
-        if (e.Touches.Length == 0 || _snapping) return;
+        if (e.Touches.Length == 0 || _snapping || _resetting) return;
 
         _dragging = true;
         _lastX = e.Touches[0].X;
         _tapX = e.Touches[0].X;
+        _tapY = e.Touches[0].Y;
         _dragDistance = 0;
         _travel = 0;
     }
@@ -251,46 +445,94 @@ public partial class HistoryPage : ContentPage
         _dragDistance += delta;
         _travel += Math.Abs(delta);
 
-        if (_dragDistance >= slot) { if (!CanShift(-1)) _dragDistance = slot * 0.999; else { Shift(-1); _dragDistance -= slot; } }
+        if (_travel > TapTolerance) ClearSelection();
 
-        if (_dragDistance <= -slot) { if (!CanShift(1)) _dragDistance = -slot * 0.999; else { Shift(1); _dragDistance += slot; } }
+        var shifted = false;
+        var guard = 0;
 
-        SetOffset(Math.Clamp(_dragDistance / slot, -1, 1), showLabel: false);
+        while (_dragDistance >= slot && guard++ < 40)
+        {
+            if (!CanShift(-1)) { _dragDistance = slot; break; }
+
+            _rangeStart = _rangeStart.AddDays(-1);
+            _dragDistance -= slot;
+            shifted = true;
+        }
+
+        while (_dragDistance <= -slot && guard++ < 40)
+        {
+            if (!CanShift(1)) { _dragDistance = -slot; break; }
+
+            _rangeStart = _rangeStart.AddDays(1);
+            _dragDistance += slot;
+            shifted = true;
+        }
+
+        if (shifted) ApplyWindow(silent: true);
+
+        SetOffset(Math.Clamp(_dragDistance / slot, -1, 1));
     }
 
-    /// <summary>
-    /// On release the remainder is animated to zero, so the chart always settles exactly
-    /// on a day. Past half a slot the window commits; under half it springs back.
-    /// </summary>
     private async void OnChartEnd(object sender, TouchEventArgs e)
     {
         if (!_dragging) return;
 
         _dragging = false;
 
+        if (e.Touches.Length > 0)
+        {
+            _tapX = e.Touches[0].X;
+            _tapY = e.Touches[0].Y;
+        }
+
         var slot = SlotWidth();
-        var travelled = Math.Clamp(_dragDistance / slot, -1, 1);
+        var committed = false;
 
         if (slot > 0)
         {
             if (_dragDistance >= slot / 2 && CanShift(-1))
             {
-                Shift(-1);
+                _rangeStart = _rangeStart.AddDays(-1);
                 _dragDistance -= slot;
+                committed = true;
             }
             else if (_dragDistance <= -slot / 2 && CanShift(1))
             {
-                Shift(1);
+                _rangeStart = _rangeStart.AddDays(1);
                 _dragDistance += slot;
+                committed = true;
             }
         }
+
+        if (committed) ApplyWindow(silent: true);
 
         var leftover = slot > 0 ? Math.Clamp(_dragDistance / slot, -1, 1) : 0;
 
         await SnapAsync(leftover);
 
+        if (committed) RefreshHeaderTexts();
+
         if (_travel <= TapTolerance && sender is GraphicsView view)
+        {
+            var chart = DrawableFor(view);
+
+            if (chart is not null && chart.SelectedIndex >= 0)
+            {
+                var hit = chart.BubbleHit;
+
+                var inside = hit.Width > 0
+                    && _tapX >= hit.X && _tapX <= hit.X + hit.Width
+                    && _tapY >= hit.Y && _tapY <= hit.Y + hit.Height;
+
+                if (inside)
+                {
+                    await OpenSelectedDayAsync();
+                    return;
+                }
+            }
+
             SelectBarAt(view, _tapX);
+        }
     }
 
     private async Task SnapAsync(double from)
@@ -298,7 +540,7 @@ public partial class HistoryPage : ContentPage
         if (Math.Abs(from) < 0.001)
         {
             _dragDistance = 0;
-            SetOffset(0, showLabel: true);
+            SetOffset(0);
             return;
         }
 
@@ -311,7 +553,7 @@ public partial class HistoryPage : ContentPage
                 var t = i / (double)SnapSteps;
                 var eased = 1 - (1 - t) * (1 - t);
 
-                SetOffset(from * (1 - eased), showLabel: false);
+                SetOffset(from * (1 - eased));
                 await Task.Delay(16);
             }
         }
@@ -319,29 +561,22 @@ public partial class HistoryPage : ContentPage
         {
             _dragDistance = 0;
             _snapping = false;
-            SetOffset(0, showLabel: true);
+            SetOffset(0);
         }
     }
 
     private void SelectBarAt(GraphicsView view, float x)
     {
-        WeekBarChartDrawable? chart = view == EnergyChart ? _energy
-            : view == ProteinChart ? _protein
-            : view == FatChart ? _fat
-            : view == CarbsChart ? _carbs
-            : null;
-
-        if (chart is null) return;
+        if (DrawableFor(view) is null) return;
 
         var plotWidth = view.Width;
-
         if (plotWidth <= 0) return;
 
         var index = (int)(x / (plotWidth / 7));
+
         if (index < 0 || index > 6) index = -1;
 
-        chart.SelectedIndex = chart.SelectedIndex == index ? -1 : index;
-        view.Invalidate();
+        SetSelection(_selectedIndex == index ? -1 : index);
     }
 
     // ===================== Calendar =====================
@@ -353,19 +588,49 @@ public partial class HistoryPage : ContentPage
         CalendarOverlay.IsVisible = true;
         Blur();
 
-        await RenderCalendarAsync();
+        // Already built for this month: just refresh the highlight.
+        if (_builtMonth == _calendarMonth)
+        {
+            CalendarBuilder.Build(
+                CalendarGrid,
+                _calendarMonth,
+                (MonthDataOrEmpty(_calendarMonth).T),
+                (MonthDataOrEmpty(_calendarMonth).G),
+                _settings.WeekStart,
+                _rangeStart,
+                DateTime.Today,
+                OnCalendarDayPicked);
+
+            return;
+        }
+
+        var data = await MonthDataAsync(_calendarMonth);
+        BuildCalendar(_calendarMonth, data);
+    }
+
+    private (Dictionary<DateTime, NutritionTotals> T, Dictionary<DateTime, DailyTargets> G)
+        MonthDataOrEmpty(DateTime monthStart)
+    {
+        if (_monthCache.TryGetValue(monthStart, out var cached)) return cached;
+
+        return (new Dictionary<DateTime, NutritionTotals>(),
+                new Dictionary<DateTime, DailyTargets>());
     }
 
     private async void OnPrevMonth(object sender, TappedEventArgs e)
     {
         _calendarMonth = _calendarMonth.AddMonths(-1);
-        await RenderCalendarAsync();
+
+        var data = await MonthDataAsync(_calendarMonth);
+        BuildCalendar(_calendarMonth, data);
     }
 
     private async void OnNextMonth(object sender, TappedEventArgs e)
     {
         _calendarMonth = _calendarMonth.AddMonths(1);
-        await RenderCalendarAsync();
+
+        var data = await MonthDataAsync(_calendarMonth);
+        BuildCalendar(_calendarMonth, data);
     }
 
     private void OnCalendarCloseClicked(object sender, EventArgs e)
@@ -374,43 +639,18 @@ public partial class HistoryPage : ContentPage
         Unblur();
     }
 
-    private void OnCalendarTodayClicked(object sender, EventArgs e)
+    private async void OnCalendarTodayClicked(object sender, EventArgs e)
     {
         CalendarOverlay.IsVisible = false;
         Unblur();
 
+        ClearSelection();
         _rangeStart = DateTime.Today.AddDays(-6);
 
-        SetOffset(0, true);
+        SetOffset(0);
         ApplyWindow();
-    }
 
-    private async Task RenderCalendarAsync()
-    {
-        var monthStart = new DateTime(_calendarMonth.Year, _calendarMonth.Month, 1);
-
-        CalendarMonthLabel.Text = monthStart.ToString("MMMM yyyy");
-
-        if (!_monthCache.TryGetValue(monthStart, out var data))
-        {
-            var dayCount = DateTime.DaysInMonth(monthStart.Year, monthStart.Month);
-
-            var totals = await _log.GetRangeTotalsAsync(monthStart, dayCount);
-            var goals = await _targets.GetRangeAsync(monthStart, dayCount);
-
-            data = (totals, goals);
-            _monthCache[monthStart] = data;
-        }
-
-        CalendarBuilder.Build(
-            CalendarGrid,
-            monthStart,
-            data.T,
-            data.G,
-            _settings.WeekStart,
-            _rangeStart,
-            DateTime.Today,
-            OnCalendarDayPicked);
+        await PreloadCalendarAsync();
     }
 
     private void OnCalendarDayPicked(DateTime date)
@@ -418,11 +658,13 @@ public partial class HistoryPage : ContentPage
         CalendarOverlay.IsVisible = false;
         Unblur();
 
+        ClearSelection();
+
         _rangeStart = date.AddDays(6) > DateTime.Today
             ? DateTime.Today.AddDays(-6)
             : date.Date;
 
-        SetOffset(0, true);
+        SetOffset(0);
         ApplyWindow();
     }
 }

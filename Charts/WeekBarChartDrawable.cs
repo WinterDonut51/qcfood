@@ -3,11 +3,14 @@ using System.Globalization;
 namespace QCFood.Charts;
 
 /// <summary>
-/// Seven-day bar chart spanning the full card width, so the bars sit centred.
+/// Seven-day bar chart spanning the full card width.
 ///
-/// Average and goal are printed as a small legend at the top right instead of in a
-/// right-hand gutter, which is what previously pushed the plot off-centre. The goal
-/// line covers the visible window only and stops at the plot edge.
+///  - one grey dashed reference line: the average of the days with data
+///  - one solid red stepped goal line with smooth diagonal transitions
+///  - the average reading lives in the page header, not on the canvas
+///  - selecting a bar opens a bubble: larger number on top, smaller below,
+///    goal always red. Tapping that bubble opens the day, so BubbleHit
+///    exposes its bounds for hit-testing.
 /// </summary>
 public sealed class WeekBarChartDrawable : IDrawable
 {
@@ -16,8 +19,6 @@ public sealed class WeekBarChartDrawable : IDrawable
     private static readonly Color TargetInk = Color.FromArgb("#D32F2F");
     private static readonly Color EmptyInk = Color.FromArgb("#EDF2F8");
     private static readonly Color BaselineInk = Color.FromArgb("#CDD8E3");
-    private static readonly Color GridInk = Color.FromArgb("#EDF1F6");
-    private static readonly Color BubbleStroke = Color.FromArgb("#D8E1EA");
     private static readonly Color BubbleInk = Color.FromArgb("#15202B");
 
     public double[] Values { get; set; } = new double[7];
@@ -36,24 +37,30 @@ public sealed class WeekBarChartDrawable : IDrawable
     public string ForwardNumber { get; set; } = string.Empty;
 
     public double Offset { get; set; }
-    public bool ShowGoalLabel { get; set; } = true;
 
     public Color BarColor { get; set; } = Color.FromArgb("#0072CE");
+    public Color BubbleFill { get; set; } = Color.FromArgb("#F5F7FA");
+    public Color BubbleEdge { get; set; } = Color.FromArgb("#E1E7EE");
     public string Unit { get; set; } = string.Empty;
 
     public int SelectedIndex { get; set; } = -1;
 
+    /// <summary>Bounds of the open bubble in chart coordinates. Empty when none.</summary>
+    public RectF BubbleHit { get; private set; } = RectF.Zero;
+
     public void Draw(ICanvas canvas, RectF dirtyRect)
     {
+        BubbleHit = RectF.Zero;
+
         var width = dirtyRect.Width;
         var height = dirtyRect.Height;
 
         if (width <= 0 || height <= 0) return;
 
-        const float legendBand = 26f;
-        const float labelBand = 28f;
+        const float topBand = 6f;
+        const float labelBand = 26f;
 
-        var chartTop = legendBand;
+        var chartTop = topBand;
         var chartBottom = height - labelBand;
         var chartHeight = chartBottom - chartTop;
 
@@ -78,17 +85,10 @@ public sealed class WeekBarChartDrawable : IDrawable
 
         float YFor(double value) => chartBottom - (float)(value / axisMax) * chartHeight;
 
-        canvas.StrokeSize = 1f;
-        canvas.StrokeColor = GridInk;
-        canvas.StrokeDashPattern = new float[] { 3f, 4f };
-
-        for (var step = 1; step <= 2; step++)
-        {
-            var y = chartBottom - (float)(step / 3.0 * chartHeight);
-            canvas.DrawLine(0, y, width, y);
-        }
-
         canvas.StrokeDashPattern = null;
+        canvas.StrokeColor = BaselineInk;
+        canvas.StrokeSize = 1f;
+        canvas.DrawLine(0, chartBottom, width, chartBottom);
 
         var counted = 0;
         var sum = 0.0;
@@ -98,11 +98,9 @@ public sealed class WeekBarChartDrawable : IDrawable
             if (Values[i] > 0) { sum += Values[i]; counted++; }
         }
 
-        var average = counted > 0 ? sum / counted : 0;
-
         if (counted > 0)
         {
-            var y = YFor(average);
+            var y = YFor(sum / counted);
 
             canvas.StrokeColor = AverageInk;
             canvas.StrokeSize = 1f;
@@ -110,10 +108,6 @@ public sealed class WeekBarChartDrawable : IDrawable
             canvas.DrawLine(0, y, width, y);
             canvas.StrokeDashPattern = null;
         }
-
-        canvas.StrokeColor = BaselineInk;
-        canvas.StrokeSize = 1f;
-        canvas.DrawLine(0, chartBottom, width, chartBottom);
 
         canvas.SaveState();
         canvas.ClipRectangle(0, 0, width, height);
@@ -154,42 +148,9 @@ public sealed class WeekBarChartDrawable : IDrawable
 
         canvas.RestoreState();
 
-        DrawLegend(canvas, width, counted > 0 ? average : 0, counted, Targets[6]);
         DrawBubble(canvas, slot, width, chartHeight, chartBottom, axisMax);
     }
 
-    /// <summary>Goal and average as a top-right legend, so no right-hand gutter is needed.</summary>
-    private void DrawLegend(ICanvas canvas, float width, double average, int counted, double goal)
-    {
-        var y = 8f;
-        var x = width;
-
-        canvas.FontSize = 9.5f;
-
-        if (goal > 0)
-        {
-            var text = $"goal {Format(goal)}";
-            var w = text.Length * 5.3f;
-
-            canvas.FontColor = TargetInk;
-            canvas.DrawString(text, x - w, y, w, 13,
-                HorizontalAlignment.Right, VerticalAlignment.Top);
-
-            x -= w + 12;
-        }
-
-        if (counted > 0)
-        {
-            var text = $"avg {Format(average)}";
-            var w = text.Length * 5.3f;
-
-            canvas.FontColor = AverageInk;
-            canvas.DrawString(text, x - w, y, w, 13,
-                HorizontalAlignment.Right, VerticalAlignment.Top);
-        }
-    }
-
-    /// <summary>Stepped goal line across the visible window only.</summary>
     private void DrawGoalLine(
         ICanvas canvas, float slot, float chartHeight, float chartBottom, double axisMax)
     {
@@ -248,6 +209,11 @@ public sealed class WeekBarChartDrawable : IDrawable
         }
     }
 
+    /// <summary>
+    /// Two numbers, larger on top. Goal always red, intake always ink.
+    /// Width is measured from this chart's own strings with only a small
+    /// margin, so the bubble stays tight. The whole bubble is the tap target.
+    /// </summary>
     private void DrawBubble(
         ICanvas canvas, float slot, float width, float chartHeight,
         float chartBottom, double axisMax)
@@ -255,28 +221,72 @@ public sealed class WeekBarChartDrawable : IDrawable
         if (SelectedIndex is < 0 or >= 7) return;
 
         var value = Values[SelectedIndex];
-        var label = $"{Format(value)} {Unit}".Trim();
+        var goal = Targets[SelectedIndex];
+        var hasGoal = goal > 0;
 
-        var bubbleWidth = Math.Max(54f, label.Length * 6.8f);
+        var valueText = $"{Format(value)} {Unit}".Trim();
+        var goalText = hasGoal ? $"{Format(goal)} {Unit}".Trim() : string.Empty;
+
+        string topText;
+        string bottomText;
+        bool topRed;
+        bool bottomRed;
+
+        if (!hasGoal)
+        {
+            topText = valueText;
+            bottomText = string.Empty;
+            topRed = false;
+            bottomRed = false;
+        }
+        else if (goal >= value)
+        {
+            topText = goalText;
+            bottomText = valueText;
+            topRed = true;
+            bottomRed = false;
+        }
+        else
+        {
+            topText = valueText;
+            bottomText = goalText;
+            topRed = false;
+            bottomRed = true;
+        }
+
+        // tight fit: text width plus a small, even inset
+        var widest = hasGoal ? Math.Max(topText.Length, bottomText.Length) : topText.Length;
+        var bubbleWidth = Math.Max(40f, widest * 6.3f + 12f);
+        var bubbleHeight = hasGoal ? 38f : 24f;
+
         var centerX = slot * SelectedIndex + slot / 2f;
         var left = Math.Clamp(centerX - bubbleWidth / 2f, 0f, Math.Max(width - bubbleWidth, 0f));
 
         var barHeight = (float)(value / axisMax) * chartHeight;
-        var top = chartBottom - barHeight - 34f;
+        var top = chartBottom - barHeight - bubbleHeight - 8f;
         if (top < 0) top = 0;
 
-        canvas.FillColor = Colors.White;
-        canvas.FillRoundedRectangle(left, top, bubbleWidth, 24f, 6f);
+        canvas.FillColor = BubbleFill;
+        canvas.FillRoundedRectangle(left, top, bubbleWidth, bubbleHeight, 7f);
 
-        canvas.StrokeColor = BubbleStroke;
+        canvas.StrokeColor = BubbleEdge;
         canvas.StrokeSize = 1f;
-        canvas.DrawRoundedRectangle(left, top, bubbleWidth, 24f, 6f);
+        canvas.DrawRoundedRectangle(left, top, bubbleWidth, bubbleHeight, 7f);
 
-        canvas.FontColor = BubbleInk;
         canvas.FontSize = 11f;
 
-        canvas.DrawString(label, left, top + 5f, bubbleWidth, 15f,
+        canvas.FontColor = topRed ? TargetInk : BubbleInk;
+        canvas.DrawString(topText, left, top + 4f, bubbleWidth, 15f,
             HorizontalAlignment.Center, VerticalAlignment.Top);
+
+        if (hasGoal)
+        {
+            canvas.FontColor = bottomRed ? TargetInk : BubbleInk;
+            canvas.DrawString(bottomText, left, top + 20f, bubbleWidth, 15f,
+                HorizontalAlignment.Center, VerticalAlignment.Top);
+        }
+
+        BubbleHit = new RectF(left, top, bubbleWidth, bubbleHeight);
     }
 
     private double NiceCeiling(double value)

@@ -3,102 +3,149 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
              x:Class="QCFood.Pages.HistoryPage"
              Title="History"
+             Shell.NavBarIsVisible="False"
              BackgroundColor="{StaticResource QC_PageBackground}">
 
     <Grid BackgroundColor="{StaticResource QC_PageBackground}">
 
         <Grid x:Name="PageContent">
-            <ScrollView>
-                <VerticalStackLayout Padding="14,10,14,26" Spacing="10">
 
-                    <Border Style="{StaticResource QC_Card}" Padding="6">
-                        <Grid ColumnDefinitions="40,*,40">
+            <ScrollView Scrolled="OnPageScrolled">
 
-                            <Border Grid.Column="0" WidthRequest="40" HeightRequest="48"
-                                    BackgroundColor="Transparent" StrokeThickness="0" Padding="0"
+                <VerticalStackLayout Padding="12,8,12,16" Spacing="10">
+
+                    <Border Style="{StaticResource QC_Card}" Padding="8,10">
+                        <Grid ColumnDefinitions="48,*,48">
+
+                            <Border Grid.Column="0"
+                                    WidthRequest="44" HeightRequest="44"
+                                    BackgroundColor="{StaticResource QC_PageBackground}"
+                                    Stroke="{StaticResource QC_CardBorder}"
+                                    StrokeThickness="1"
+                                    StrokeShape="RoundRectangle 12"
+                                    Padding="0"
+                                    HorizontalOptions="Center"
                                     VerticalOptions="Center">
                                 <Border.GestureRecognizers>
                                     <TapGestureRecognizer Tapped="OnPreviousDay" />
                                 </Border.GestureRecognizers>
-                                <Label Text="&#x2039;" FontSize="22"
+                                <Label Text="&#x2039;" FontSize="20"
                                        HorizontalOptions="Center" VerticalOptions="Center"
                                        TextColor="{StaticResource QC_Accent}" />
                             </Border>
 
-                            <Border Grid.Column="1"
-                                    BackgroundColor="Transparent"
-                                    StrokeThickness="0"
-                                    Padding="10,10"
-                                    MinimumHeightRequest="50"
-                                    VerticalOptions="Stretch">
-                                <Border.GestureRecognizers>
+                            <VerticalStackLayout Grid.Column="1" Spacing="1"
+                                                 Padding="6,8"
+                                                 VerticalOptions="Center">
+                                <VerticalStackLayout.GestureRecognizers>
                                     <TapGestureRecognizer Tapped="OnOpenCalendar" />
-                                </Border.GestureRecognizers>
-                                <VerticalStackLayout Spacing="1"
-                                                     HorizontalOptions="Center"
-                                                     VerticalOptions="Center">
-                                    <Label Text="{Binding RangeLine}"
-                                           FontSize="15"
-                                           FontAttributes="Bold"
-                                           TextColor="{StaticResource QC_TextPrimary}"
-                                           HorizontalTextAlignment="Center" />
-                                    <Label Text="{Binding RelativeLine}"
-                                           Style="{StaticResource QC_Caption}"
-                                           HorizontalTextAlignment="Center" />
-                                </VerticalStackLayout>
-                            </Border>
+                                </VerticalStackLayout.GestureRecognizers>
 
-                            <Border Grid.Column="2" WidthRequest="40" HeightRequest="48"
-                                    BackgroundColor="Transparent" StrokeThickness="0" Padding="0"
+                                <Label Text="{Binding RangeLine}"
+                                       FontSize="15"
+                                       FontAttributes="Bold"
+                                       HorizontalTextAlignment="Center"
+                                       TextColor="{StaticResource QC_TextPrimary}" />
+
+                                <Label Text="{Binding RelativeLine}"
+                                       Style="{StaticResource QC_Caption}"
+                                       TextColor="{StaticResource QC_Accent}"
+                                       HorizontalTextAlignment="Center" />
+                            </VerticalStackLayout>
+
+                            <Border Grid.Column="2"
+                                    WidthRequest="44" HeightRequest="44"
+                                    BackgroundColor="{StaticResource QC_PageBackground}"
+                                    Stroke="{StaticResource QC_CardBorder}"
+                                    StrokeThickness="1"
+                                    StrokeShape="RoundRectangle 12"
+                                    Padding="0"
+                                    HorizontalOptions="Center"
                                     VerticalOptions="Center">
                                 <Border.GestureRecognizers>
                                     <TapGestureRecognizer Tapped="OnNextDay" />
                                 </Border.GestureRecognizers>
-                                <Label Text="&#x203A;" FontSize="22"
+                                <Label Text="&#x203A;" FontSize="20"
                                        HorizontalOptions="Center" VerticalOptions="Center"
                                        TextColor="{StaticResource QC_Accent}" />
                             </Border>
                         </Grid>
                     </Border>
 
-                    <Border Style="{StaticResource QC_Card}" Padding="12">
+                    <Border Style="{StaticResource QC_Card}" Padding="14,12,14,10">
                         <VerticalStackLayout Spacing="4">
-                            <Label Text="Energy (kJ)" Style="{StaticResource QC_H2}" />
-                            <GraphicsView x:Name="EnergyChart" HeightRequest="170"
-                                          EnableTouchEvents="True"
+                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                                <Label Text="Energy (kJ)"
+                                       Style="{StaticResource QC_H2}"
+                                       VerticalOptions="End" />
+                                <Label Grid.Column="1"
+                                       Text="{Binding EnergyAverage}"
+                                       Style="{StaticResource QC_Caption}"
+                                       HorizontalTextAlignment="End"
+                                       VerticalOptions="End" />
+                            </Grid>
+                            <GraphicsView x:Name="EnergyChart"
+                                          HeightRequest="150"
                                           StartInteraction="OnChartStart"
                                           DragInteraction="OnChartDrag"
                                           EndInteraction="OnChartEnd" />
                         </VerticalStackLayout>
                     </Border>
 
-                    <Border Style="{StaticResource QC_Card}" Padding="12">
+                    <Border Style="{StaticResource QC_Card}" Padding="14,12,14,10">
                         <VerticalStackLayout Spacing="4">
-                            <Label Text="Protein (g)" Style="{StaticResource QC_H2}" />
-                            <GraphicsView x:Name="ProteinChart" HeightRequest="170"
-                                          EnableTouchEvents="True"
+                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                                <Label Text="Protein (g)"
+                                       Style="{StaticResource QC_H2}"
+                                       VerticalOptions="End" />
+                                <Label Grid.Column="1"
+                                       Text="{Binding ProteinAverage}"
+                                       Style="{StaticResource QC_Caption}"
+                                       HorizontalTextAlignment="End"
+                                       VerticalOptions="End" />
+                            </Grid>
+                            <GraphicsView x:Name="ProteinChart"
+                                          HeightRequest="150"
                                           StartInteraction="OnChartStart"
                                           DragInteraction="OnChartDrag"
                                           EndInteraction="OnChartEnd" />
                         </VerticalStackLayout>
                     </Border>
 
-                    <Border Style="{StaticResource QC_Card}" Padding="12">
+                    <Border Style="{StaticResource QC_Card}" Padding="14,12,14,10">
                         <VerticalStackLayout Spacing="4">
-                            <Label Text="Fat - total (g)" Style="{StaticResource QC_H2}" />
-                            <GraphicsView x:Name="FatChart" HeightRequest="170"
-                                          EnableTouchEvents="True"
+                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                                <Label Text="Fat - total (g)"
+                                       Style="{StaticResource QC_H2}"
+                                       VerticalOptions="End" />
+                                <Label Grid.Column="1"
+                                       Text="{Binding FatAverage}"
+                                       Style="{StaticResource QC_Caption}"
+                                       HorizontalTextAlignment="End"
+                                       VerticalOptions="End" />
+                            </Grid>
+                            <GraphicsView x:Name="FatChart"
+                                          HeightRequest="150"
                                           StartInteraction="OnChartStart"
                                           DragInteraction="OnChartDrag"
                                           EndInteraction="OnChartEnd" />
                         </VerticalStackLayout>
                     </Border>
 
-                    <Border Style="{StaticResource QC_Card}" Padding="12">
+                    <Border Style="{StaticResource QC_Card}" Padding="14,12,14,10">
                         <VerticalStackLayout Spacing="4">
-                            <Label Text="Carbohydrate (g)" Style="{StaticResource QC_H2}" />
-                            <GraphicsView x:Name="CarbsChart" HeightRequest="170"
-                                          EnableTouchEvents="True"
+                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                                <Label Text="Carbohydrate (g)"
+                                       Style="{StaticResource QC_H2}"
+                                       VerticalOptions="End" />
+                                <Label Grid.Column="1"
+                                       Text="{Binding CarbsAverage}"
+                                       Style="{StaticResource QC_Caption}"
+                                       HorizontalTextAlignment="End"
+                                       VerticalOptions="End" />
+                            </Grid>
+                            <GraphicsView x:Name="CarbsChart"
+                                          HeightRequest="150"
                                           StartInteraction="OnChartStart"
                                           DragInteraction="OnChartDrag"
                                           EndInteraction="OnChartEnd" />
@@ -109,17 +156,17 @@
             </ScrollView>
         </Grid>
 
-        <!-- ===================== Calendar bubble ===================== -->
-        <Grid x:Name="CalendarOverlay" IsVisible="False">
+        <Grid x:Name="CalendarOverlay" IsVisible="False"
+              BackgroundColor="#40FFFFFF">
 
             <Border VerticalOptions="Center"
                     HorizontalOptions="Fill"
-                    Margin="30,0"
+                    Margin="18,0"
                     BackgroundColor="{StaticResource QC_White}"
                     Stroke="{StaticResource QC_CardBorder}"
                     StrokeThickness="1"
                     StrokeShape="RoundRectangle 18"
-                    Padding="14,10,14,10">
+                    Padding="16,12,16,12">
                 <VerticalStackLayout Spacing="8">
 
                     <Grid ColumnDefinitions="40,*,40">
@@ -155,17 +202,13 @@
 
                     <Grid ColumnDefinitions="*,*" ColumnSpacing="8" Margin="0,6,0,0">
                         <Button Grid.Column="0" Text="Today"
-                                FontSize="13"
-                                HeightRequest="40"
-                                CornerRadius="10"
+                                FontSize="13" HeightRequest="40" CornerRadius="10"
                                 BackgroundColor="{StaticResource QC_Accent}"
                                 TextColor="White"
                                 Clicked="OnCalendarTodayClicked" />
 
                         <Button Grid.Column="1" Text="Close"
-                                FontSize="13"
-                                HeightRequest="40"
-                                CornerRadius="10"
+                                FontSize="13" HeightRequest="40" CornerRadius="10"
                                 BackgroundColor="{StaticResource QC_White}"
                                 TextColor="{StaticResource QC_Accent}"
                                 BorderColor="{StaticResource QC_CardBorder}"
