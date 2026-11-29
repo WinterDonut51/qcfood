@@ -58,8 +58,6 @@ public partial class ProfilePage : ContentPage
         LunchPicker.Time = _settings.LunchEnd;
         DinnerPicker.Time = _settings.DinnerEnd;
 
-        PaintIconOptions();
-
         _loading = false;
     }
 
@@ -151,41 +149,6 @@ public partial class ProfilePage : ContentPage
         }
         catch (OperationCanceledException)
         {
-        }
-    }
-
-    // ===================== Icon style =====================
-
-    private void OnIcon1(object sender, TappedEventArgs e) => SetIcon(1);
-    private void OnIcon2(object sender, TappedEventArgs e) => SetIcon(2);
-    private void OnIcon3(object sender, TappedEventArgs e) => SetIcon(3);
-    private void OnIcon4(object sender, TappedEventArgs e) => SetIcon(4);
-    private void OnIcon5(object sender, TappedEventArgs e) => SetIcon(5);
-
-    private void SetIcon(int index)
-    {
-        _settings.IconStyle = index;
-        PaintIconOptions();
-    }
-
-    private void PaintIconOptions()
-    {
-        var options = new[] { IconOpt1, IconOpt2, IconOpt3, IconOpt4, IconOpt5 };
-        var chosen = _settings.IconStyle;
-
-        for (var i = 0; i < options.Length; i++)
-        {
-            var selected = i + 1 == chosen;
-
-            options[i].Stroke = selected
-                ? Color.FromArgb("#0072CE")
-                : Color.FromArgb("#E2E8F0");
-
-            options[i].StrokeThickness = selected ? 2 : 1;
-
-            options[i].BackgroundColor = selected
-                ? Color.FromArgb("#E7F1FB")
-                : Color.FromArgb("#FFFFFF");
         }
     }
 

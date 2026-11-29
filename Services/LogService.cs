@@ -1,4 +1,4 @@
-﻿using QCFood.Data;
+using QCFood.Data;
 using QCFood.Models;
 using SQLite;
 
@@ -43,11 +43,15 @@ public sealed class LogService
         food.LastConsumedGrams = grams / servings;
         food.LastConsumedQuantity = servings;
         food.LastUsedUtc = DateTime.UtcNow;
+
         await Db.UpdateAsync(food);
+
+        DataStore.Invalidate();
 
         return entry;
     }
 
+    /// <summary>Most common per-serving amount for one ingredient.</summary>
     public async Task<double> GetMostCommonServingAsync(FoodItem food)
     {
         var fallback = food.LastConsumedGrams > 0
@@ -61,24 +65,39 @@ public sealed class LogService
         if (rows.Count == 0) return fallback;
 
         var best = MostCommonIn(rows);
+
         return best ?? fallback;
     }
 
     /// <summary>
-    /// Most common per-serving amount for every ingredient in one pass. Used by the
-    /// library list, which would otherwise fire one query per row.
+    /// Most common per-serving amount for every ingredient in one pass.
+    /// Cached, because the library asks for this on every visit.
     /// </summary>
     public async Task<Dictionary<int, double>> GetMostCommonServingMapAsync()
     {
-        var rows = await Db.Table<FoodLogEntry>().ToListAsync();
+        if (DataStore.TryGetServingMap(out var cached))
+        {
+            return cached;
+        }
+
+        // Only the columns the calculation reads.
+        var rows = await Db.QueryAsync<FoodLogEntry>(
+            "SELECT Id, FoodItemId, ConsumedGrams, Quantity, Timestamp FROM FoodLogEntry WHERE FoodItemId IS NOT NULL");
+
         var result = new Dictionary<int, double>();
 
         foreach (var group in rows.Where(r => r.FoodItemId is not null)
                                   .GroupBy(r => r.FoodItemId!.Value))
         {
             var best = MostCommonIn(group.ToList());
-            if (best is > 0) result[group.Key] = best.Value;
+
+            if (best is > 0)
+            {
+                result[group.Key] = best.Value;
+            }
         }
+
+        DataStore.SetServingMap(result);
 
         return result;
     }
@@ -90,6 +109,7 @@ public sealed class LogService
             {
                 var servings = r.Quantity <= 0 ? 1 : r.Quantity;
                 var perServing = r.ConsumedGrams / servings;
+
                 return new { Amount = Math.Round(perServing / 5.0) * 5.0, r.Timestamp };
             })
             .Where(x => x.Amount > 0)
@@ -102,11 +122,17 @@ public sealed class LogService
         return best?.Amount > 0 ? best.Amount : null;
     }
 
-    public async Task<FoodLogEntry?> GetEntryAsync(int entryId) =>
-        await Db.Table<FoodLogEntry>().FirstOrDefaultAsync(e => e.Id == entryId);
+    public async Task<FoodLogEntry?> GetEntryAsync(int entryId)
+    {
+        return await Db.Table<FoodLogEntry>().FirstOrDefaultAsync(e => e.Id == entryId);
+    }
 
-    public async Task UpdateEntryAsync(FoodLogEntry entry) =>
+    public async Task UpdateEntryAsync(FoodLogEntry entry)
+    {
         await Db.UpdateAsync(entry);
+
+        DataStore.Invalidate();
+    }
 
     public async Task<List<FoodLogEntry>> GetDayEntriesAsync(DateTime day)
     {
@@ -123,6 +149,11 @@ public sealed class LogService
     public async Task<Dictionary<DateTime, List<FoodLogEntry>>> GetRangeEntriesAsync(
         DateTime start, int days)
     {
+        if (DataStore.TryGetRangeEntries(start, days, out var cached))
+        {
+            return cached;
+        }
+
         var from = start.Date;
         var to = from.AddDays(days);
 
@@ -133,15 +164,21 @@ public sealed class LogService
         var result = new Dictionary<DateTime, List<FoodLogEntry>>();
 
         for (var i = 0; i < days; i++)
+        {
             result[from.AddDays(i)] = new List<FoodLogEntry>();
+        }
 
         foreach (var row in rows.OrderBy(r => r.Timestamp))
         {
             var day = row.Timestamp.Date;
 
             if (result.TryGetValue(day, out var list))
+            {
                 list.Add(row);
+            }
         }
+
+        DataStore.SetRangeEntries(start, days, result);
 
         return result;
     }
@@ -151,9 +188,12 @@ public sealed class LogService
         var entries = await GetDayEntriesAsync(day);
 
         var totals = NutritionTotals.Zero;
+
         foreach (var e in entries)
+        {
             totals += new NutritionTotals(
                 e.CalculatedKj, e.CalculatedProtein, e.CalculatedFat, e.CalculatedCarbs);
+        }
 
         return totals;
     }
@@ -161,6 +201,11 @@ public sealed class LogService
     public async Task<Dictionary<DateTime, NutritionTotals>> GetRangeTotalsAsync(
         DateTime start, int days = 7)
     {
+        if (DataStore.TryGetRangeTotals(start, days, out var cached))
+        {
+            return cached;
+        }
+
         var from = start.Date;
         var to = from.AddDays(days);
 
@@ -171,13 +216,18 @@ public sealed class LogService
         var result = new Dictionary<DateTime, NutritionTotals>();
 
         for (var i = 0; i < days; i++)
+        {
             result[from.AddDays(i)] = NutritionTotals.Zero;
+        }
 
         foreach (var entry in rows)
         {
             var day = entry.Timestamp.Date;
 
-            if (!result.TryGetValue(day, out var existing)) continue;
+            if (!result.TryGetValue(day, out var existing))
+            {
+                continue;
+            }
 
             result[day] = existing + new NutritionTotals(
                 entry.CalculatedKj,
@@ -185,6 +235,8 @@ public sealed class LogService
                 entry.CalculatedFat,
                 entry.CalculatedCarbs);
         }
+
+        DataStore.SetRangeTotals(start, days, result);
 
         return result;
     }
@@ -201,15 +253,26 @@ public sealed class LogService
         return rows.Select(r => r.Timestamp.Date).ToHashSet();
     }
 
-    public async Task DeleteEntryAsync(int entryId) =>
+    public async Task DeleteEntryAsync(int entryId)
+    {
         await Db.DeleteAsync<FoodLogEntry>(entryId);
 
-    public async Task<int> DeleteDemoEntriesAsync() =>
-        await Db.ExecuteAsync("DELETE FROM FoodLogEntry WHERE IsDemo = 1");
+        DataStore.Invalidate();
+    }
+
+    public async Task<int> DeleteDemoEntriesAsync()
+    {
+        var removed = await Db.ExecuteAsync("DELETE FROM FoodLogEntry WHERE IsDemo = 1");
+
+        DataStore.Invalidate();
+
+        return removed;
+    }
 
     public async Task<bool> CopyEntryToTodayAsync(int entryId)
     {
         var entry = await GetEntryAsync(entryId);
+
         if (entry is null) return false;
 
         var now = DateTime.Now;
@@ -234,6 +297,8 @@ public sealed class LogService
             CalculatedCarbs = entry.CalculatedCarbs,
             IsModifiedRecipe = entry.IsModifiedRecipe
         });
+
+        DataStore.Invalidate();
 
         return true;
     }
@@ -290,6 +355,11 @@ public sealed class LogService
             });
 
             copied++;
+        }
+
+        if (copied > 0)
+        {
+            DataStore.Invalidate();
         }
 
         return copied;

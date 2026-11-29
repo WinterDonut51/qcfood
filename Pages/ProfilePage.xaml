@@ -9,8 +9,6 @@
     <ScrollView>
         <VerticalStackLayout Padding="16,14,16,32" Spacing="14">
 
-            <Label Text="Profile" Style="{StaticResource QC_H1}" />
-
             <Border Style="{StaticResource QC_Card}">
                 <VerticalStackLayout Spacing="10">
                     <Label Text="Daily targets" Style="{StaticResource QC_H2}" />
@@ -80,77 +78,6 @@
                            IsVisible="False"
                            Style="{StaticResource QC_Caption}"
                            TextColor="{StaticResource QC_Danger}" />
-                </VerticalStackLayout>
-            </Border>
-
-            <!-- Icon style: five pencil options for the library header -->
-            <Border Style="{StaticResource QC_Card}">
-                <VerticalStackLayout Spacing="10">
-                    <Label Text="Icon style" Style="{StaticResource QC_H2}" />
-                    <Label Text="The pencil used in the Library header. Tap to choose."
-                           Style="{StaticResource QC_Caption}" />
-
-                    <HorizontalStackLayout Spacing="8">
-                        <Border x:Name="IconOpt1" WidthRequest="56" HeightRequest="56"
-                                StrokeThickness="1" Stroke="{StaticResource QC_CardBorder}"
-                                StrokeShape="RoundRectangle 12"
-                                BackgroundColor="{StaticResource QC_White}"
-                                Padding="0">
-                            <Border.GestureRecognizers>
-                                <TapGestureRecognizer Tapped="OnIcon1" />
-                            </Border.GestureRecognizers>
-                            <Image Source="pencil.png" WidthRequest="22" HeightRequest="22"
-                                   HorizontalOptions="Center" VerticalOptions="Center" />
-                        </Border>
-
-                        <Border x:Name="IconOpt2" WidthRequest="56" HeightRequest="56"
-                                StrokeThickness="1" Stroke="{StaticResource QC_CardBorder}"
-                                StrokeShape="RoundRectangle 12"
-                                BackgroundColor="{StaticResource QC_White}"
-                                Padding="0">
-                            <Border.GestureRecognizers>
-                                <TapGestureRecognizer Tapped="OnIcon2" />
-                            </Border.GestureRecognizers>
-                            <Image Source="pencil.png" WidthRequest="22" HeightRequest="22"
-                                   HorizontalOptions="Center" VerticalOptions="Center" />
-                        </Border>
-
-                        <Border x:Name="IconOpt3" WidthRequest="56" HeightRequest="56"
-                                StrokeThickness="1" Stroke="{StaticResource QC_CardBorder}"
-                                StrokeShape="RoundRectangle 12"
-                                BackgroundColor="{StaticResource QC_White}"
-                                Padding="0">
-                            <Border.GestureRecognizers>
-                                <TapGestureRecognizer Tapped="OnIcon3" />
-                            </Border.GestureRecognizers>
-                            <Image Source="pencil.png" WidthRequest="22" HeightRequest="22"
-                                   HorizontalOptions="Center" VerticalOptions="Center" />
-                        </Border>
-
-                        <Border x:Name="IconOpt4" WidthRequest="56" HeightRequest="56"
-                                StrokeThickness="1" Stroke="{StaticResource QC_CardBorder}"
-                                StrokeShape="RoundRectangle 12"
-                                BackgroundColor="{StaticResource QC_White}"
-                                Padding="0">
-                            <Border.GestureRecognizers>
-                                <TapGestureRecognizer Tapped="OnIcon4" />
-                            </Border.GestureRecognizers>
-                            <Image Source="pencil.png" WidthRequest="22" HeightRequest="22"
-                                   HorizontalOptions="Center" VerticalOptions="Center" />
-                        </Border>
-
-                        <Border x:Name="IconOpt5" WidthRequest="56" HeightRequest="56"
-                                StrokeThickness="1" Stroke="{StaticResource QC_CardBorder}"
-                                StrokeShape="RoundRectangle 12"
-                                BackgroundColor="{StaticResource QC_White}"
-                                Padding="0">
-                            <Border.GestureRecognizers>
-                                <TapGestureRecognizer Tapped="OnIcon5" />
-                            </Border.GestureRecognizers>
-                            <Image Source="pencil.png" WidthRequest="22" HeightRequest="22"
-                                   HorizontalOptions="Center" VerticalOptions="Center" />
-                        </Border>
-                    </HorizontalStackLayout>
                 </VerticalStackLayout>
             </Border>
 

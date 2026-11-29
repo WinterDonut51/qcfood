@@ -14,28 +14,26 @@
 
                 <VerticalStackLayout Padding="12,8,12,16" Spacing="10">
 
-                    <Border Style="{StaticResource QC_Card}" Padding="8,10">
-                        <Grid ColumnDefinitions="48,*,48">
+                    <!-- Date header: chevrons are invisible tap regions -->
+                    <Border Style="{StaticResource QC_Card}" Padding="4,10">
+                        <Grid ColumnDefinitions="56,*,56">
 
                             <Border Grid.Column="0"
-                                    WidthRequest="44" HeightRequest="44"
-                                    BackgroundColor="{StaticResource QC_PageBackground}"
-                                    Stroke="{StaticResource QC_CardBorder}"
-                                    StrokeThickness="1"
-                                    StrokeShape="RoundRectangle 12"
+                                    BackgroundColor="Transparent"
+                                    StrokeThickness="0"
                                     Padding="0"
-                                    HorizontalOptions="Center"
-                                    VerticalOptions="Center">
+                                    HorizontalOptions="Fill"
+                                    VerticalOptions="Fill">
                                 <Border.GestureRecognizers>
                                     <TapGestureRecognizer Tapped="OnPreviousDay" />
                                 </Border.GestureRecognizers>
-                                <Label Text="&#x2039;" FontSize="20"
+                                <Label Text="&#x2039;" FontSize="22"
                                        HorizontalOptions="Center" VerticalOptions="Center"
                                        TextColor="{StaticResource QC_Accent}" />
                             </Border>
 
                             <VerticalStackLayout Grid.Column="1" Spacing="1"
-                                                 Padding="6,8"
+                                                 Padding="2,6"
                                                  VerticalOptions="Center">
                                 <VerticalStackLayout.GestureRecognizers>
                                     <TapGestureRecognizer Tapped="OnOpenCalendar" />
@@ -53,19 +51,18 @@
                                        HorizontalTextAlignment="Center" />
                             </VerticalStackLayout>
 
+                            <!-- Gone once the window reaches today -->
                             <Border Grid.Column="2"
-                                    WidthRequest="44" HeightRequest="44"
-                                    BackgroundColor="{StaticResource QC_PageBackground}"
-                                    Stroke="{StaticResource QC_CardBorder}"
-                                    StrokeThickness="1"
-                                    StrokeShape="RoundRectangle 12"
+                                    IsVisible="{Binding CanGoForward}"
+                                    BackgroundColor="Transparent"
+                                    StrokeThickness="0"
                                     Padding="0"
-                                    HorizontalOptions="Center"
-                                    VerticalOptions="Center">
+                                    HorizontalOptions="Fill"
+                                    VerticalOptions="Fill">
                                 <Border.GestureRecognizers>
                                     <TapGestureRecognizer Tapped="OnNextDay" />
                                 </Border.GestureRecognizers>
-                                <Label Text="&#x203A;" FontSize="20"
+                                <Label Text="&#x203A;" FontSize="22"
                                        HorizontalOptions="Center" VerticalOptions="Center"
                                        TextColor="{StaticResource QC_Accent}" />
                             </Border>
@@ -156,8 +153,9 @@
             </ScrollView>
         </Grid>
 
+        <!-- Dark wash so the card reads as a sheet over the page -->
         <Grid x:Name="CalendarOverlay" IsVisible="False"
-              BackgroundColor="#40FFFFFF">
+              BackgroundColor="#33000000">
 
             <Border VerticalOptions="Center"
                     HorizontalOptions="Fill"

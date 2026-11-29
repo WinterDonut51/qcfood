@@ -2,7 +2,6 @@ using QCFood.Charts;
 using QCFood.Controls;
 using QCFood.Models;
 using QCFood.Services;
-using QCFood.Services;
 
 namespace QCFood.Pages;
 
@@ -11,6 +10,13 @@ public partial class HistoryPage : ContentPage
     private const int CacheDays = 60;
     private const double TapTolerance = 12;
     private const int SnapSteps = 7;
+    private const double ScrollDismissThreshold = 24;
+
+    /// <summary>
+    /// Survives the trip to Entry and back, so the bubble you were looking at
+    /// reopens on the same day instead of vanishing.
+    /// </summary>
+    private static int _pendingSelect = -1;
 
     private readonly LogService _log = new();
     private readonly TargetService _targets = new();
@@ -43,10 +49,12 @@ public partial class HistoryPage : ContentPage
     private double _lastX;
     private double _dragDistance;
     private double _travel;
+    private double _lastScrollY;
     private float _tapX;
     private float _tapY;
 
     private int _selectedIndex = -1;
+    private long _lastSelectTicks;
     private bool _initialised;
     private bool _resetting;
 
@@ -57,6 +65,9 @@ public partial class HistoryPage : ContentPage
     public string FatAverage { get; private set; } = string.Empty;
     public string CarbsAverage { get; private set; } = string.Empty;
 
+    /// <summary>False on the latest window, because no later day exists yet.</summary>
+    public bool CanGoForward => CanShift(1);
+
     public HistoryPage()
     {
         InitializeComponent();
@@ -66,6 +77,18 @@ public partial class HistoryPage : ContentPage
         ProteinChart.Drawable = _protein;
         FatChart.Drawable = _fat;
         CarbsChart.Drawable = _carbs;
+
+        // A white tint over a white page is invisible, so this is a dark wash.
+        CalendarOverlay.BackgroundColor = Color.FromArgb("#33000000");
+
+        var dismiss = new TapGestureRecognizer();
+        dismiss.Tapped += (_, _) =>
+        {
+            // ignore the tap that just opened a bubble
+            if (Environment.TickCount64 - _lastSelectTicks > 300) ClearSelection();
+        };
+
+        PageContent.GestureRecognizers.Add(dismiss);
     }
 
     private WeekBarChartDrawable? DrawableFor(GraphicsView view)
@@ -82,7 +105,9 @@ public partial class HistoryPage : ContentPage
     {
         var day = _selectedIndex >= 0 ? _rangeStart.AddDays(_selectedIndex) : _rangeStart.AddDays(6);
 
+        _pendingSelect = _selectedIndex;
         DateContext.Set(day);
+
         await Shell.Current.GoToAsync("//entry");
     }
 
@@ -100,8 +125,13 @@ public partial class HistoryPage : ContentPage
 
         await LoadAsync();
 
-        // Calendar is built before it can be asked for, so opening it is
-        // a visibility flip rather than a database read.
+        // Reopen the bubble that was showing before the trip to Entry.
+        if (_pendingSelect >= 0)
+        {
+            SetSelection(_pendingSelect);
+            _pendingSelect = -1;
+        }
+
         await PreloadCalendarAsync();
     }
 
@@ -120,7 +150,7 @@ public partial class HistoryPage : ContentPage
             return true;
         }
 
-        if (_rangeStart.Date != DateTime.Today.AddDays(-6).Date)
+        if (!CanGoForward || _rangeStart.Date != DateTime.Today.AddDays(-6).Date)
         {
             _ = ResetToTodayAsync();
             return true;
@@ -134,11 +164,21 @@ public partial class HistoryPage : ContentPage
 
     private void Unblur() => BlurBackdrop.Set(PageContent, false);
 
+    /// <summary>
+    /// Only dismisses on a deliberate drag. A single pixel of layout jitter used
+    /// to wipe the bubble a moment after it opened.
+    /// </summary>
     private void OnPageScrolled(object sender, ScrolledEventArgs e)
     {
         if (_dragging || _snapping) return;
 
-        ClearSelection();
+        var moved = Math.Abs(e.ScrollY - _lastScrollY);
+        _lastScrollY = e.ScrollY;
+
+        if (_selectedIndex >= 0 && moved > ScrollDismissThreshold)
+        {
+            ClearSelection();
+        }
     }
 
     private async Task ResetToTodayAsync()
@@ -173,7 +213,7 @@ public partial class HistoryPage : ContentPage
         _totals = await _log.GetRangeTotalsAsync(start, CacheDays);
         _goals = await _targets.GetRangeAsync(start, CacheDays);
 
-        ApplyWindow();
+        ApplyWindow(keepSelection: true);
     }
 
     private async Task<(Dictionary<DateTime, NutritionTotals> T, Dictionary<DateTime, DailyTargets> G)>
@@ -192,22 +232,16 @@ public partial class HistoryPage : ContentPage
         return bundle;
     }
 
-    /// <summary>
-    /// Builds the grid for this month and the two either side, so the
-    /// chevrons never wait on the database.
-    /// </summary>
     private async Task PreloadCalendarAsync()
     {
         try
         {
             var month = new DateTime(_rangeStart.Year, _rangeStart.Month, 1);
 
-            var current  = await MonthDataAsync(month);
-            var previous = await MonthDataAsync(month.AddMonths(-1));
-            var next     = await MonthDataAsync(month.AddMonths(1));
+            var current = await MonthDataAsync(month);
 
-            _ = previous;
-            _ = next;
+            _ = await MonthDataAsync(month.AddMonths(-1));
+            _ = await MonthDataAsync(month.AddMonths(1));
 
             BuildCalendar(month, current);
         }
@@ -241,7 +275,15 @@ public partial class HistoryPage : ContentPage
     private DailyTargets GoalsFor(DateTime day) =>
         _goals.TryGetValue(day.Date, out var g) ? g : DailyTargets.Empty;
 
-    private void ApplyWindow(bool silent = false)
+    /// <summary>
+    /// Rebuilds the seven-day window.
+    ///
+    /// silent: true during a drag - updates the drawables but raises no
+    /// bindings, because a mid-gesture layout pass cancels the touch stream.
+    ///
+    /// keepSelection: true when reloading data, so an open bubble survives.
+    /// </summary>
+    private void ApplyWindow(bool silent = false, bool keepSelection = false)
     {
         void Fill(WeekBarChartDrawable chart,
             Func<NutritionTotals, double> valueOf,
@@ -269,13 +311,15 @@ public partial class HistoryPage : ContentPage
             chart.ForwardLetter = allowForward ? fwd.ToString("ddd")[..1] : string.Empty;
             chart.ForwardNumber = allowForward ? fwd.Day.ToString() : string.Empty;
 
-            chart.SelectedIndex = -1;
+            if (!keepSelection) chart.SelectedIndex = -1;
         }
 
         Fill(_energy, t => t.Kj, g => g.EnergyKj);
         Fill(_protein, t => t.Protein, g => g.ProteinG);
         Fill(_fat, t => t.Fat, g => g.FatG);
         Fill(_carbs, t => t.Carbs, g => g.CarbsG);
+
+        if (!keepSelection) _selectedIndex = -1;
 
         if (silent)
         {
@@ -303,6 +347,7 @@ public partial class HistoryPage : ContentPage
         OnPropertyChanged(nameof(ProteinAverage));
         OnPropertyChanged(nameof(FatAverage));
         OnPropertyChanged(nameof(CarbsAverage));
+        OnPropertyChanged(nameof(CanGoForward));
     }
 
     private string AverageText(Func<NutritionTotals, double> valueOf, string unit)
@@ -363,6 +408,7 @@ public partial class HistoryPage : ContentPage
     private void SetSelection(int index)
     {
         _selectedIndex = index;
+        _lastSelectTicks = Environment.TickCount64;
 
         foreach (var chart in Charts) chart.SelectedIndex = index;
 
@@ -396,6 +442,7 @@ public partial class HistoryPage : ContentPage
     {
         if (_snapping || _resetting) return;
 
+        ClearSelection();
         SetOffset(0);
         Shift(-1);
     }
@@ -404,6 +451,7 @@ public partial class HistoryPage : ContentPage
     {
         if (_snapping || _resetting) return;
 
+        ClearSelection();
         SetOffset(0);
         Shift(1);
     }
@@ -588,14 +636,15 @@ public partial class HistoryPage : ContentPage
         CalendarOverlay.IsVisible = true;
         Blur();
 
-        // Already built for this month: just refresh the highlight.
         if (_builtMonth == _calendarMonth)
         {
+            var cached = MonthDataOrEmpty(_calendarMonth);
+
             CalendarBuilder.Build(
                 CalendarGrid,
                 _calendarMonth,
-                (MonthDataOrEmpty(_calendarMonth).T),
-                (MonthDataOrEmpty(_calendarMonth).G),
+                cached.T,
+                cached.G,
                 _settings.WeekStart,
                 _rangeStart,
                 DateTime.Today,

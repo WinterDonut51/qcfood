@@ -1,4 +1,4 @@
-﻿using QCFood.Data;
+using QCFood.Data;
 using QCFood.Models;
 using SQLite;
 
@@ -15,8 +15,8 @@ public sealed class TargetService
     private readonly AppSettings _settings = AppSettings.Instance;
 
     /// <summary>
-    /// Upserts today's row from the current settings. Called when a target is saved
-    /// and once at startup, so today always has a stored snapshot.
+    /// Upserts today's row from the current settings. Called when a target is
+    /// saved and once at startup, so today always has a stored snapshot.
     /// </summary>
     public async Task SaveTodayAsync()
     {
@@ -35,8 +35,18 @@ public sealed class TargetService
                 CarbsG = _settings.CarbsTargetG
             });
 
+            DataStore.Invalidate();
+
             return;
         }
+
+        var changed =
+            Math.Abs(row.EnergyKj - _settings.EnergyTargetKj) > 0.001 ||
+            Math.Abs(row.ProteinG - _settings.ProteinTargetG) > 0.001 ||
+            Math.Abs(row.FatG - _settings.FatTargetG) > 0.001 ||
+            Math.Abs(row.CarbsG - _settings.CarbsTargetG) > 0.001;
+
+        if (!changed) return;
 
         row.EnergyKj = _settings.EnergyTargetKj;
         row.ProteinG = _settings.ProteinTargetG;
@@ -44,16 +54,19 @@ public sealed class TargetService
         row.CarbsG = _settings.CarbsTargetG;
 
         await Db.UpdateAsync(row);
+
+        DataStore.Invalidate();
     }
 
     /// <summary>The goals for one day, falling back to current settings if none stored.</summary>
     public async Task<DailyTargets> GetForDayAsync(DateTime day)
     {
-        var row = await Db.Table<DailyTarget>()
-            .FirstOrDefaultAsync(t => t.Date == day.Date);
+        var row = await Db.Table<DailyTarget>().FirstOrDefaultAsync(t => t.Date == day.Date);
 
         if (row is not null)
+        {
             return new DailyTargets(row.EnergyKj, row.ProteinG, row.FatG, row.CarbsG);
+        }
 
         return new DailyTargets(
             _settings.EnergyTargetKj,
@@ -65,12 +78,25 @@ public sealed class TargetService
     /// <summary>Goals for every day in a range, in one pass.</summary>
     public async Task<Dictionary<DateTime, DailyTargets>> GetRangeAsync(DateTime start, int days)
     {
+        if (DataStore.TryGetRangeGoals(start, days, out var cached))
+        {
+            return cached;
+        }
+
         var from = start.Date;
         var to = from.AddDays(days);
 
         var rows = await Db.Table<DailyTarget>()
             .Where(t => t.Date >= from && t.Date < to)
             .ToListAsync();
+
+        // Indexed lookup. The previous version scanned the whole set per day.
+        var stored = new Dictionary<DateTime, DailyTarget>();
+
+        foreach (var row in rows)
+        {
+            stored[row.Date.Date] = row;
+        }
 
         var fallback = new DailyTargets(
             _settings.EnergyTargetKj,
@@ -83,17 +109,24 @@ public sealed class TargetService
         for (var i = 0; i < days; i++)
         {
             var day = from.AddDays(i);
-            var match = rows.FirstOrDefault(r => r.Date.Date == day);
 
-            result[day] = match is null
-                ? fallback
-                : new DailyTargets(match.EnergyKj, match.ProteinG, match.FatG, match.CarbsG);
+            result[day] = stored.TryGetValue(day, out var match)
+                ? new DailyTargets(match.EnergyKj, match.ProteinG, match.FatG, match.CarbsG)
+                : fallback;
         }
+
+        DataStore.SetRangeGoals(start, days, result);
 
         return result;
     }
 
     /// <summary>Removes the seeded demo goals, leaving real ones untouched.</summary>
-    public async Task<int> DeleteDemoTargetsAsync() =>
-        await Db.ExecuteAsync("DELETE FROM DailyTarget WHERE IsDemo = 1");
+    public async Task<int> DeleteDemoTargetsAsync()
+    {
+        var removed = await Db.ExecuteAsync("DELETE FROM DailyTarget WHERE IsDemo = 1");
+
+        DataStore.Invalidate();
+
+        return removed;
+    }
 }
