@@ -459,9 +459,9 @@
                                    TextChanged="OnServingSizeChanged" HorizontalOptions="Fill" />
 
                             <Grid Grid.Column="2" ColumnDefinitions="*,*" ColumnSpacing="4">
-                                <Border x:Name="FormUnitGSeg" StrokeThickness="1" Padding="0,8"
-                                        WidthRequest="42"
-                                        StrokeShape="RoundRectangle 10"
+                                <Border x:Name="FormUnitGSeg" StrokeThickness="1" Padding="0"
+                                        WidthRequest="30" HeightRequest="30"
+                                        StrokeShape="RoundRectangle 15"
                                         BackgroundColor="{StaticResource QC_Accent}">
                                     <Border.GestureRecognizers>
                                         <TapGestureRecognizer Tapped="OnFormUnitGramTapped" />
@@ -470,8 +470,8 @@
                                            TextColor="White" HorizontalTextAlignment="Center" />
                                 </Border>
                                 <Border Grid.Column="1" x:Name="FormUnitMlSeg" StrokeThickness="1"
-                                        Padding="0,8" WidthRequest="42"
-                                        StrokeShape="RoundRectangle 10"
+                                        Padding="0" WidthRequest="30" HeightRequest="30"
+                                        StrokeShape="RoundRectangle 15"
                                         BackgroundColor="{StaticResource QC_White}"
                                         Stroke="{StaticResource QC_CardBorder}">
                                     <Border.GestureRecognizers>
@@ -497,8 +497,8 @@
                                 Margin="0,4,0,0">
                             <Grid ColumnDefinitions="*,70" ColumnSpacing="8">
                                 <VerticalStackLayout Spacing="1" VerticalOptions="Center">
-                                    <Label Text="Cook Correction" FontSize="12"
-                                           FontAttributes="Bold"
+                                    <Label Text="Cook Correction" FontSize="14"
+                                           FontAttributes="None"
                                            TextColor="{StaticResource QC_TextPrimary}" />
                                     <Label Text="Nutrient weight gained when cooked"
                                            FontSize="10"
@@ -531,10 +531,10 @@
                                     Style="{StaticResource QC_ButtonGhost}"
                                     TextColor="{StaticResource QC_Danger}"
                                     IsVisible="False"
-                                    Clicked="OnFormDeleteClicked" />
+                                    HeightRequest="38" Clicked="OnFormDeleteClicked" />
                             <Button Grid.Column="1" Text="Save"
                                     Style="{StaticResource QC_ButtonPrimary}"
-                                    Clicked="OnFormSaveClicked" />
+                                    HeightRequest="38" Clicked="OnFormSaveClicked" />
                         </Grid>
 
                     </VerticalStackLayout>

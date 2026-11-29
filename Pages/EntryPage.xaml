@@ -26,13 +26,13 @@
                         <Grid ColumnDefinitions="*,146" ColumnSpacing="8"
                               RowDefinitions="Auto,Auto,Auto,Auto" RowSpacing="4">
 
-                            <Label Grid.Row="0" Grid.Column="0"
+                            <Label Grid.Row="0" Grid.RowSpan="2" Grid.Column="0"
                                    Text="{Binding DayTitle}"
                                    FontSize="22" FontAttributes="Bold"
                                    MaxLines="1" LineBreakMode="TailTruncation"
                                    HorizontalTextAlignment="Start"
                                    HorizontalOptions="Start"
-                                   VerticalOptions="Center"
+                                   VerticalOptions="End"
                                    TextColor="{StaticResource QC_TextPrimary}">
                                 <Label.GestureRecognizers>
                                     <TapGestureRecognizer Tapped="OnOpenCalendar" />
@@ -43,7 +43,7 @@
                                    Text="{Binding EnergyLine}"
                                    Style="{StaticResource QC_Caption}"
                                    HorizontalTextAlignment="End"
-                                   VerticalOptions="Center" />
+                                   VerticalOptions="End" />
 
                             <GraphicsView Grid.Row="1" Grid.Column="1"
                                           x:Name="EnergyBar" HeightRequest="6"
@@ -53,7 +53,7 @@
                                    Text="{Binding ProteinLine}"
                                    Style="{StaticResource QC_Caption}"
                                    HorizontalTextAlignment="End"
-                                   VerticalOptions="Center" />
+                                   VerticalOptions="End" />
 
                             <!-- Chevron columns are 34 wide and the glyph is
                                  aligned to the outer edge, so < sits flush with
@@ -80,7 +80,7 @@
                                 <Label Grid.Column="1"
                                        Text="{Binding DateLine}"
                                        Style="{StaticResource QC_Caption}"
-                                       MaxLines="1" LineBreakMode="TailTruncation"
+                                       MaxLines="1" LineBreakMode="NoWrap"
                                        HorizontalTextAlignment="Center"
                                        VerticalOptions="Center">
                                     <Label.GestureRecognizers>
