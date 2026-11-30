@@ -60,3 +60,14 @@ Per-line copy on past days replaced copy-meal and copy-day, so those two service
 5. Typing long one-liners into the console crashes it with a buffer-size error, and multi-line pastes enter continuation mode and never run. Write a script file and execute that instead.
 
 All of these are recorded as traps in SESSION-BRIEF.md.
+
+## 2026-11-30 - rules written into the documents
+
+Owner asked that three standing preferences be recorded, not just followed: PowerShell
+scripts by default, every code block minimised, answers short. Written to SESSION-BRIEF
+section 10 and the HANDOVER decision table. All three already existed as decisions; the
+failure was compliance, not record.
+
+The push rejections on this date were stale remote-tracking refs and one real divergence
+of two local commits against one remote docs commit. Restoring docs from origin then
+merging resolved both without rewriting history.
