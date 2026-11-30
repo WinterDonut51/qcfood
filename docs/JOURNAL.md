@@ -241,3 +241,14 @@ Entry tab colour; a label named Freezer still renders as "Freeze".
    Label can be read, instead of inferring whether this is data or drawing.
 
 Unverified: whether the cushion clears the dropped glyph, and whether the darker track suits.
+## 2026-11-30 - Rev114: Recipes tab dead after the toggle rewrite
+
+Cause, from source: SlidingSegments had no change event. Its tap handler called Select, which
+moved the thumb and coloured the labels, and nothing told LibraryPage the mode had changed.
+OnFoodsModeTapped and OnRecipesModeTapped still exist in the code-behind but no XAML element
+references them, so they were never called. Regression introduced when the two tappable
+Borders became one sliding control.
+
+Fix: SlidingSegments gained a SelectionChanged event raised from the tap path only, so setting
+SelectedIndex from code cannot feed back. LibraryPage subscribes and calls SetMode.
+The same event is available to Entry's three toggles if they prove dead too.
