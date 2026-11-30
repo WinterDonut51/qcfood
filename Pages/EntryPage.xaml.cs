@@ -9,10 +9,12 @@ using QCFood.ViewModels;
 
 namespace QCFood.Pages;
 
-public partial class EntryPage : ContentPage
+public partial class EntryPage : ContentPage, IQueryAttributable
 {
     private static readonly Color BarGreen = Color.FromArgb("#12B76A");
     private static readonly Color BarRed = Color.FromArgb("#D32F2F");
+
+    private string? _pendingSheet;
 
     private readonly LibraryService _library = new();
     private readonly LogService _log = new();
@@ -92,6 +94,8 @@ public partial class EntryPage : ContentPage
 
             var toast = InsertContext.TakeToast();
             if (toast is not null) ShowToast(toast);
+
+            await OpenPendingSheetAsync();
         }
         catch (Exception ex)
         {
@@ -99,6 +103,34 @@ public partial class EntryPage : ContentPage
         }
     }
 
+    public void ApplyQueryAttributes(IDictionary<string, object> query)
+    {
+        _pendingSheet = query.TryGetValue("sheet", out var value)
+            ? Uri.UnescapeDataString(value?.ToString() ?? string.Empty)
+            : null;
+    }
+
+    private async Task OpenPendingSheetAsync()
+    {
+        var sheet = _pendingSheet;
+        _pendingSheet = null;
+        if (string.IsNullOrEmpty(sheet)) return;
+
+        switch (sheet)
+        {
+            case "calendar":
+                OnOpenCalendar(this, new TappedEventArgs(null));
+                break;
+
+            case "edit":
+                var first = MealSections
+                    .SelectMany(s => s.Rows)
+                    .FirstOrDefault(r => r.FirstEntryId > 0);
+
+                if (first is not null) await OpenEditSheetAsync(first.FirstEntryId);
+                break;
+        }
+    }
     protected override bool OnBackButtonPressed()
     {
         if (CalendarOverlay.IsVisible)

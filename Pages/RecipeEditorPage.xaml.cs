@@ -6,6 +6,7 @@ using QCFood.Services;
 namespace QCFood.Pages;
 
 [QueryProperty(nameof(RecipeId), "recipeId")]
+[QueryProperty(nameof(Sheet), "sheet")]
 public partial class RecipeEditorPage : ContentPage
 {
     private readonly RecipeService _recipes = new();
@@ -25,6 +26,8 @@ public partial class RecipeEditorPage : ContentPage
     }
 
     public int RecipeId { get; set; }
+
+    public string? Sheet { get; set; }
 
     public RecipeEditorPage()
     {
@@ -50,6 +53,8 @@ public partial class RecipeEditorPage : ContentPage
                 Title = "New recipe";
 
             RenderLines();
+
+            if (Sheet == "picker") OnAddIngredient(this, new TappedEventArgs(null));
         }
         catch (Exception ex)
         {

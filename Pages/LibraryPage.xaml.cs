@@ -8,9 +8,11 @@ using QCFood.ViewModels;
 
 namespace QCFood.Pages;
 
-public partial class LibraryPage : ContentPage
+public partial class LibraryPage : ContentPage, IQueryAttributable
 {
     private const int ArchiveAfterDays = 30;
+
+    private string? _pendingSheet;
 
     private readonly LibraryService _library = new();
     private readonly LogService _log = new();
@@ -81,6 +83,8 @@ public partial class LibraryPage : ContentPage
         OverlaySweep();
 
             await ReloadAsync();
+
+            await OpenPendingSheetAsync();
         }
         catch (Exception ex)
         {
@@ -88,6 +92,41 @@ public partial class LibraryPage : ContentPage
         }
     }
 
+    public void ApplyQueryAttributes(IDictionary<string, object> query)
+    {
+        _pendingSheet = query.TryGetValue("sheet", out var value)
+            ? Uri.UnescapeDataString(value?.ToString() ?? string.Empty)
+            : null;
+    }
+
+    private async Task OpenPendingSheetAsync()
+    {
+        var sheet = _pendingSheet;
+        _pendingSheet = null;
+        if (string.IsNullOrEmpty(sheet)) return;
+
+        switch (sheet)
+        {
+            case "add":
+                SetMode(foodMode: true);
+                if (_allFoods.Count > 0) await OpenLogSheetAsync(_allFoods[0], null);
+                break;
+
+            case "form":
+                SetMode(foodMode: true);
+                OpenForm(_allFoods.Count > 0 ? _allFoods[0] : null);
+                break;
+
+            case "labels":
+                OpenLabelManager();
+                break;
+
+            case "recipe":
+                SetMode(foodMode: false);
+                if (_recipesCache.Count > 0) await OpenRecipeAsync(_recipesCache[0].Id);
+                break;
+        }
+    }
 
     private void OverlaySweep()
     {

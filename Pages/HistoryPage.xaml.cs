@@ -5,12 +5,14 @@ using QCFood.Services;
 
 namespace QCFood.Pages;
 
-public partial class HistoryPage : ContentPage
+public partial class HistoryPage : ContentPage, IQueryAttributable
 {
     private const int CacheDays = 60;
     private const double TapTolerance = 12;
     private const int SnapSteps = 7;
     private const double ScrollDismissThreshold = 24;
+
+    private string? _pendingSheet;
 
     /// <summary>
     /// Survives the trip to Entry and back, so the bubble you were looking at
@@ -137,6 +139,19 @@ public partial class HistoryPage : ContentPage
         // Built after the first frame, so the charts appear immediately
         // instead of waiting on roughly 35 calendar views.
         Dispatcher.Dispatch(() => { _ = PreloadCalendarAsync(); });
+
+        if (_pendingSheet == "calendar")
+        {
+            _pendingSheet = null;
+            OnOpenCalendar(this, new TappedEventArgs(null));
+        }
+    }
+
+    public void ApplyQueryAttributes(IDictionary<string, object> query)
+    {
+        _pendingSheet = query.TryGetValue("sheet", out var value)
+            ? Uri.UnescapeDataString(value?.ToString() ?? string.Empty)
+            : null;
     }
 
     protected override bool OnBackButtonPressed()

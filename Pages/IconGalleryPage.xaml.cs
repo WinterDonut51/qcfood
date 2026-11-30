@@ -13,6 +13,8 @@ public partial class IconGalleryPage : ContentPage
     private static readonly Color Edge = Color.FromArgb("#E2E8F0");
     private static readonly Color Ink = Color.FromArgb("#15202B");
     private static readonly Color Muted = Color.FromArgb("#5C6B7A");
+    private static readonly Color Danger = Color.FromArgb("#D32F2F");
+    private static readonly Color Track = Color.FromArgb("#EAEFF5");
 
     private static readonly (string No, string File, string Size, string Where, bool Tab)[] Icons =
     {
@@ -22,6 +24,36 @@ public partial class IconGalleryPage : ContentPage
         ("604", "tab_library.png", "26", "tab bar", true),
         ("605", "tab_history.png", "26", "tab bar", true),
         ("606", "tab_profile.png", "26", "tab bar", true)
+    };
+
+    private sealed record ButtonSpec(
+        string No, string Text, string Size, string Where,
+        bool Primary, bool Danger = false, bool Disabled = false,
+        bool GreyFill = false, string? Route = null);
+
+    private static readonly ButtonSpec[] ButtonSpecs =
+    {
+        new("001", "Add", "148 \u00D7 50", "Library add sheet", true, Route: "//library?sheet=add"),
+        new("002", "Cancel", "148 \u00D7 44", "Library add sheet", false, Route: "//library?sheet=add"),
+        new("003", "Save", "148 \u00D7 38", "Library ingredient form", true, Route: "//library?sheet=form"),
+        new("004", "Delete", "148 \u00D7 38", "Library ingredient form, editing only", false, Danger: true, Route: "//library?sheet=form"),
+        new("005", "Add, disabled", "148 \u00D7 50", "Style state only", true, Disabled: true),
+        new("006", "Add, no key", "148 \u00D7 50", "Entry FAB before an AI key", true, GreyFill: true, Route: "//entry"),
+        new("007", "Today", "137 \u00D7 40", "Entry calendar sheet", true, Route: "//entry?sheet=calendar"),
+        new("008", "Close", "137 \u00D7 40", "Entry calendar sheet", false, Route: "//entry?sheet=calendar"),
+        new("009", "Today", "137 \u00D7 40", "History calendar sheet", true, Route: "//history?sheet=calendar"),
+        new("010", "Close", "137 \u00D7 40", "History calendar sheet", false, Route: "//history?sheet=calendar"),
+        new("011", "Delete", "148 \u00D7 44", "Entry edit sheet", false, Danger: true, Route: "//entry?sheet=edit"),
+        new("013", "Save changes", "148 \u00D7 50", "Entry edit sheet", true, Route: "//entry?sheet=edit"),
+        new("014", "Save recipe", "164 \u00D7 50", "Recipe editor", true, Route: "recipe-editor"),
+        new("015", "Delete recipe", "164 \u00D7 44", "Recipe editor, editing only", false, Danger: true, Route: "recipe-editor"),
+        new("016", "Make Recipe", "148 \u00D7 50", "Library recipe detail", true, Route: "//library?sheet=recipe"),
+        new("017", "Delete this recipe", "148 \u00D7 44", "Library recipe detail", false, Danger: true, Route: "//library?sheet=recipe"),
+        new("018", "Data Delete", "148 \u00D7 44", "Profile", false, Danger: true, Route: "//profile"),
+        new("021", "Open icon gallery", "148 \u00D7 50", "Profile", true, Route: "//profile"),
+        new("022", "Open Profile", "140 \u00D7 50", "Assistant", true, Route: "assistant"),
+        new("023", "Done", "auto \u00D7 38", "Recipe editor ingredient picker", false, Route: "recipe-editor?sheet=picker"),
+        new("024", "Add", "148 \u00D7 50", "Entry edit sheet", true, Route: "//entry?sheet=edit")
     };
 
     public IconGalleryPage()
@@ -48,7 +80,8 @@ public partial class IconGalleryPage : ContentPage
 
         BuildIcons();
         BuildCharts();
-        BuildIdeas();
+        BuildButtons();
+        BuildManagerChips();
     }
 
     private static string Clip(string name) =>
@@ -222,30 +255,112 @@ public partial class IconGalleryPage : ContentPage
         };
     }
 
-    private void BuildIdeas()
+    private void BuildButtons()
     {
-        Round(IdeaRound, "701", "\u270E", "Rename");
-        Round(IdeaRound, "702", "\u00D7", "Remove");
-        Round(IdeaRound, "703", "+", "Add");
-        Round(IdeaRound, "704", "\u2212", "Decrease");
-        Round(IdeaRound, "705", "\u2713", "Confirm");
-        Round(IdeaRound, "706", "\u22EF", "More");
-        Round(IdeaRound, "707", "\u2605", "Favourite");
-        Round(IdeaRound, "708", "\u21BB", "Repeat");
+        foreach (var spec in ButtonSpecs)
+            ButtonHost.Children.Add(MakeButtonSample(spec));
+    }
 
-        Pill(IdeaChip, "709", "Bag", "Filled");
-        Pill(IdeaChip, "710", "Freezer", "Long text");
-        Pill(IdeaChip, "711", "FrozenDe\u2026", "Capped 8");
-        Pill(IdeaChip, "712", "x2", "Count");
-        Pill(IdeaChip, "713", "New", "Outlined");
-        Pill(IdeaChip, "714", "\u00D7", "Remove");
+    private View MakeButtonSample(ButtonSpec spec)
+    {
+        var button = new Button
+        {
+            Text = spec.Text,
+            Style = (Style)Application.Current!.Resources[spec.Primary ? "QC_ButtonPrimary" : "QC_ButtonGhost"],
+            HeightRequest = 38,
+            CornerRadius = 12,
+            FontSize = 14,
+            HorizontalOptions = LayoutOptions.Fill
+        };
 
+        if (spec.Danger) button.TextColor = Danger;
+        if (spec.Disabled) button.IsEnabled = false;
+        if (spec.GreyFill)
+        {
+            button.BackgroundColor = Track;
+            button.TextColor = Muted;
+        }
 
-        RoundUnits(IdeaUnit, "716", new[] { "g", "ml", "ea" }, 1, "Triple");
-        RoundUnits(IdeaUnit, "717", new[] { "1", "2", "3" }, 2, "Serves");
-        RoundUnits(IdeaUnit, "718", new[] { "\u2212", "+" }, 0, "Stepper");
-        RoundUnits(IdeaUnit, "719", new[] { "raw", "ck" }, 1, "Raw cooked");
-        RoundUnits(IdeaUnit, "720", new[] { "kj", "cal" }, 0, "Energy");
+        if (!spec.Disabled && !spec.GreyFill)
+        {
+            button.Pressed += OnFxSqueezeDown;
+            button.Released += OnFxSqueezeUp;
+        }
+
+        var caption = new Label
+        {
+            Text = $"{spec.No}  {spec.Size}   {spec.Text}. {spec.Where}",
+            FontSize = 9,
+            TextColor = Muted
+        };
+
+        var stack = new VerticalStackLayout { Spacing = 2, Margin = new Thickness(0, 0, 0, 4) };
+        stack.Children.Add(button);
+        stack.Children.Add(caption);
+
+        if (spec.Route is null) return stack;
+
+        // The Button swallows taps, so the gesture goes on it as well as the caption.
+        var tap = new TapGestureRecognizer();
+        tap.Tapped += async (_, _) => await Shell.Current.GoToAsync(spec.Route);
+        button.GestureRecognizers.Add(tap);
+        caption.GestureRecognizers.Add(tap);
+        return stack;
+    }
+
+    private void BuildManagerChips()
+    {
+        ManagerChipHost.Children.Add(MakeManagerChip("012", "pencil.png", null, "\u00D834, icon 18 \u00B7 label manager"));
+        ManagerChipHost.Children.Add(MakeManagerChip("019", null, "\u00D7", "\u00D834, glyph 20 \u00B7 custom labels only"));
+        ManagerChipHost.Children.Add(MakeManagerChip("020", null, "+", "\u00D834, glyph 19 \u00B7 label manager"));
+    }
+
+    private View MakeManagerChip(string no, string? image, string? glyph, string caption)
+    {
+        var circle = new Border
+        {
+            BackgroundColor = glyph == "\u00D7" ? Color.FromArgb("#FBE4E4") : AccentSoft,
+            StrokeThickness = 0,
+            StrokeShape = new RoundRectangle { CornerRadius = 17 },
+            WidthRequest = 34,
+            HeightRequest = 34,
+            Padding = 0
+        };
+
+        if (image is not null)
+        {
+            circle.Content = new Image
+            {
+                Source = image,
+                WidthRequest = 18,
+                HeightRequest = 18,
+                HorizontalOptions = LayoutOptions.Center,
+                VerticalOptions = LayoutOptions.Center
+            };
+        }
+        else
+        {
+            circle.Content = new Label
+            {
+                Text = glyph,
+                FontSize = glyph == "\u00D7" ? 20 : 19,
+                FontAttributes = FontAttributes.Bold,
+                TextColor = glyph == "\u00D7" ? Danger : Accent,
+                HorizontalOptions = LayoutOptions.Center,
+                VerticalOptions = LayoutOptions.Center
+            };
+        }
+
+        var stack = new VerticalStackLayout { Spacing = 3, Margin = new Thickness(0, 0, 12, 10) };
+        stack.Children.Add(circle);
+        stack.Children.Add(new Label { Text = no, FontSize = 10, FontAttributes = FontAttributes.Bold, TextColor = Accent, HorizontalTextAlignment = TextAlignment.Center });
+        stack.Children.Add(new Label { Text = caption, FontSize = 9, TextColor = Muted, HorizontalTextAlignment = TextAlignment.Center });
+
+        var tap = new TapGestureRecognizer();
+        tap.Tapped += async (_, _) => await Shell.Current.GoToAsync("//library?sheet=labels");
+        circle.GestureRecognizers.Add(tap);
+        stack.GestureRecognizers.Add(tap);
+        return stack;
     }
 
     private void Round(FlexLayout host, string no, string glyph, string caption)

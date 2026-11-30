@@ -22,64 +22,15 @@
         <Border Style="{StaticResource QC_Card}">
           <VerticalStackLayout Spacing="6">
             <Label Text="Buttons" Style="{StaticResource QC_H2}" />
-            <Label Text="Full width, 38 high, r12, font 14, squeeze on press. 001 to 008, then 013 to 018." Style="{StaticResource QC_Caption}" />
-            <Button Text="Add" Style="{StaticResource QC_ButtonPrimary}" HeightRequest="38" CornerRadius="12" FontSize="14" Pressed="OnFxSqueezeDown" Released="OnFxSqueezeUp" Margin="0,6,0,0" />
-            <Label Text="001 full width &#215; 38   Add. Library add sheet, Entry edit sheet." Style="{StaticResource QC_Caption}" />
-            <Button Text="Cancel" Style="{StaticResource QC_ButtonGhost}" HeightRequest="38" CornerRadius="12" FontSize="14" Pressed="OnFxSqueezeDown" Released="OnFxSqueezeUp" />
-            <Label Text="002 full width &#215; 38   Cancel. Same two sheets." Style="{StaticResource QC_Caption}" />
-            <Button Text="Save" Style="{StaticResource QC_ButtonPrimary}" HeightRequest="38" CornerRadius="12" FontSize="14" Pressed="OnFxSqueezeDown" Released="OnFxSqueezeUp" />
-            <Label Text="003 full width &#215; 38   Save. Ingredient form." Style="{StaticResource QC_Caption}" />
-            <Button Text="Delete" Style="{StaticResource QC_ButtonGhost}" TextColor="{StaticResource QC_Danger}" HeightRequest="38" CornerRadius="12" FontSize="14" Pressed="OnFxSqueezeDown" Released="OnFxSqueezeUp" />
-            <Label Text="004 full width &#215; 38   Delete. Ingredient form." Style="{StaticResource QC_Caption}" />
-            <Button Text="Add, disabled" Style="{StaticResource QC_ButtonPrimary}" IsEnabled="False" HeightRequest="38" CornerRadius="12" FontSize="14" />
-            <Label Text="005 full width &#215; 38, disabled   Style state only." Style="{StaticResource QC_Caption}" />
-            <Button Text="Add, no key" Style="{StaticResource QC_ButtonPrimary}" BackgroundColor="{StaticResource QC_Track}" TextColor="{StaticResource QC_TextSecondary}" HeightRequest="38" CornerRadius="12" FontSize="14" />
-            <Label Text="006 full width &#215; 38, grey fill   Entry FAB before an AI key." Style="{StaticResource QC_Caption}" />
-            <Button Text="Today" Style="{StaticResource QC_ButtonPrimary}" HeightRequest="38" CornerRadius="12" FontSize="14" Pressed="OnFxSqueezeDown" Released="OnFxSqueezeUp" />
-            <Label Text="007 full width &#215; 38   Today. Calendar sheet." Style="{StaticResource QC_Caption}" />
-            <Button Text="Close" Style="{StaticResource QC_ButtonGhost}" HeightRequest="38" CornerRadius="12" FontSize="14" Pressed="OnFxSqueezeDown" Released="OnFxSqueezeUp" />
-            <Label Text="008 full width &#215; 38   Close. Calendar sheet." Style="{StaticResource QC_Caption}" />
-            <Button Text="Save recipe" Style="{StaticResource QC_ButtonPrimary}" HeightRequest="38" CornerRadius="12" FontSize="14" Pressed="OnFxSqueezeDown" Released="OnFxSqueezeUp" Margin="0,6,0,0" />
-            <Label Text="013 full width &#215; 38   Save recipe. Recipe editor." Style="{StaticResource QC_Caption}" />
-            <Button Text="Delete recipe" Style="{StaticResource QC_ButtonGhost}" TextColor="{StaticResource QC_Danger}" HeightRequest="38" CornerRadius="12" FontSize="14" />
-            <Label Text="014 full width &#215; 38   Delete recipe, only when editing." Style="{StaticResource QC_Caption}" />
-            <Button Text="Log all ingredients" Style="{StaticResource QC_ButtonPrimary}" HeightRequest="38" CornerRadius="12" FontSize="14" Pressed="OnFxSqueezeDown" Released="OnFxSqueezeUp" />
-            <Label Text="015 full width &#215; 38   Recipe detail sheet." Style="{StaticResource QC_Caption}" />
-            <Button Text="Remove sample data" Style="{StaticResource QC_ButtonGhost}" TextColor="{StaticResource QC_Danger}" HeightRequest="38" CornerRadius="12" FontSize="14" />
-            <Label Text="016 full width &#215; 38   Remove sample data. Profile." Style="{StaticResource QC_Caption}" />
-            <Button Text="Open Profile" Style="{StaticResource QC_ButtonPrimary}" WidthRequest="200" HorizontalOptions="Center" HeightRequest="38" CornerRadius="12" FontSize="14" />
-            <Label Text="017 200 &#215; 38   Open Profile. Assistant." Style="{StaticResource QC_Caption}" />
-            <Button Text="Done" Style="{StaticResource QC_ButtonGhost}" HorizontalOptions="Start" HeightRequest="38" CornerRadius="12" FontSize="14" />
-            <Label Text="018 auto &#215; 38   Done. Ingredient picker." Style="{StaticResource QC_Caption}" />
+            <Label Text="Tap a sample to go where it lives. 001 to 024, in order of appearance. A control used on two pages has one sample per page." Style="{StaticResource QC_Caption}" />
+            <VerticalStackLayout x:Name="ButtonHost" Spacing="3" Margin="0,4,0,0" />
           </VerticalStackLayout>
         </Border>
         <Border Style="{StaticResource QC_Card}">
           <VerticalStackLayout Spacing="10">
             <Label Text="Label manager chips" Style="{StaticResource QC_H2}" />
             <Label Text="012 rename, 019 remove, 020 add. Size and where used are on each chip." Style="{StaticResource QC_Caption}" />
-            <FlexLayout Wrap="Wrap" Direction="Row" Margin="0,6,0,0">
-              <VerticalStackLayout Spacing="3" Margin="0,0,12,10">
-                <Border BackgroundColor="{StaticResource QC_AccentSoft}" StrokeThickness="0" StrokeShape="RoundRectangle 17" WidthRequest="34" HeightRequest="34" Padding="0">
-                  <Image Source="pencil.png" WidthRequest="18" HeightRequest="18" HorizontalOptions="Center" VerticalOptions="Center" />
-                </Border>
-                <Label Text="012" FontSize="10" FontAttributes="Bold" TextColor="{StaticResource QC_Accent}" HorizontalTextAlignment="Center" />
-                <Label Text="&#216;34, icon 18 &#183; label manager" FontSize="9" TextColor="{StaticResource QC_TextSecondary}" HorizontalTextAlignment="Center" />
-              </VerticalStackLayout>
-              <VerticalStackLayout Spacing="3" Margin="0,0,12,10">
-                <Border BackgroundColor="#FBE4E4" StrokeThickness="0" StrokeShape="RoundRectangle 17" WidthRequest="34" HeightRequest="34" Padding="0">
-                  <Label Text="&#215;" FontSize="20" FontAttributes="Bold" TextColor="{StaticResource QC_Danger}" HorizontalOptions="Center" VerticalOptions="Center" />
-                </Border>
-                <Label Text="019" FontSize="10" FontAttributes="Bold" TextColor="{StaticResource QC_Accent}" HorizontalTextAlignment="Center" />
-                <Label Text="&#216;34, glyph 20 &#183; label manager, custom labels only" FontSize="9" TextColor="{StaticResource QC_TextSecondary}" HorizontalTextAlignment="Center" />
-              </VerticalStackLayout>
-              <VerticalStackLayout Spacing="3" Margin="0,0,12,10">
-                <Border BackgroundColor="{StaticResource QC_AccentSoft}" StrokeThickness="0" StrokeShape="RoundRectangle 17" WidthRequest="34" HeightRequest="34" Padding="0">
-                  <Label Text="+" FontSize="19" FontAttributes="Bold" TextColor="{StaticResource QC_Accent}" HorizontalOptions="Center" VerticalOptions="Center" />
-                </Border>
-                <Label Text="020" FontSize="10" FontAttributes="Bold" TextColor="{StaticResource QC_Accent}" HorizontalTextAlignment="Center" />
-                <Label Text="&#216;34, glyph 19 &#183; label manager" FontSize="9" TextColor="{StaticResource QC_TextSecondary}" HorizontalTextAlignment="Center" />
-              </VerticalStackLayout>
-            </FlexLayout>
+            <FlexLayout x:Name="ManagerChipHost" Wrap="Wrap" Direction="Row" Margin="0,6,0,0" />
             <Label Text="Bag keeps no chips: it cannot be renamed or removed." Style="{StaticResource QC_Caption}" />
           </VerticalStackLayout>
         </Border>
@@ -239,18 +190,6 @@
             <Label Text="505 194 &#215; 6, track r3   Entry header bars." Style="{StaticResource QC_Caption}" />
             <GraphicsView x:Name="WeekChart" HeightRequest="150" />
             <Label Text="506 full card &#215; 150   Week chart. History." Style="{StaticResource QC_Caption}" />
-          </VerticalStackLayout>
-        </Border>
-        <Border Style="{StaticResource QC_Card}">
-          <VerticalStackLayout Spacing="10">
-            <Label Text="Ideas" Style="{StaticResource QC_H2}" />
-            <Label Text="Nineteen candidates. 715 was promoted into the app." Style="{StaticResource QC_Caption}" />
-            <Label Text="Small round" Style="{StaticResource QC_Caption}" TextColor="{StaticResource QC_Accent}" />
-            <FlexLayout x:Name="IdeaRound" Wrap="Wrap" Direction="Row" />
-            <Label Text="Chips" Style="{StaticResource QC_Caption}" TextColor="{StaticResource QC_Accent}" />
-            <FlexLayout x:Name="IdeaChip" Wrap="Wrap" Direction="Row" />
-            <Label Text="Unit toggle" Style="{StaticResource QC_Caption}" TextColor="{StaticResource QC_Accent}" />
-            <FlexLayout x:Name="IdeaUnit" Wrap="Wrap" Direction="Row" />
           </VerticalStackLayout>
         </Border>
       </VerticalStackLayout>
