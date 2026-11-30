@@ -48,7 +48,6 @@ public sealed class SlidingSegments : ContentView
 
     public event EventHandler<int>? SelectionChanged;
 
-    public event EventHandler<int>? SelectionChanged;
 
     public int SelectedIndex
     {
@@ -84,7 +83,7 @@ public sealed class SlidingSegments : ContentView
 
             var index = i;
             var tap = new TapGestureRecognizer();
-            tap.Tapped += (_, _) => { Select(index, true); SelectionChanged?.Invoke(this, index); };
+            tap.Tapped += (_, _) => FromTap(index);
             label.GestureRecognizers.Add(tap);
         }
 

@@ -61,7 +61,6 @@ public partial class LibraryPage : ContentPage
         BindingContext = this;
         FoodsToggle.SetLabels("Ingredients", "Recipes");
         FoodsToggle.SelectionChanged += (_, i) => SetMode(i == 0);
-        FoodsToggle.SelectionChanged += (_, i) => SetMode(foodMode: i == 0);
         LogCookedToggle.SetLabels("Raw", "Cooked");
 
         BuildNutritionTable();
