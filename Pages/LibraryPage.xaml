@@ -139,6 +139,10 @@
               </VerticalStackLayout>
             </Grid>
             <Label x:Name="LogTargetLine" Style="{StaticResource QC_Caption}" TextColor="{StaticResource QC_Accent}" />
+            <Grid ColumnDefinitions="66,*" ColumnSpacing="8">
+              <Label Grid.Column="0" Text="Meal" FontSize="12" TextColor="{StaticResource QC_TextSecondary}" VerticalOptions="Center" />
+              <controls:SlidingSegments x:Name="LogMealToggle" Grid.Column="1" />
+            </Grid>
             <Grid ColumnDefinitions="*,*" ColumnSpacing="16" Margin="0,4,0,0">
               <Button Text="Cancel" Style="{StaticResource QC_ButtonGhost}" Clicked="OnLogCancelClicked" />
               <Button Grid.Column="1" Text="Add" Style="{StaticResource QC_ButtonPrimary}" Clicked="OnLogSubmitClicked" />

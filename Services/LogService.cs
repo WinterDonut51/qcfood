@@ -269,40 +269,6 @@ public sealed class LogService
         return removed;
     }
 
-    public async Task<bool> CopyEntryToTodayAsync(int entryId)
-    {
-        var entry = await GetEntryAsync(entryId);
-
-        if (entry is null) return false;
-
-        var now = DateTime.Now;
-        var timestamp = DateTime.Today + entry.Timestamp.TimeOfDay;
-
-        if (timestamp > now) timestamp = now;
-
-        await Db.InsertAsync(new FoodLogEntry
-        {
-            FoodItemId = entry.FoodItemId,
-            RecipeId = entry.RecipeId,
-            SnapshotName = entry.SnapshotName,
-            Timestamp = timestamp,
-            MealCategory = entry.MealCategory,
-            ConsumedGrams = entry.ConsumedGrams,
-            Quantity = entry.Quantity,
-            MeasuredInMl = entry.MeasuredInMl,
-            IsCooked = entry.IsCooked,
-            CalculatedKj = entry.CalculatedKj,
-            CalculatedProtein = entry.CalculatedProtein,
-            CalculatedFat = entry.CalculatedFat,
-            CalculatedCarbs = entry.CalculatedCarbs,
-            IsModifiedRecipe = entry.IsModifiedRecipe
-        });
-
-        DataStore.Invalidate();
-
-        return true;
-    }
-
     public async Task<int> CopyMealAsync(MealCategory meal, DateTime fromDay, DateTime toDay)
     {
         var start = fromDay.Date;

@@ -35,6 +35,8 @@ public partial class LibraryPage : ContentPage, IQueryAttributable
     private FoodItem? _logFood;
     private bool _logCooked;
     private bool _logUsesMl;
+    private MealCategory _logMeal = MealCategory.Breakfast;
+    private CopyRequest.Request? _copyRequest;
 
     private FoodItem? _formFood;
     private bool _formUsesMl;
@@ -65,6 +67,12 @@ public partial class LibraryPage : ContentPage, IQueryAttributable
         FoodsToggle.SelectionChanged += (_, i) => SetMode(i == 0);
         LogCookedToggle.SelectionChanged += (_, i) => { _logCooked = i == 1; RecalcLog(); };
         LogCookedToggle.SetLabels("Raw", "Cooked");
+        LogMealToggle.SetLabels("Breakfast", "Lunch", "Dinner");
+        LogMealToggle.SelectionChanged += (_, i) =>
+        {
+            _logMeal = i switch { 0 => MealCategory.Breakfast, 1 => MealCategory.Lunch, _ => MealCategory.Dinner };
+            LogTargetLine.Text = $"Adding to {_logMeal}";
+        };
 
         BuildNutritionTable();
     }
@@ -101,6 +109,8 @@ public partial class LibraryPage : ContentPage, IQueryAttributable
 
     private async Task OpenPendingSheetAsync()
     {
+        if (await OpenCopyRequestAsync()) return;
+
         var sheet = _pendingSheet;
         _pendingSheet = null;
         if (string.IsNullOrEmpty(sheet)) return;
@@ -126,6 +136,41 @@ public partial class LibraryPage : ContentPage, IQueryAttributable
                 if (_recipesCache.Count > 0) await OpenRecipeAsync(_recipesCache[0].Id);
                 break;
         }
+    }
+
+    /// <summary>
+    /// Opens the add sheet pre-filled from an entry on a past day: same ingredient,
+    /// amount, servings, unit, raw/cooked state and meal. The user adjusts and confirms,
+    /// and the entry is logged to today.
+    /// </summary>
+    private async Task<bool> OpenCopyRequestAsync()
+    {
+        var request = CopyRequest.Take();
+        if (request is null) return false;
+
+        _copyRequest = request;
+
+        var food = await _library.GetFoodAsync(request.FoodItemId);
+
+        if (food is null)
+        {
+            await DisplayAlert("Cannot copy", "That ingredient is no longer in the library.", "OK");
+            return false;
+        }
+
+        SetMode(foodMode: true);
+
+        await OpenLogSheetAsync(food, request.Amount, request.Meal);
+
+        _logUsesMl = request.MeasuredInMl;
+        _logCooked = request.IsCooked;
+        LogQtyEntry.Text = request.Quantity.ToString("0.##");
+
+        PaintUnitChips();
+        ApplyLogSegmentState();
+        LogAmend();
+
+        return true;
     }
 
     private void OverlaySweep()
@@ -835,13 +880,14 @@ public partial class LibraryPage : ContentPage, IQueryAttributable
 
     // ===================== Add sheet =====================
 
-    private async Task OpenLogSheetAsync(FoodItem food, double? presetAmount)
+    private async Task OpenLogSheetAsync(FoodItem food, double? presetAmount, MealCategory? presetMeal = null)
     {
         _logFood = food;
         _logCooked = false;
         _logUsesMl = food.UsesMillilitres;
 
-        var meal = InsertContext.Meal ?? _settings.MealFor(DateTime.Now);
+        var meal = presetMeal ?? InsertContext.Meal ?? _settings.MealFor(DateTime.Now);
+        _logMeal = meal;
 
         LogName.Text = food.DisplayName;
         LogMeta.Text = $"{food.EnergyKj:0} kJ per 100 {food.UnitLabel} · " +
@@ -853,6 +899,12 @@ public partial class LibraryPage : ContentPage, IQueryAttributable
         LogQtyEntry.Text = "1";
 
         LogTargetLine.Text = $"Adding to {meal}";
+        LogMealToggle.SelectedIndex = meal switch
+        {
+            MealCategory.Breakfast => 0,
+            MealCategory.Lunch => 1,
+            _ => 2
+        };
 
         LogCookedGroup.IsVisible = food.CookedFactor > 1.001;
 
@@ -877,6 +929,7 @@ public partial class LibraryPage : ContentPage, IQueryAttributable
         await LogPanel.TranslateTo(0, 700, 160, Easing.CubicIn);
         LogOverlay.IsVisible = false;
         _logFood = null;
+        _copyRequest = null;
     }
 
     private void OnUnitGramTapped(object sender, TappedEventArgs e)
@@ -964,11 +1017,13 @@ public partial class LibraryPage : ContentPage, IQueryAttributable
 
         try
         {
-            var meal = InsertContext.Meal ?? _settings.MealFor(DateTime.Now);
+            var meal = _logMeal;
             var servings = Math.Max(ParseNumber(LogQtyEntry.Text), 0.01);
-            var wasAdding = InsertContext.Meal is not null;
+            var wasAdding = InsertContext.Meal is not null || CopyRequest.Pending is not null;
 
             _logFood.UsesMillilitres = _logUsesMl;
+
+            var copy = _copyRequest;
 
             var entry = await _log.LogFoodAsync(_logFood, total, servings, _logCooked, meal);
 
@@ -979,6 +1034,15 @@ public partial class LibraryPage : ContentPage, IQueryAttributable
             _allFoods = await _library.GetAllFoodsAsync();
             _servingMap = await _log.GetMostCommonServingMapAsync();
             Rebuild();
+
+            if (copy is not null)
+            {
+                _copyRequest = null;
+                DateContext.Set(copy.ReturnTo);
+                InsertContext.SetToast($"Added to {meal} · {name} · {entry.CalculatedKj:N0} kJ");
+                await Shell.Current.GoToAsync("//entry");
+                return;
+            }
 
             if (wasAdding)
             {

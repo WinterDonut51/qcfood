@@ -11,9 +11,49 @@ public static class InsertContext
 {
     public static MealCategory? Meal { get; private set; }
 
+    /// <summary>Message for Entry to show once, after a single-entry add.</summary>
+    private static string? _pendingToast;
+
     public static void Set(MealCategory meal) => Meal = meal;
 
     public static void Clear() => Meal = null;
+
+    public static void SetToast(string message) => _pendingToast = message;
+
+    public static string? TakeToast()
+    {
+        var message = _pendingToast;
+        _pendingToast = null;
+        return message;
+    }
+}
+
+/// <summary>
+/// Carries a one-off request to open the Library add sheet for a specific food,
+/// pre-filled from an existing entry. Used by the copy button on a past day.
+/// Read once, then cleared.
+/// </summary>
+public static class CopyRequest
+{
+    public sealed record Request(
+        int FoodItemId,
+        double Amount,
+        double Quantity,
+        bool MeasuredInMl,
+        bool IsCooked,
+        MealCategory Meal,
+        DateTime ReturnTo);
+
+    public static Request? Pending { get; private set; }
+
+    public static void Set(Request request) => Pending = request;
+
+    public static Request? Take()
+    {
+        var pending = Pending;
+        Pending = null;
+        return pending;
+    }
 }
 
 /// <summary>

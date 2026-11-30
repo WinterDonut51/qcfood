@@ -24,6 +24,8 @@ public partial class EntryPage : ContentPage, IQueryAttributable
     private readonly ProgressBarDrawable _energyBar = new();
     private readonly ProgressBarDrawable _proteinBar = new();
 
+    private CancellationTokenSource? _toastCts;
+
     private FoodLogEntry? _editEntry;
     private FoodItem? _editFood;
     private bool _editCooked;
@@ -89,6 +91,9 @@ public partial class EntryPage : ContentPage, IQueryAttributable
             await PrefetchAsync();
 
             await RefreshAsync();
+
+            var toast = InsertContext.TakeToast();
+            if (toast is not null) ShowToast(toast);
 
             await OpenPendingSheetAsync();
         }
@@ -412,6 +417,12 @@ public partial class EntryPage : ContentPage, IQueryAttributable
 
     // ===================== Row actions =====================
 
+    /// <summary>
+    /// The plus on a row of a past day. Opens the Library add sheet pre-filled from
+    /// that entry, so the amount, unit, raw/cooked state and meal can be adjusted
+    /// before it is logged to today. Entry comes back to the day being viewed and
+    /// shows the confirmation toast.
+    /// </summary>
     private async void OnCopyRowTapped(object sender, TappedEventArgs e)
     {
         if (sender is not BindableObject { BindingContext: LogRow row }) return;
@@ -419,11 +430,25 @@ public partial class EntryPage : ContentPage, IQueryAttributable
 
         try
         {
-            var copied = await _log.CopyEntryToTodayAsync(row.FirstEntryId);
+            var entry = await _log.GetEntryAsync(row.FirstEntryId);
+            if (entry is null) return;
 
-            Invalidate(DateTime.Today);
+            if (entry.FoodItemId is not { } foodId)
+            {
+                await DisplayAlert("Cannot copy", "That entry is not linked to an ingredient, so it cannot be adjusted.", "OK");
+                return;
+            }
 
+            CopyRequest.Set(new CopyRequest.Request(
+                foodId,
+                entry.ConsumedGrams,
+                entry.Quantity,
+                entry.MeasuredInMl,
+                entry.IsCooked,
+                entry.MealCategory,
+                _viewDate.Date));
 
+            await Shell.Current.GoToAsync("//library");
         }
         catch (Exception ex)
         {
@@ -446,6 +471,28 @@ public partial class EntryPage : ContentPage, IQueryAttributable
             "Assistant",
             "Hands-free voice logging ships with the Assistant delivery, along with AI key setup.",
             "OK");
+    }
+
+    // ===================== Toast =====================
+
+    private async void ShowToast(string message)
+    {
+        ToastLabel.Text = message;
+        ToastBar.IsVisible = true;
+
+        _toastCts?.Cancel();
+        _toastCts?.Dispose();
+        _toastCts = new CancellationTokenSource();
+        var token = _toastCts.Token;
+
+        try
+        {
+            await Task.Delay(4000, token);
+            ToastBar.IsVisible = false;
+        }
+        catch (OperationCanceledException)
+        {
+        }
     }
 
     // ===================== Log rows =====================
