@@ -62,8 +62,6 @@ protected override bool OnBackButtonPressed()
         LunchPicker.Time = _settings.LunchEnd;
         DinnerPicker.Time = _settings.DinnerEnd;
 
-        RotationSwitch.IsToggled = _settings.AllowRotation;
-
         _loading = false;
     }
 
@@ -159,14 +157,6 @@ protected override bool OnBackButtonPressed()
     }
 
     // ===================== Demo data =====================
-
-    private void OnRotationToggled(object sender, ToggledEventArgs e)
-    {
-        if (_loading) return;
-
-        _settings.AllowRotation = e.Value;
-        OrientationService.Apply();
-    }
 
     private async void OnRemoveDemoClicked(object sender, EventArgs e)
     {
