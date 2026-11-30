@@ -48,6 +48,8 @@ public sealed class SlidingSegments : ContentView
 
     public event EventHandler<int>? SelectionChanged;
 
+    public event EventHandler<int>? SelectionChanged;
+
     public int SelectedIndex
     {
         get => _selected;
@@ -89,6 +91,12 @@ public sealed class SlidingSegments : ContentView
         _thumb.IsVisible = true;
         _ready = true;
         Select(_selected < items.Length ? _selected : 0, false);
+    }
+
+    private void FromTap(int i)
+    {
+        Select(i, true);
+        SelectionChanged?.Invoke(this, i);
     }
 
     private void Select(int index, bool animate)
