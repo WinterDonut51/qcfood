@@ -79,26 +79,6 @@ Controls\LayoutProbe.cs writes declared and actual geometry to files/layout.txt.
 
 Direct. Say what was done and what the evidence is. Flag your own mistakes immediately. Do not pad.
 
-## 10. Formatting and method in the chat
-
-- PowerShell scripts are the default for every edit, build and deploy. Never hand code
-  over to be pasted by hand, and never ask the owner to edit a file. Reinforced
-  2026-11-30 from [49].
-- Every code block, script and command is minimised. Say what it is and what it does in
-  a line or two in the open, then collapse the code. Never leave a script in the body as
-  plain text. Where a block must be saved, state the path and "Save as type = All Files"
-  in the open, not inside the block.
-- Answers are short. Lead with the finding and the next action. Evidence only where it
-  changes a decision. Do not restate the reference documents back to the owner.
-- Read the head of an entry in crash.log, not the tail. Entries run oldest to newest and
-  the exception line comes first.
-- Run git status and git fetch before git add. Staging blind on a stale branch produced
-  two rejected pushes on 2026-11-30.
-
-Restated 2026-11-30. Minimal code was already decision [32][35][47]. The assistant put
-five scripts in plain fences, then wrongly blamed a collapsed block for a save failure
-that was a Notepad save-type trap.
-
 ## 10. Formatting, method and interaction
 
 ### Method
