@@ -127,3 +127,19 @@ save-type trap, and later blamed the sandbox for files that had never been commi
   that it holds the strings you expect before restoring from it.
 - The icon gallery references assets in order to display them. Exclude it from any audit, or
   every orphan will appear to be in use.
+## 13. Single source of truth
+
+The repository is the only copy that counts. A local file, a browser cache and an assumption
+are all stale by default.
+
+- Before editing any file, fetch it through the contents API and record its sha. Read what
+  you actually got, not what you remember writing.
+- After editing, commit, push, then fetch again and confirm the sha has changed. A push that
+  exits 0 is not evidence; the changed sha is.
+- Report the short sha with any claim about a file, so the owner can match it.
+- Never edit a file from memory, and never assume a script you wrote earlier was applied.
+  Several gallery rewrites in this project failed at the console and left the file untouched,
+  and were reported as done.
+
+Owner's words: "always check that you have the latest file, once you modify it replace it in
+github - never not do this that way its always current."

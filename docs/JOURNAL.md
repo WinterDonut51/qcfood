@@ -176,3 +176,26 @@ that had never been tested against a second channel.
 The second lesson is about delivery, not code. Every failed step was a long paste into a
 console, either continuation mode or a PSReadLine crash. The fix is structural: one short
 line that opens Notepad, and code never goes into PowerShell directly.
+
+## 2026-11-30 - The repository is the only current copy
+
+### What went wrong
+
+The icon gallery was rewritten around nine times. The owner's screenshots showed the original
+version still on the phone, with mojibake in every caption. Cause: the rewrite scripts were
+pasted into the console, failed at parse time or in continuation mode, and never wrote the
+file. Each time the file was reported as updated without re-reading it.
+
+The pattern is the same one that earlier produced "these files are unreadable" for three files
+that had simply never been committed. In both cases the mistake was treating an assumption as
+a fact about the repository.
+
+### The rule
+
+The repository is the single source of truth. Fetch and record the sha before editing, commit
+and push after, fetch again to confirm the sha changed, and quote the short sha whenever
+reporting. An exit code of 0 is not evidence.
+
+### Cost
+
+Roughly half a session, and a gallery that had to be rebuilt from scratch rather than patched.
