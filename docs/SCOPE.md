@@ -70,3 +70,28 @@ Which pages and controls are validated, with the real figures, is in MANIFEST-CO
 | FoodItem.IsEatingOutOneOff | Unused |
 | Image assets | pencil1-5, pencil_a, pencil_b, tab_assistant and dotnet_bot are referenced nowhere |
 | WAL size | Main db 4 KB against a 3.9 MB log. A checkpoint on close would tidy it |
+## Working practice, 2026-11-30
+
+Scripts are named RevNNN and count upward, never reused. Backups go to
+%USERPROFILE%\qcfood-backup\RevNNN\.
+
+The repository is the single source of truth. Record the sha before editing. Commit, push,
+then confirm with git show HEAD:<path>. An exit code of 0 is not evidence.
+
+The contents API can serve a cached copy even with a ref pinned to a sha, and it gave a stale
+read of LibraryPage.xaml after a successful push. Use git show HEAD:<path> for certainty.
+
+PowerShell Get-Content and Set-Content default to Windows-1252. Thirty-five lines of the
+gallery were double-encoded this way: the multiply sign and the left chevron. Write ASCII only
+and use XML entities 215 216 183 8249 8250. Always pass a UTF8Encoding object to WriteAllText.
+
+## Current controls
+
+| Number | Control | State |
+| --- | --- | --- |
+| 001-008 | Buttons | 38 high, r12, font 14, squeeze on press |
+| 101-103 | Segmented sliders | SlidingSegments.cs, white thumb, EAEFF5 track |
+| 104 | Unit toggle | 34 diameter, r17, bold. Numbered 715 |
+| 201-202 | Chips | 26 and 30 high, text capped at 8 characters |
+| 012 019 020 | Label manager | pencil, cross, plus. All 34 diameter |
+| 601-606 | Icons | The only six assets the app loads |

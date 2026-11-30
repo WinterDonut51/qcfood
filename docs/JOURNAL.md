@@ -199,3 +199,20 @@ reporting. An exit code of 0 is not evidence.
 ### Cost
 
 Roughly half a session, and a gallery that had to be rebuilt from scratch rather than patched.
+
+## 2026-11-30 - Mojibake, the root cause
+
+Thirty-five lines of IconGalleryPage.xaml carried damaged text. A codepoint dump showed 00C3
+2014 where the multiply sign belonged, and 00E2 20AC 00B9 where the left chevron belonged.
+That is a UTF-8 to Windows-1252 to UTF-8 round trip.
+
+Cause: PowerShell Get-Content and Set-Content default to Windows-1252, and scripts embedded
+literal symbols while writing through that default. Repair was byte substitution to XML
+entities, verified by rescan: 84 non-ascii characters to 0.
+
+Three earlier attempts failed because the search patterns were built from memory of what the
+writing script had emitted, not from the file. The fix came from dumping the actual codepoints.
+EntryPage.xaml was never damaged; its 2039 and 203A were correct throughout.
+
+Also recorded: Rev111 was described as already saved when it had never been written. State what
+exists after checking, not after assuming.
