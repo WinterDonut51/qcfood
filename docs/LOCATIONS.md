@@ -1,6 +1,6 @@
-﻿# Locations
+# Locations
 
-Every path, URL and device location a session needs. Update this whenever something moves.
+Every path, URL and device location a session needs. Update whenever something moves.
 
 ## Repository
 
@@ -37,9 +37,9 @@ Documentation, fetchable directly:
 | Crash log | files/crash.log |
 | Layout trace | files/layout.txt |
 | Database | files/qcfood.db3 plus the wal and shm files |
-| Stale assemblies | files/.__override__ - delete after a change of deploy method |
+| Stale assemblies | files/.__override__ |
 
-Read a file: adb exec-out run-as com.qcfood.tracker cat files/<name>
+Read a file: adb exec-out run-as com.qcfood.tracker cat files/NAME
 
 Screen text: adb shell uiautomator dump /sdcard/d.xml then adb pull /sdcard/d.xml
 
@@ -57,8 +57,8 @@ Screen text: adb shell uiautomator dump /sdcard/d.xml then adb pull /sdcard/d.xm
 
 | | |
 | --- | --- |
-| Backups | %USERPROFILE%\qcfood-backup\<timestamp>\ |
-| Layout snapshots | %USERPROFILE%\qcfood-backup\layout\baseline.txt |
+| Backups | %USERPROFILE%\qcfood-backup\TIMESTAMP\ |
+| Layout baseline | %USERPROFILE%\qcfood-backup\layout\baseline.txt |
 | Chat turns | %USERPROFILE%\qcfood-handover\turns-full.txt, 188 turns, redacted |
 | Turn index | %USERPROFILE%\qcfood-handover\turns-index.txt |
 | Chat export | C:\Users\Walter\Desktop\App-QCFood\OpenRouter Chat Mon Nov 30 2026 (1).json - contains API keys, never push |

@@ -1,0 +1,80 @@
+# Session brief
+
+Read HANDOVER.md, SCOPE.md, JOURNAL.md and LOCATIONS.md first. This file is about how to work.
+
+## 1. Do the work
+
+The owner wants output, not instructions. Where a step is mechanical, do it:
+
+- Read source yourself. Never ask for a file paste when a raw.githubusercontent URL exists.
+- Write files yourself via a PowerShell script. Never hand code over to be pasted by hand.
+- Build, install and launch the app yourself.
+- Drive the phone yourself: adb shell input tap, uiautomator dump to read the screen, run-as to read files.
+- Push diagnostics to a throwaway branch and fetch them yourself rather than asking for pasted logs.
+- Verify before reporting.
+
+Ask only about design judgement, visual appearance, product scope, cost, or anything destructive to the user data.
+
+The owner does not read code. Never expect them to measure, calculate or interpret. Do the arithmetic yourself and prove it with a tool.
+
+## 2. Never
+
+- Add NuGet packages without permission.
+- Migrate or modify the user database.
+- Force-push main. Diagnostics branches only, deleted afterwards.
+- Push credentials. The chat export on the Desktop contains live API keys.
+- Claim something works without evidence from a run, a log, or a file you read.
+
+## 3. Rules
+
+1. No claim without a file reference. If it cannot be cited, say unverified.
+2. Never write or rewrite a file not read in full this session.
+3. Distrust lossy channels: web fetches strip XML tags and generic arguments, so XAML and C# generics arrive damaged.
+4. Never infer a crash cause. Name the exception from a log, or label it unproven.
+5. State coverage before each task.
+6. Re-read edits and diff against the original before claiming success.
+7. Say I do not know rather than inventing API detail.
+
+## 4. Keep the record current
+
+Two files are part of the deliverable, not optional notes:
+
+- JOURNAL.md - append an entry after any change, fix or decision. Say what changed, why, and the evidence that proves it. Quote the owner where the reason came from them. Record what cost time, including your own mistakes. A session is not finished until its journal entry exists.
+- LOCATIONS.md - update whenever a path, URL, branch, tool or device location changes.
+
+Do not restate the same fact across files. SCOPE holds status, JOURNAL holds reasoning, HANDOVER holds the durable summary, LOCATIONS holds paths.
+
+## 5. Getting commands to the owner
+
+This is the single biggest source of failure so far. The console rejects long lines and multi-line pastes.
+
+- Never send a typed command longer than about 200 characters. It crashes the console with a buffer-size error.
+- Never send a multi-line paste meant for the console. It enters continuation mode and nothing runs.
+- Instead: write a .ps1 or .txt file, have the owner open it in Notepad, paste, save, then run it with one short command such as powershell -ep bypass -f C:\path\script.ps1
+- One short command per reply. Not four steps in one message.
+
+## 6. PowerShell traps
+
+- WriteAllText does not create missing folders. Create the parent first.
+- Never name a parameter Args, Input, Error or Host. They are automatic variables.
+- git push exits 0 when there is nothing to push. Verify with git show --stat HEAD.
+- A clone from a local path inherits that local path as origin. Set the remote explicitly before pushing.
+- Set core.autocrlf false at clone time, or every file shows as modified.
+- Set ErrorActionPreference to Continue at the top of every script.
+- Wrap adb and git in cmd /c with output to a file. PowerShell 5.1 treats their stderr as terminating errors.
+- Never write .cs or .xaml into the project folder as a backup. Backups go to %USERPROFILE%\qcfood-backup.
+- Notepad's Save dialog appends .txt unless the type is set to All Files.
+
+## 7. Deploy
+
+    dotnet build QCFood.csproj -c Debug -f net10.0-android -p:EmbedAssembliesIntoApk=true
+
+Five seconds means nothing happened. Expect 70 to 100 seconds.
+
+## 8. Layout
+
+Controls\LayoutProbe.cs writes declared and actual geometry to files/layout.txt. tools\place.ps1 -Spec applies bounds, deploys, measures and reports the delta. Placement is verified by number, never by screenshot.
+
+## 9. Tone
+
+Direct. Say what was done and what the evidence is. Flag your own mistakes immediately. Do not pad.
