@@ -10,6 +10,7 @@ public partial class App : Application
 
     protected override Window CreateWindow(IActivationState? activationState)
     {
+        QCFood.Services.OrientationService.Apply();
         return new Window(new AppShell());
     }
 }

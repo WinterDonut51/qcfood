@@ -21,6 +21,7 @@ public sealed class AppSettings
     private const string KeyAssistantIdle = "qc_assistant_idle_minutes";
     private const string KeyNudges = "qc_nudges_enabled";
     private const string KeyIconStyle = "qc_icon_style";
+    private const string KeyAllowRotation = "qc_allow_rotation";
 
     private const string SecureAiKey = "qc_ai_api_key";
 
@@ -65,6 +66,16 @@ public sealed class AppSettings
     }
 
     public string PencilIcon => "pencil.png";
+
+    /// <summary>
+    /// Off by default. When off the app stays portrait and ignores the phone's
+    /// auto-rotate setting; when on it follows the phone.
+    /// </summary>
+    public bool AllowRotation
+    {
+        get => Preferences.Default.Get(KeyAllowRotation, false);
+        set => Preferences.Default.Set(KeyAllowRotation, value);
+    }
 
     // ---------- Calendar ----------
 

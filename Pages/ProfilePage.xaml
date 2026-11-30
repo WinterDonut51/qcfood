@@ -82,6 +82,19 @@
             </Border>
 
             <Border Style="{StaticResource QC_Card}">
+                <VerticalStackLayout Spacing="10">
+                    <Label Text="Screen" Style="{StaticResource QC_H2}" />
+                    <Label Text="Off keeps the app upright whatever the phone is doing. On lets it follow the phone's auto-rotate switch."
+                           Style="{StaticResource QC_Caption}" />
+                    <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                        <Label Text="Allow landscape" Style="{StaticResource QC_Body}" VerticalOptions="Center" />
+                        <Switch x:Name="RotationSwitch" Grid.Column="1" VerticalOptions="Center"
+                                Toggled="OnRotationToggled" />
+                    </Grid>
+                </VerticalStackLayout>
+            </Border>
+
+            <Border Style="{StaticResource QC_Card}">
                 <VerticalStackLayout Spacing="8">
                     <Label Text="Sample history" Style="{StaticResource QC_H2}" />
                     <Label Text="The charts are filled with sample entries and sample goals so the layout can be judged. Remove them once you have your own data."
