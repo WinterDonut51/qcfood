@@ -5,7 +5,7 @@ namespace QCFood.Controls;
 public sealed class SlidingSegments : ContentView
 {
     private static readonly Color Accent = Color.FromArgb("#0072CE");
-    private static readonly Color Track = Color.FromArgb("#D5DEE8");
+    private static readonly Color Track = Color.FromArgb("#C3CDD8");
     private static readonly Color Ink = Color.FromArgb("#15202B");
     private static readonly Color Muted = Color.FromArgb("#5C6B7A");
 

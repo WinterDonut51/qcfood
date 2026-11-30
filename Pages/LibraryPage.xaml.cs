@@ -165,7 +165,7 @@ public partial class LibraryPage : ContentPage
         {
             StrokeThickness = 1,
             StrokeShape = new Microsoft.Maui.Controls.Shapes.RoundRectangle { CornerRadius = 15 },
-            Padding = new Thickness(9, 5),
+            Padding = new Thickness(12, 5),
             Margin = new Thickness(0, 0, 3, 3),
             BackgroundColor = chip.BackgroundColor,
             Stroke = chip.StrokeColor,

@@ -230,3 +230,14 @@ Three fixes from screenshots of the phone.
    fell past the card edge. Converted to FlexLayout Wrap.
 
 Unverified: all three on screen. Needs a screenshot of Library with the label sheet open.
+## 2026-11-30 - Rev113: track C3CDD8, chip cushion, screen dump
+
+Owner, on the screenshot: the toggle grey is still not dark enough and should look like the
+Entry tab colour; a label named Freezer still renders as "Freeze".
+
+1. SlidingSegments.Track D5DEE8 to C3CDD8, the palette disabled grey.
+2. Chip border padding 9 to 12 horizontally, so the last glyph of a short word has room.
+3. LibraryPage now dumps its rendered texts through uiautomator so the exact string in the
+   Label can be read, instead of inferring whether this is data or drawing.
+
+Unverified: whether the cushion clears the dropped glyph, and whether the darker track suits.
