@@ -9,6 +9,7 @@
        Shell.TitleColor="{StaticResource QC_TextPrimary}"
        Shell.TabBarBackgroundColor="{StaticResource QC_White}"
        Shell.TabBarTitleColor="{StaticResource QC_Accent}"
+       Shell.TabBarForegroundColor="{StaticResource QC_Accent}"
        Shell.TabBarUnselectedColor="{StaticResource QC_TextSecondary}">
 
     <TabBar>
