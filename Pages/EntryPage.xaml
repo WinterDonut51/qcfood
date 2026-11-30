@@ -145,7 +145,7 @@
                 <Label x:Name="EditCarbsValue" Style="{StaticResource QC_Body}" FontAttributes="Bold" Text="0 g" />
               </VerticalStackLayout>
             </Grid>
-            <Grid ColumnDefinitions="*,*" ColumnSpacing="10">
+            <Grid ColumnDefinitions="*,*" ColumnSpacing="16">
               <Button Text="Delete" Style="{StaticResource QC_ButtonGhost}" TextColor="{StaticResource QC_Danger}" Clicked="OnEditDeleteClicked" />
               <Button x:Name="EditSaveButton" Grid.Column="1" Text="Save changes" Style="{StaticResource QC_ButtonPrimary}" Clicked="OnEditSaveClicked" />
             </Grid>
@@ -172,7 +172,7 @@
             </Border>
           </Grid>
           <Grid x:Name="CalendarGrid" RowSpacing="3" ColumnSpacing="0" />
-          <Grid ColumnDefinitions="*,*" ColumnSpacing="8" Margin="0,6,0,0">
+          <Grid ColumnDefinitions="*,*" ColumnSpacing="16" Margin="0,6,0,0">
             <Button Grid.Column="0" Text="Today" FontSize="13" HeightRequest="40" CornerRadius="10" BackgroundColor="{StaticResource QC_Accent}" TextColor="White" Clicked="OnCalendarTodayClicked" />
             <Button Grid.Column="1" Text="Close" FontSize="13" HeightRequest="40" CornerRadius="10" BackgroundColor="{StaticResource QC_White}" TextColor="{StaticResource QC_Accent}" BorderColor="{StaticResource QC_CardBorder}" BorderWidth="1" Clicked="OnCalendarCloseClicked" />
           </Grid>

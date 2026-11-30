@@ -139,7 +139,7 @@
               </VerticalStackLayout>
             </Grid>
             <Label x:Name="LogTargetLine" Style="{StaticResource QC_Caption}" TextColor="{StaticResource QC_Accent}" />
-            <Grid ColumnDefinitions="*,*" ColumnSpacing="10" Margin="0,4,0,0">
+            <Grid ColumnDefinitions="*,*" ColumnSpacing="16" Margin="0,4,0,0">
               <Button Text="Cancel" Style="{StaticResource QC_ButtonGhost}" Clicked="OnLogCancelClicked" />
               <Button Grid.Column="1" Text="Add" Style="{StaticResource QC_ButtonPrimary}" Clicked="OnLogSubmitClicked" />
             </Grid>
@@ -193,7 +193,7 @@
             </Border>
             <Label Text="Location labels" Style="{StaticResource QC_Caption}" Margin="0,4,0,0" IsVisible="False" />
             <FlexLayout x:Name="FormLabelChipHost" Direction="Row" Wrap="Wrap" JustifyContent="Start" AlignItems="Center" AlignContent="Start" />
-            <Grid ColumnDefinitions="*,*" ColumnSpacing="10" Margin="0,4,0,0">
+            <Grid ColumnDefinitions="*,*" ColumnSpacing="16" Margin="0,4,0,0">
               <Button x:Name="FormDeleteButton" Text="Delete" Style="{StaticResource QC_ButtonGhost}" TextColor="{StaticResource QC_Danger}" IsVisible="False" HeightRequest="38" Clicked="OnFormDeleteClicked" />
               <Button Grid.Column="1" Text="Save" Style="{StaticResource QC_ButtonPrimary}" HeightRequest="38" Clicked="OnFormSaveClicked" />
             </Grid>
@@ -238,8 +238,8 @@
             <Label Text="Ingredients" Style="{StaticResource QC_Caption}" />
             <FlexLayout x:Name="RecipeIngredientTiles" Direction="Row" Wrap="Wrap" JustifyContent="Start" AlignItems="Start" />
             <Label x:Name="RecipeTotals" Style="{StaticResource QC_Caption}" TextColor="{StaticResource QC_Accent}" />
-            <Button Text="Log all ingredients to a meal" Style="{StaticResource QC_ButtonPrimary}" Clicked="OnLogRecipeClicked" />
-            <Button Text="Delete this recipe" Style="{StaticResource QC_ButtonGhost}" TextColor="{StaticResource QC_Danger}" Clicked="OnDeleteRecipeClicked" />
+            <Button Text="Log all ingredients to a meal" Style="{StaticResource QC_ButtonPrimary}" HorizontalOptions="End" WidthRequest="148" FontSize="12" Padding="4,0" Clicked="OnLogRecipeClicked" />
+            <Button Text="Delete this recipe" Style="{StaticResource QC_ButtonGhost}" TextColor="{StaticResource QC_Danger}" HorizontalOptions="End" WidthRequest="148" FontSize="13" Padding="6,0" Clicked="OnDeleteRecipeClicked" />
           </VerticalStackLayout>
         </ScrollView>
       </Border>

@@ -89,6 +89,8 @@
                     <Button Text="Remove sample data"
                             Style="{StaticResource QC_ButtonGhost}"
                             TextColor="{StaticResource QC_Danger}"
+                            HorizontalOptions="End" WidthRequest="148"
+                            FontSize="12" Padding="4,0"
                             Clicked="OnRemoveDemoClicked" />
                 </VerticalStackLayout>
             </Border>
@@ -112,7 +114,7 @@
                 <VerticalStackLayout Spacing="6">
                     <Label Text="Controls and icons" Style="{StaticResource QC_H2}" />
                     <Label Text="Every button, chip and icon in the app on one page. For reference only." Style="{StaticResource QC_Caption}" />
-                    <Button Text="Open icon gallery" Style="{StaticResource QC_ButtonPrimary}" Clicked="OnOpenIcons" />
+                    <Button Text="Open icon gallery" Style="{StaticResource QC_ButtonPrimary}" HorizontalOptions="End" WidthRequest="148" FontSize="13" Padding="6,0" Clicked="OnOpenIcons" />
                 </VerticalStackLayout>
             </Border>    </VerticalStackLayout>
 </ScrollView>

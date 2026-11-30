@@ -16,8 +16,8 @@
                     <Label Text="Hands-free voice logging needs a verified AI key."
                            Style="{StaticResource QC_Caption}" HorizontalTextAlignment="Center" />
                     <Button Text="Open Profile" Style="{StaticResource QC_ButtonPrimary}"
-                            Clicked="OnOpenProfileClicked" WidthRequest="200"
-                            HorizontalOptions="Center" />
+                            Clicked="OnOpenProfileClicked" WidthRequest="140"
+                            HorizontalOptions="End" />
                 </VerticalStackLayout>
             </Border>
 

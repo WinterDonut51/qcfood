@@ -87,15 +87,15 @@
             </VerticalStackLayout>
         </ScrollView>
 
-        <VerticalStackLayout Grid.Row="1" Padding="16,0,16,14" Spacing="8">
-            <Button Text="Save recipe" Style="{StaticResource QC_ButtonPrimary}"
-                    Clicked="OnSave" />
+        <Grid Grid.Row="1" Padding="16,0,16,14" ColumnDefinitions="*,*" ColumnSpacing="16">
             <Button x:Name="DeleteButton" Text="Delete recipe"
                     Style="{StaticResource QC_ButtonGhost}"
                     TextColor="{StaticResource QC_Danger}"
                     IsVisible="False"
                     Clicked="OnDelete" />
-        </VerticalStackLayout>
+            <Button Grid.Column="1" Text="Save recipe" Style="{StaticResource QC_ButtonPrimary}"
+                    Clicked="OnSave" />
+        </Grid>
 
         <Grid x:Name="PickerOverlay" Grid.RowSpan="2" IsVisible="False"
               BackgroundColor="{StaticResource QC_PageBackground}">
