@@ -38,8 +38,8 @@ public partial class IconGalleryPage : ContentPage
         FormChipHost.Children.Add(Chip("Drinks", false, 11, 6));
         FormChipHost.Children.Add(Chip("Fridge", true, 11, 6));
 
-        Segment(TogHost, 3, false, new[] { "Ingredients", "Recipes" }, 0);
-        Segment(RawHost, 4, false, new[] { "Raw", "Cooked" }, 0);
+        Segment(TogHost, 6, true, new[] { "Ingredients", "Recipes" }, 0);
+        Segment(RawHost, 6, true, new[] { "Raw", "Cooked" }, 0);
         Segment(MealHost, 6, true, new[] { "Breakfast", "Lunch", "Dinner" }, 0);
 
         Units(UnitHost, 42, false);
@@ -103,8 +103,8 @@ public partial class IconGalleryPage : ContentPage
                 ? new Border
                 {
                     StrokeThickness = 1,
-                    StrokeShape = new RoundRectangle { CornerRadius = 12 },
-                    Padding = new Thickness(0, 9),
+                    StrokeShape = new RoundRectangle { CornerRadius = 9 },
+                    Padding = new Thickness(0, 8),
                     Content = label
                 }
                 : new Border
