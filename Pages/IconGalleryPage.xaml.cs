@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using Microsoft.Maui.Controls.Shapes;
+using QCFood.Charts;
 
 namespace QCFood.Pages;
 
@@ -12,14 +13,14 @@ public partial class IconGalleryPage : ContentPage
     private static readonly Color Ink = Color.FromArgb("#15202B");
     private static readonly Color Muted = Color.FromArgb("#5C6B7A");
 
-    private static readonly (string Name, string File, double Size)[] Icons =
+    private static readonly (string No, string File, string Size, string Where, bool Tab)[] Icons =
     {
-        ("pencil", "pencil.png", 18),
-        ("entry", "tab_entry.png", 16),
-        ("library", "tab_library.png", 16),
-        ("history", "tab_history.png", 16),
-        ("profile", "tab_profile.png", 16),
-        ("fab", "fab_assistant.png", 24)
+        ("601", "fab_assistant.png", "\u00D858", "Entry FAB", false),
+        ("602", "pencil.png", "\u00D836", "Library header", false),
+        ("603", "tab_entry.png", "icon 26", "tab bar", true),
+        ("604", "tab_library.png", "icon 26", "tab bar", true),
+        ("605", "tab_history.png", "icon 26", "tab bar", true),
+        ("606", "tab_profile.png", "icon 26", "tab bar", true)
     };
 
     public IconGalleryPage()
@@ -28,7 +29,7 @@ public partial class IconGalleryPage : ContentPage
 
         ChipHost.Children.Add(Chip("Bag", true, 9, 5));
         ChipHost.Children.Add(Chip("Drinks", false, 9, 5));
-        ChipHost.Children.Add(Chip("Freeze", false, 9, 5));
+        ChipHost.Children.Add(Chip("Freezer", false, 9, 5));
         ChipHost.Children.Add(Chip("Fridge", false, 9, 5));
         ChipHost.Children.Add(Chip("Meat", false, 9, 5));
         ChipHost.Children.Add(Chip("Pantry", false, 9, 5));
@@ -45,6 +46,7 @@ public partial class IconGalleryPage : ContentPage
         Units(UnitSmallHost, 30, true);
 
         BuildIcons();
+        BuildCharts();
     }
 
     private Border Chip(string text, bool selected, double hpad, double vpad)
@@ -108,7 +110,7 @@ public partial class IconGalleryPage : ContentPage
                 : new Border
                 {
                     StrokeThickness = 0,
-                    StrokeShape = new RoundRectangle { CornerRadius = fill ? 10 : 9 },
+                    StrokeShape = new RoundRectangle { CornerRadius = 9 },
                     Padding = new Thickness(0, 7),
                     Content = label
                 };
@@ -164,16 +166,19 @@ public partial class IconGalleryPage : ContentPage
             BackgroundColor = Accent,
             WidthRequest = size,
             HeightRequest = round ? size : -1,
-            Padding = round ? 0 : new Thickness(0, 8),
-            Content = new Label
-            {
-                Text = "g",
-                FontSize = 12,
-                TextColor = Plain,
-                HorizontalTextAlignment = TextAlignment.Center,
-                VerticalTextAlignment = TextAlignment.Center
-            }
+            Padding = round ? new Thickness(0) : new Thickness(0, 8)
         };
+
+        var gLabel = new Label
+        {
+            Text = "g",
+            FontSize = 12,
+            TextColor = Plain,
+            HorizontalTextAlignment = TextAlignment.Center,
+            VerticalTextAlignment = TextAlignment.Center
+        };
+
+        g.Content = gLabel;
 
         var ml = new Border
         {
@@ -183,42 +188,42 @@ public partial class IconGalleryPage : ContentPage
             BackgroundColor = Plain,
             WidthRequest = size,
             HeightRequest = round ? size : -1,
-            Padding = round ? 0 : new Thickness(0, 8),
-            Content = new Label
-            {
-                Text = "ml",
-                FontSize = 12,
-                TextColor = Muted,
-                HorizontalTextAlignment = TextAlignment.Center,
-                VerticalTextAlignment = TextAlignment.Center
-            }
+            Padding = round ? new Thickness(0) : new Thickness(0, 8)
         };
+
+        var mlLabel = new Label
+        {
+            Text = "ml",
+            FontSize = 12,
+            TextColor = Muted,
+            HorizontalTextAlignment = TextAlignment.Center,
+            VerticalTextAlignment = TextAlignment.Center
+        };
+
+        ml.Content = mlLabel;
 
         Grid.SetColumn(ml, 1);
         host.Children.Add(g);
         host.Children.Add(ml);
 
-        var left = g;
-        var right = ml;
+        void Pick(bool grams)
+        {
+            g.BackgroundColor = grams ? Accent : Plain;
+            g.Stroke = grams ? Accent : Edge;
+            gLabel.TextColor = grams ? Plain : Muted;
+
+            ml.BackgroundColor = grams ? Plain : Accent;
+            ml.Stroke = grams ? Edge : Accent;
+            mlLabel.TextColor = grams ? Muted : Plain;
+        }
 
         var tapG = new TapGestureRecognizer();
         tapG.Tapped += (_, _) => Pick(true);
-        left.GestureRecognizers.Add(tapG);
+        g.GestureRecognizers.Add(tapG);
 
         var tapM = new TapGestureRecognizer();
         tapM.Tapped += (_, _) => Pick(false);
-        right.GestureRecognizers.Add(tapM);
-
-        void Pick(bool grams)
-        {
-            left.BackgroundColor = grams ? Accent : Plain;
-            left.Stroke = grams ? Accent : Edge;
-            ((Label)left.Content).TextColor = grams ? Plain : Muted;
-
-            right.BackgroundColor = grams ? Plain : Accent;
-            right.Stroke = grams ? Edge : Accent;
-            ((Label)right.Content).TextColor = grams ? Muted : Plain;
-        }
+        ml.GestureRecognizers.Add(tapM);
     }
 
     private void BuildIcons()
@@ -228,33 +233,68 @@ public partial class IconGalleryPage : ContentPage
             var stack = new VerticalStackLayout
             {
                 Spacing = 3,
-                WidthRequest = 62,
+                WidthRequest = 72,
                 Margin = new Thickness(0, 0, 4, 8)
             };
 
-            stack.Children.Add(new Border
+            var image = new Image
             {
-                BackgroundColor = AccentSoft,
-                StrokeThickness = 0,
-                StrokeShape = new RoundRectangle { CornerRadius = 18 },
-                WidthRequest = 36,
-                HeightRequest = 36,
+                Source = icon.File,
+                Aspect = Aspect.AspectFit,
+                WidthRequest = icon.Tab ? 26 : 18,
+                HeightRequest = icon.Tab ? 26 : 18,
                 HorizontalOptions = LayoutOptions.Center,
-                Padding = 0,
-                Content = new Image
+                VerticalOptions = LayoutOptions.Center
+            };
+
+            if (icon.Tab)
+            {
+                var box = new Grid
                 {
-                    Source = icon.File,
-                    Aspect = Aspect.AspectFit,
-                    WidthRequest = icon.Size,
-                    HeightRequest = icon.Size,
+                    HeightRequest = 40,
+                    WidthRequest = 56,
+                    BackgroundColor = Plain,
+                    HorizontalOptions = LayoutOptions.Center
+                };
+
+                box.Children.Add(image);
+                stack.Children.Add(box);
+            }
+            else
+            {
+                stack.Children.Add(new Border
+                {
+                    BackgroundColor = AccentSoft,
+                    StrokeThickness = 0,
+                    StrokeShape = new RoundRectangle { CornerRadius = 18 },
+                    WidthRequest = 36,
+                    HeightRequest = 36,
                     HorizontalOptions = LayoutOptions.Center,
-                    VerticalOptions = LayoutOptions.Center
-                }
+                    Padding = 0,
+                    Content = image
+                });
+            }
+
+            stack.Children.Add(new Label
+            {
+                Text = icon.No,
+                FontSize = 10,
+                FontAttributes = FontAttributes.Bold,
+                TextColor = Accent,
+                HorizontalTextAlignment = TextAlignment.Center
             });
 
             stack.Children.Add(new Label
             {
-                Text = icon.Name,
+                Text = icon.Size,
+                FontSize = 9,
+                TextColor = Ink,
+                HorizontalTextAlignment = TextAlignment.Center
+            });
+
+            stack.Children.Add(new Label
+            {
+                Text = icon.Where,
                 FontSize = 9,
                 TextColor = Muted,
                 HorizontalTextAlignment = TextAlignment.Center,
@@ -263,6 +303,122 @@ public partial class IconGalleryPage : ContentPage
 
             ImageHost.Children.Add(stack);
         }
+    }
+
+    private void BuildCharts()
+    {
+        BarA.Drawable = new ProgressBarDrawable
+        {
+            Fraction = 0.62,
+            Fill = Color.FromArgb("#12B76A")
+        };
+
+        BarB.Drawable = new ProgressBarDrawable
+        {
+            Fraction = 0.09,
+            Fill = Color.FromArgb("#12B76A")
+        };
+
+        WeekChart.Drawable = new WeekBarChartDrawable
+        {
+            BarColor = Color.FromArgb("#0072CE"),
+            Unit = "kJ",
+            Values = new double[] { 9200, 11800, 10400, 13200, 8100, 12600, 3012 },
+            Targets = new double[] { 13000, 13000, 13000, 13000, 13000, 13500, 13470 },
+            DayLetters = new[] { "M", "T", "W", "T", "F", "S", "S" },
+            DayNumbers = new[] { "24", "25", "26", "27", "28", "29", "30" },
+            BackValue = 11000,
+            BackTarget = 13000,
+            BackLetter = "S",
+            BackNumber = "23",
+            SelectedIndex = 6
+        };
+    }
+
+    private void OnFxScaleDown(object sender, EventArgs e)
+    {
+        if (sender is Button b) _ = b.ScaleTo(0.94, 60, Easing.CubicOut);
+    }
+
+    private void OnFxScaleUp(object sender, EventArgs e)
+    {
+        if (sender is Button b) _ = b.ScaleTo(1.0, 120, Easing.CubicOut);
+    }
+
+    private void OnFxDimDown(object sender, EventArgs e)
+    {
+        if (sender is Button b) b.Opacity = 0.7;
+    }
+
+    private void OnFxDimUp(object sender, EventArgs e)
+    {
+        if (sender is Button b) b.Opacity = 1.0;
+    }
+
+    private void OnFxTintDown(object sender, EventArgs e)
+    {
+        if (sender is Button b) b.BackgroundColor = Color.FromArgb("#005A9E");
+    }
+
+    private void OnFxTintUp(object sender, EventArgs e)
+    {
+        if (sender is Button b) b.BackgroundColor = Color.FromArgb("#0072CE");
+    }
+
+    private void OnFxLiftDown(object sender, EventArgs e)
+    {
+        if (sender is Button b)
+        {
+            b.Shadow = new Shadow
+            {
+                Brush = Color.FromArgb("#0072CE"),
+                Opacity = 0.45f,
+                Radius = 16,
+                Offset = new Point(0, 6)
+            };
+        }
+    }
+
+    private void OnFxLiftUp(object sender, EventArgs e)
+    {
+        if (sender is Button b)
+        {
+            b.Shadow = new Shadow
+            {
+                Brush = Colors.Black,
+                Opacity = 0.10f,
+                Radius = 6,
+                Offset = new Point(0, 2)
+            };
+        }
+    }
+
+    private void OnFxEdgeDown(object sender, EventArgs e)
+    {
+        if (sender is Button b)
+        {
+            b.BorderColor = Color.FromArgb("#0072CE");
+            b.BorderWidth = 2;
+        }
+    }
+
+    private void OnFxEdgeUp(object sender, EventArgs e)
+    {
+        if (sender is Button b)
+        {
+            b.BorderColor = Color.FromArgb("#E2E8F0");
+            b.BorderWidth = 1;
+        }
+    }
+
+    private void OnFxSqueezeDown(object sender, EventArgs e)
+    {
+        if (sender is Button b) _ = b.ScaleTo(0.92, 80, Easing.CubicIn);
+    }
+
+    private void OnFxSqueezeUp(object sender, EventArgs e)
+    {
+        if (sender is Button b) _ = b.ScaleTo(1.0, 260, Easing.SpringOut);
     }
 
     private async void OnBackTapped(object sender, TappedEventArgs e)
