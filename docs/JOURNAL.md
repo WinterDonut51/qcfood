@@ -1,0 +1,62 @@
+# Journal - why, and what worked
+
+Git records what changed. This records why, and what has been proven to work.
+Newest entries at the bottom. Append only - never rewrite an earlier entry.
+
+Every entry needs: what changed, why, the evidence that proves it, and the owner's reason in their own words where available. Record what cost time, including assistant mistakes.
+
+---
+
+## 2026-11-30 - session one
+
+### Library crashed on open - fixed
+
+Why: OnLogCancelClicked took TappedEventArgs while XAML bound it to Button.Clicked, which passes EventArgs. A more-derived parameter cannot bind, so InitializeComponent threw and the page died in its constructor - before OnAppearing, which is why the try/catch never saw it.
+
+Evidence: crash.log recorded XamlParseException, Position 381:37, No method OnLogCancelClicked with correct signature, at LibraryPage..ctor().
+
+Success: a scripted tap and screen read returned LIBRARY OPENED, with 8 exceptions before the tap and 8 after, and it stayed clean on an unplugged run.
+
+### The real blocker was deployment, not code
+
+Why: dotnet build in Debug leaves assemblies out of the APK and fast-deploys them separately. adb install -r therefore shipped a 12.2 MB APK containing no new code, so a correct fix appeared to do nothing. A five second build was the warning sign.
+
+Fix: -p:EmbedAssembliesIntoApk=true. The APK grows to about 82 MB and the build takes 70 to 100 seconds.
+
+### Mojibake in the UI - A-circumflex where a middle dot belonged
+
+Why: a file was written through a UTF-8 to Latin-1 round trip, re-encoding the middle dot two-byte sequence.
+
+Evidence: a uiautomator dump of the Library screen returned Jalna A-circumflex-middle-dot 85 g.
+
+Fix: replaced the damaged sequence in EntryPage.xaml.cs and LibraryPage.xaml.cs. Confirmed by the owner on screen.
+
+### Added a crash recorder
+
+Why: while the phone is tethered the debugger absorbs exceptions, so the crash only happened unplugged, and asking for logs repeatedly failed.
+
+Services/CrashLog.cs hooks AppDomain, TaskScheduler and AndroidEnvironment, appends to files/crash.log, and EntryPage shows the last entry after relaunch. This is what finally named the exception.
+
+### Added a layout probe and a placement tool
+
+Why: a 2 dip change needed a screenshot, an upload and a guess. About 30 earlier attempts produced close but not exact results.
+
+Controls/LayoutProbe.cs walks the visual tree, including the CollectionView header and footer, and writes declared against actual bounds to files/layout.txt. tools/place.ps1 applies a position, deploys, measures and reports the delta.
+
+Success: all eight visible header elements report declared equal to actual, to a tenth of a dip. The layout engine is exact, so a declared number is a promise. Baseline in LAYOUT-BASELINE.md.
+
+Limits: realised item templates cannot be reached by walking the tree, so meal rows are not traced. Elements without an x:Name appear by generated id such as Label15.
+
+### Scope corrections from the owner
+
+Per-line copy on past days replaced copy-meal and copy-day, so those two services are now dead code. Ingredient picture replaced thumbnail picking. Barcode, voice, ZIP backup, BLE scale, the AI provider and the API key screen are on hold by choice, not forgotten.
+
+### What cost the most time
+
+1. WriteAllText does not create folders, and git push exits 0 when nothing was committed, so two documentation pushes silently did nothing while reporting success.
+2. A parameter named Args - a reserved automatic variable - made the adb helper print its own help page instead of running.
+3. Backups written inside the project folder, which the SDK compiled, producing 76 CS0111 errors.
+4. Trusting a five second build as a real build.
+5. Typing long one-liners into the console crashes it with a buffer-size error, and multi-line pastes enter continuation mode and never run. Write a script file and execute that instead.
+
+All of these are recorded as traps in SESSION-BRIEF.md.
