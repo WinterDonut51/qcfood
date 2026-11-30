@@ -36,9 +36,10 @@ About 70 to 100 seconds, 82 MB APK. A five second build did nothing. Full trap l
 | Nutrition table shows exactly four metrics; labels identical in History | Energy (kJ), Protein (g), Fat - total (g), Carbohydrate (g) |
 | History panning strictly 1:1, snaps at half a slot, continuous seven days | Rejected acceleration |
 | Deleted ingredient opens a greyed sheet, delete only, no save | |
-| AbsoluteLayout for the Entry header, for now | Chosen after other approaches failed; now measurable, see section 4 |
+| Entry header is a Grid, not AbsoluteLayout | Converted 2026-11-30: measured equally exact, and editable in the designer |
 | Scripts only, never manual file edits | "I always want the script alternative please" |
-| Code blocks always minimised | |
+| PowerShell by default; one action per step; answers short | From [49][32][35][47]; detail in SESSION-BRIEF section 10 |
+| Code blocks always minimised | Detail in SESSION-BRIEF section 10 |
 | Check your own work before submitting | "so you don't keep making the same mistake" |
 | Foods are ingredients, categories are labels | Settled earlier; code follows it |
 
@@ -67,7 +68,7 @@ Limits: realised item templates cannot be reached by walking the tree, so meal r
 ## 6. Open questions
 
 1. CommunityToolkit.Maui allowed? MAUI has no built-in long-press, and hand-rolling it inside a BindableLayout of forty rows is fragile.
-2. Accept AbsoluteLayout's consequence - exact placement, but Visual Studio's designer cannot meaningfully edit that page?
+2. Resolved 2026-11-30: header is a Grid, exact and designer-editable.
 3. AI provider and default model: not discussed, pros and cons not laid out.
 4. Voice: Android SpeechRecognizer, or record and upload to Gemini?
 5. API key in Profile, or on the Assistant screen?
