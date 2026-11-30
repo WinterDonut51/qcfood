@@ -238,7 +238,7 @@
             <Label Text="Ingredients" Style="{StaticResource QC_Caption}" />
             <FlexLayout x:Name="RecipeIngredientTiles" Direction="Row" Wrap="Wrap" JustifyContent="Start" AlignItems="Start" />
             <Label x:Name="RecipeTotals" Style="{StaticResource QC_Caption}" TextColor="{StaticResource QC_Accent}" />
-            <Button Text="Log all ingredients to a meal" Style="{StaticResource QC_ButtonPrimary}" HorizontalOptions="End" WidthRequest="148" FontSize="12" Padding="4,0" LineBreakMode="WordWrap" Clicked="OnLogRecipeClicked" />
+            <Button Text="Make Recipe" Style="{StaticResource QC_ButtonPrimary}" HorizontalOptions="End" WidthRequest="148" Clicked="OnLogRecipeClicked" />
             <Button Text="Delete this recipe" Style="{StaticResource QC_ButtonGhost}" TextColor="{StaticResource QC_Danger}" HorizontalOptions="End" WidthRequest="148" FontSize="13" Padding="6,0" Clicked="OnDeleteRecipeClicked" />
           </VerticalStackLayout>
         </ScrollView>

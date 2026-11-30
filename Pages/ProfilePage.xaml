@@ -86,11 +86,10 @@
                     <Label Text="Sample history" Style="{StaticResource QC_H2}" />
                     <Label Text="The charts are filled with sample entries and sample goals so the layout can be judged. Remove them once you have your own data."
                            Style="{StaticResource QC_Caption}" />
-                    <Button Text="Remove sample data"
+                    <Button Text="Data Delete"
                             Style="{StaticResource QC_ButtonGhost}"
                             TextColor="{StaticResource QC_Danger}"
                             HorizontalOptions="End" WidthRequest="148"
-                            FontSize="12" Padding="4,0"
                             Clicked="OnRemoveDemoClicked" />
                 </VerticalStackLayout>
             </Border>
