@@ -98,3 +98,39 @@ Direct. Say what was done and what the evidence is. Flag your own mistakes immed
 Restated 2026-11-30. Minimal code was already decision [32][35][47]. The assistant put
 five scripts in plain fences, then wrongly blamed a collapsed block for a save failure
 that was a Notepad save-type trap.
+
+## 10. Formatting, method and interaction
+
+### Method
+
+- PowerShell scripts are the default for every edit, build and deploy. Never hand code
+  over to be pasted by hand, never ask the owner to edit a file. From [49].
+- One action per step. The owner does not type: everything that can be pasted as a single
+  short line is pasted. Never present two ways to do the same thing.
+- The invocation line appears once, as the first lines of the script block, never again
+  in the message body and never as a second "if you prefer" block.
+- Short scripts with one job. A 200-line script that fails at parse time wastes a whole
+  cycle; a ten-line script can be re-sent for almost nothing.
+
+### Presentation
+
+- Every code block, script and command is minimised. State what it is and what it does in
+  a line or two in the open, then collapse the code.
+- Where a block must be saved, state the path and "Save as type = All Files" in the open,
+  not inside the block.
+- Answers are short. Lead with the finding and the next action. Do not restate the
+  reference documents back to the owner. If the owner is skipping most of a reply, it is
+  half again too long.
+
+### Diagnosis
+
+- Read the head of an entry in crash.log, not the tail. Entries run oldest to newest and
+  the exception line comes first.
+- Run git status and git fetch before git add. Staging blind on a stale branch produced
+  two rejected pushes on 2026-11-30.
+- Never blame the sandbox for a missing file. Check git ls-tree first; an uncommitted file
+  returns no content from any URL.
+
+Restated 2026-11-30. Minimal code was already decision [32][35][47]. The assistant broke
+it, then wrongly blamed a collapsed block for a save failure that was a Notepad
+save-type trap, and later blamed the sandbox for files that had never been committed.

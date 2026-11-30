@@ -71,3 +71,14 @@ failure was compliance, not record.
 The push rejections on this date were stale remote-tracking refs and one real divergence
 of two local commits against one remote docs commit. Restoring docs from origin then
 merging resolved both without rewriting history.
+
+## 2026-11-30 - interaction rules recorded
+
+Three standing preferences written down rather than merely agreed: PowerShell by
+default, one action per step with no duplicate invocations, every code block minimised,
+answers short. The owner's words: "i'm lazy and want the most efficient way always" and
+"not display this unless absolutely necessary again".
+
+All three already existed as decisions. The failure was compliance and presentation, not
+record. Two push rejections came from staging before fetching; a stale remote-tracking
+ref accounted for one, a genuine two-against-one divergence the other.
