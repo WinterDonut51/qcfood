@@ -40,7 +40,7 @@ About 70 to 100 seconds, 82 MB APK. A five second build did nothing. Full trap l
 | Scripts only, never manual file edits | "I always want the script alternative please" |
 | PowerShell by default; one action per step; answers short | From [49][32][35][47]; detail in SESSION-BRIEF section 10 |
 | Code blocks always minimised | Detail in SESSION-BRIEF section 10 |
-| One control geometry per family: buttons 38 high r12 font 14; toggles 1 dip border r9 | The owner asked for consistency, then chose the outlined toggle look |
+| One control geometry per family: buttons 38 high r12 font 14; toggles 1 dip border r9 | The owner asked for consistency, then chose the outlined toggle look. Corrected 2026-12-01: the real styles are QC_ButtonPrimary 50 high r14 font 15 bold and QC_ButtonGhost 44 high r12 font 13. Only buttons that set HeightRequest 38 locally are 38. |
 | Check your own work before submitting | "so you don't keep making the same mistake" |
 | Foods are ingredients, categories are labels | Settled earlier; code follows it |
 
@@ -60,7 +60,7 @@ Limits: realised item templates cannot be reached by walking the tree, so meal r
 
 1. The AI key can never exist: AppSettings.SetAiKeyAsync has no caller, so HasAiKeyAsync is always false, the FAB stays #C3CDD8, and AssistantPage's Open Profile leads to a Profile with no key field.
 2. Recipe provenance is lost: LogFoodAsync never sets RecipeId or IsModifiedRecipe, so logging a recipe writes unrelated rows and the parked banner has no basis.
-3. Icon gallery: Pages/IconGalleryPage.xaml, linked from Profile. Shows controls and icons at real sizes. Missing 12 controls that are in use (SearchBar, Editor, Done button, recipe buttons, History 22pt chevrons, ProgressBar and chart drawables); shows 9 image assets that nothing references.
+3. Icon gallery: Pages/IconGalleryPage.xaml, linked from Profile. Rebuilt 2026-12-01: the Ideas section is gone, every button in the app appears once per page it is used on, numbered 001 to 024 in order of appearance, and tapping a sample navigates to the page and opens the sheet that holds the control. Still missing from the gallery: SearchBar, Editor, the History 22pt chevrons, ProgressBar and chart drawables.
 4. Orphaned assets:  exist on disk and are referenced nowhere. The five pencil variants are the icon-style options, so AppSettings.IconStyle points at files the app never loads.
 5. AppSettings.IconStyle is read only by PencilIcon, which returns a constant; LibraryPage hard-codes pencil.png, so the five icon options do nothing.
 4. FoodItem.Barcode waits for the scanner; FoodItem.IsEatingOutOneOff is never written.

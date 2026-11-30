@@ -23,17 +23,15 @@ Every control and icon carries a three digit number, used in the gallery and in 
 
 | Range | Meaning |
 | --- | --- |
-| 001-018 | Buttons |
+| 001-024 | Buttons, one number per page a control is used on |
 | 101-105 | Segmented and unit toggles |
 | 201-202 | Label chips |
 | 301-310 | Round icon buttons, chevrons, tiles |
 | 401-406 | Fields |
 | 501-506 | Metrics, calendar marks, toast, drawables |
 | 601-606 | Image assets |
-| 701-720 | Candidate ideas, not in the app |
 
-Retired: 009 and 010 are superseded by the 012 pencil chip and an unnumbered red cross.
-105 was merged into 104. Reuse a retired number rather than overlapping a live one.
+Retired: 009 and 010 were reused on 2026-12-01 for the History calendar pair. 105 was merged into 104. Reuse a retired number rather than overlapping a live one. The 701-720 candidate ideas were removed from the gallery on 2026-12-01.
 
 Which pages and controls are validated, with the real figures, is in MANIFEST-CONTROLS.md.
 
@@ -89,7 +87,7 @@ and use XML entities 215 216 183 8249 8250. Always pass a UTF8Encoding object to
 
 | Number | Control | State |
 | --- | --- | --- |
-| 001-008 | Buttons | 38 high, r12, font 14, squeeze on press |
+| 001-024 | Buttons | Primary 50 high r14 font 15 bold, ghost 44 high r12 font 13. Half width and right aligned since 2026-12-01 |
 | 101-103 | Segmented sliders | SlidingSegments.cs, white thumb, B7C4D2 track |
 | 104 | Unit toggle | 34 diameter, r17, bold. Numbered 715 |
 | 201-202 | Chips | 26 and 30 high, text capped at 8 characters |

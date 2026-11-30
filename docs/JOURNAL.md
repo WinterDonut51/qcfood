@@ -295,3 +295,39 @@ Trap hit this session: the edit tool rewrote AssistantPage.xaml with CRLF while 
 is LF, so a two-line change showed as 70 changed lines. Converted back to LF with
 UTF8Encoding(false) before committing. Check line endings after any edit to a file that git
 reports as wholly changed.
+## 2026-12-01 - Rev121/122: label renames, gallery rebuilt
+
+Owner: "Remove sample data = Data Delete & Log all ingredients to a meal = Make Recipe".
+Both renamed. At the style font they now fit 148 dip, so the font 12 override and the word
+wrap from Rev120 are gone. "Open icon gallery" and "Delete this recipe" keep font 13 with
+6,0 padding, which is what makes them fit. Verified on the device: all four render whole.
+
+Owner on the gallery: "take me to the sheet before, the idea is to click and see where that
+icon lives, nothing more." So a sample navigates to its page and opens the sheet that holds
+the control.
+
+Gallery changes:
+- Ideas card deleted, along with BuildIdeas, Round, Pill and RoundUnits.
+- Buttons card is now data driven from a ButtonSpec array in the code-behind, so the list is
+  one place. 001 to 024, in order of appearance, one entry per page a control is used on.
+  009 and 010 are reused for the History calendar pair, which had no numbers before.
+- Label manager chips moved into a ManagerChipHost FlexLayout and are built in code.
+- Each sample carries its number, size and a one-line description, at font 9, packed tight.
+
+Sheet arrival: LibraryPage, EntryPage and HistoryPage implement IQueryAttributable and read a
+sheet query parameter; RecipeEditorPage gained a Sheet QueryProperty. Each opens the sheet
+after its own data load, because the sheet needs rows that only exist after ReloadAsync or
+RefreshAsync. Routes used: //library?sheet=add|form|labels|recipe, //entry?sheet=calendar|edit,
+//history?sheet=calendar, recipe-editor?sheet=picker.
+
+Trap: a TapGestureRecognizer on the wrapping VerticalStackLayout never fires, because the
+Button inside swallows the tap. The gesture is now attached to the button and to its caption.
+
+Verified on the device: tapping Add opens the Library add sheet, Save changes opens the Entry
+edit sheet, Today opens the Entry calendar. The gallery renders 001 to 024 in order with the
+manager chips 012, 019 and 020.
+
+Documentation corrected: HANDOVER and SCOPE both claimed buttons are 38 high r12 font 14.
+The real styles are QC_ButtonPrimary 50 high r14 font 15 bold and QC_ButtonGhost 44 high r12
+font 13; only buttons that set HeightRequest 38 locally are 38. The owner has not chosen one
+height yet, so nothing was changed in the styles.
