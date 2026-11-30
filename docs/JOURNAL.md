@@ -265,3 +265,33 @@ so there is no feedback loop.
 Owner: the grey needs to change a little. SlidingSegments.Track C3CDD8 to B7C4D2.
 Edit sheet verified on the phone: Cooked raised kJ from 1,054 to 1,082 and Dinner selected.
 
+
+## 2026-12-01 - Rev119/120: buttons to half width, right aligned
+
+Owner: "change all full width buttons to 50% width, right alignment. If there are two buttons
+next to each other there is a small margin between them, equal to that of button to white
+bubble edge."
+
+Single buttons now take half the card inner width and sit right. Measured on the device with
+uiautomator: Profile "Remove sample data" and "Open icon gallery" are 444 px = 148 dip wide,
+right edge at 981 px, which is the card inner edge. Assistant "Open Profile" is 140 dip.
+Library recipe detail "Log all ingredients to a meal" and "Delete this recipe" are 148 dip.
+
+Pairs keep 50/50 and their ColumnSpacing rose from 10 or 8 to 16 so the gap equals the card
+padding. Verified: Entry edit sheet Delete / Save changes, Library Add sheet Cancel / Add,
+Library form footer Delete / Save, History calendar Today / Close (137 dip each, 48 px gap),
+Entry calendar Today / Close.
+
+RecipeEditorPage bottom bar was a VerticalStackLayout with Save above Delete. Converted to a
+Grid ColumnDefinitions="*,*" ColumnSpacing="16" with Delete in column 0 and Save in column 1.
+x:Name="DeleteButton" kept, so the code-behind toggle still works.
+
+Two labels did not fit 148 dip at the style font. "Remove sample data" and "Log all
+ingredients to a meal" were truncated. Both dropped to FontSize 12 with Padding 4,0; the
+recipe button also got LineBreakMode="WordWrap" and now shows on two lines. "Open icon
+gallery" and "Delete this recipe" fit at 12 without wrapping.
+
+Trap hit this session: the edit tool rewrote AssistantPage.xaml with CRLF while the repo blob
+is LF, so a two-line change showed as 70 changed lines. Converted back to LF with
+UTF8Encoding(false) before committing. Check line endings after any edit to a file that git
+reports as wholly changed.
