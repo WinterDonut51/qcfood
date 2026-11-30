@@ -78,3 +78,28 @@ Screen text: adb shell uiautomator dump /sdcard/d.xml then adb pull /sdcard/d.xm
 | ViewModels\EntryViewModels.cs | LogRow, MealSection, LibraryTile, FilterChip |
 
 Never read in any session yet: ProfilePage.xaml, HistoryPage.xaml, RecipeEditorPage.xaml, App.xaml, AppShell.xaml, and the three style dictionaries.
+## Reading repository files
+
+Direct raw.githubusercontent.com URLs do not work for this repo. The fetch channel strips
+every XML attribute, every attribute value and all element text, and damages C# generics.
+A .xaml file arrives as bare tag names such as <Border.GestureRecognizers> with nothing
+inside. A .cs file arrives with Task<int> reduced to Task and Db.Table<Foo>() to Db.Table ().
+
+Use the GitHub contents API instead. It returns the file as base64, and the base64 alphabet
+contains no angle brackets, so nothing can be stripped.
+
+ https://api.github.com/repos/WinterDonut51/qcfood/contents/Pages/EntryPage.xaml
+
+The response is JSON with a "content" field holding the whole file, base64. Decoding is
+byte-exact. Directory listings work the same way and come back as JSON arrays, which is how
+Resources/Images and Pages were enumerated.
+
+Caveats, all observed:
+
+- A file that has never been committed returns no content from any URL. This is not a
+  channel fault. Check git ls-tree before blaming the reader: CrashLog.cs, LayoutProbe.cs
+  and tools/place.ps1 were reported unreachable for a whole session and had simply never
+  been pushed.
+- raw.githubusercontent.com serves a cached copy at a branch name. Pin the commit SHA to see
+  the current content: .../a125744/docs/SESSION-BRIEF.md
+- jsdelivr and statically mirror the same stripped output. The API is the only working route.

@@ -29,7 +29,7 @@ The owner does not read code. Never expect them to measure, calculate or interpr
 
 1. No claim without a file reference. If it cannot be cited, say unverified.
 2. Never write or rewrite a file not read in full this session.
-3. Distrust lossy channels: web fetches strip XML tags and generic arguments, so XAML and C# generics arrive damaged.
+3. Reading remote files: a raw.githubusercontent fetch returns XAML with every attribute stripped and C# generics damaged. Use the GitHub contents API, LOCATIONS.md section "Reading repository files". Uncommitted files return nothing from any URL, so check git ls-tree before blaming the channel.
 4. Never infer a crash cause. Name the exception from a log, or label it unproven.
 5. State coverage before each task.
 6. Re-read edits and diff against the original before claiming success.

@@ -102,3 +102,45 @@ on History (Entry uses 28pt) and both GraphicsView drawables.
 Owner's words on the cause: "i'm missing the mean window time adjustment" - that was a
 Border IsVisible=False, not a deletion, and the same class of error produced the stale
 ProfilePage.xaml reading earlier in the session.
+
+## 2026-11-30 - Reading every file, and what it fixed
+
+### The problem
+
+Every XAML task stalled because the reader returned tag names with no attributes, and C#
+generics arrived truncated. This was recorded as rule 3, "distrust lossy channels", and
+treated as a permanent limitation. It was not.
+
+### The method
+
+The GitHub contents API returns a file as base64. Base64 has no angle brackets, so nothing
+is stripped, and decoding is byte-exact. Directory listings return JSON arrays, which
+enumerated Pages and Resources/Images.
+
+ https://api.github.com/repos/WinterDonut51/qcfood/contents/Pages/EntryPage.xaml
+
+Three earlier claims were wrong and are worth recording:
+
+1. CrashLog.cs, LayoutProbe.cs and tools/place.ps1 were called unreachable and blamed on the
+   sandbox. They had simply never been committed. Any URL returns nothing for a file that is
+   not on the remote, and git ls-tree would have shown that in one command.
+2. jsdelivr and statically were tried as alternatives. They mirror the same stripped output.
+3. raw.githubusercontent at a branch name serves a cached copy. The pinned SHA showed the
+   duplicate section 10 that the branch URL had not.
+
+### What it changed
+
+Reading ProfilePage.xaml proved the meal-windows card was a Border IsVisible=False, not a
+deletion. The owner had reported it as missing. Reading AppShell.xaml proved the tab icons
+are declared correctly and that the magenta selected icon came from Styles.xaml setting
+Shell.TabBarForegroundColor to Magenta, which AppShell.xaml never overrode.
+
+Reading every file also corrected the documents: DateContext.cs does not exist, and the icon
+gallery audit showed 9 image assets referenced nowhere, which is the evidence behind the
+icon-style defect rather than an inference from code.
+
+### What cost time
+
+The method was available all along. It cost a full session of workarounds, including a
+scripted base64 export to a diag branch that was never needed. The lesson is narrower than
+"the channel is lossy": test a second channel before recording a limitation.

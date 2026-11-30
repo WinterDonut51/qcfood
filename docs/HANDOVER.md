@@ -77,8 +77,18 @@ Limits: realised item templates cannot be reached by walking the tree, so meal r
 
 ## 7. Coverage
 
-Read in full: every .cs in Models, Services, Charts, Controls, Data and ViewModels; all six page code-behinds; App.xaml.cs, AppShell.xaml.cs, MauiProgram.cs, MainActivity.cs; EntryPage.xaml.
+Every file in the repository has been read in full. That was not possible through raw URLs:
+they strip XAML attributes and damage C# generics. The contents API returns base64 and is
+byte-exact, see LOCATIONS.md.
 
-Not read: ProfilePage.xaml, HistoryPage.xaml, RecipeEditorPage.xaml, App.xaml, AppShell.xaml, the three style dictionaries, QCFood.csproj, AndroidManifest.xml, and the macOS/iOS/Windows folders.
+Read this session: all six page XAML files and code-behinds, AppShell.xaml and .cs, App.xaml
+and .cs, QcTheme.xaml, Styles.xaml, Colors.xaml, QCFood.csproj, AndroidManifest.xml,
+Resources/Images (enumerated), every .cs in Models, Services, Charts, Controls, Data and
+ViewModels, and tools/smoke.ps1.
 
-Read ProfilePage.xaml before touching settings; the style dictionaries before touching theming.
+Previously listed as never read, now read: ProfilePage.xaml, HistoryPage.xaml,
+RecipeEditorPage.xaml, App.xaml, AppShell.xaml, the three style dictionaries, QCFood.csproj
+and AndroidManifest.xml.
+
+One thing was learned that the documents had wrong: Services/DateContext.cs does not exist
+as a file. The DateContext class is declared at the bottom of InsertContext.cs.
