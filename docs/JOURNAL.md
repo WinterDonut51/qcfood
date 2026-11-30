@@ -144,3 +144,35 @@ icon-style defect rather than an inference from code.
 The method was available all along. It cost a full session of workarounds, including a
 scripted base64 export to a diag branch that was never needed. The lesson is narrower than
 "the channel is lossy": test a second channel before recording a limitation.
+
+## 2026-11-30 - Closing the session
+
+### State at close, verified by run
+
+Entry header is a Grid, measured against the LayoutProbe baseline and signed off. Meal
+windows unhidden. Icon gallery exists, reachable from Profile, showing every control with a
+number, size and where-used line.
+
+Control surfaces unified. Buttons 001 to 008 are now full width, 38 high, radius 12, font 14,
+with squeeze-and-settle on press. Toggles 101, 102 and 103 share one look: 1 dip QC_CardBorder,
+r9, Padding 0,8, font 12. Unit toggle is one set at diameter 34, radius 17, bold 13, replacing
+the merged 104 and 105. Evidence: build exit 0 in 73 seconds, install Success.
+
+### The mistake worth remembering
+
+Changing how a control looks by deleting it. EditCookedGroup and LogCookedGroup were named
+Borders wrapping the toggles; removing them to drop the grey track broke the build with
+CS0103 twice, because the code-behind toggles those names. The fix was to set them
+transparent instead. Two further rounds were lost because a backup taken at the start of a
+re-run already held the damaged files.
+
+### What the session learned about itself
+
+The reading method, the GitHub contents API returning base64, was available from the start
+and was found only after a full session of workarounds. Three faults had been blamed on the
+sandbox and were all bookkeeping: uncommitted files, a cached branch URL, and a limitation
+that had never been tested against a second channel.
+
+The second lesson is about delivery, not code. Every failed step was a long paste into a
+console, either continuation mode or a PSReadLine crash. The fix is structural: one short
+line that opens Notepad, and code never goes into PowerShell directly.

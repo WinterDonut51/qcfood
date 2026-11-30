@@ -40,6 +40,7 @@ About 70 to 100 seconds, 82 MB APK. A five second build did nothing. Full trap l
 | Scripts only, never manual file edits | "I always want the script alternative please" |
 | PowerShell by default; one action per step; answers short | From [49][32][35][47]; detail in SESSION-BRIEF section 10 |
 | Code blocks always minimised | Detail in SESSION-BRIEF section 10 |
+| One control geometry per family: buttons 38 high r12 font 14; toggles 1 dip border r9 | The owner asked for consistency, then chose the outlined toggle look |
 | Check your own work before submitting | "so you don't keep making the same mistake" |
 | Foods are ingredients, categories are labels | Settled earlier; code follows it |
 

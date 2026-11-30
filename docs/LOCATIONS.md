@@ -103,3 +103,25 @@ Caveats, all observed:
 - raw.githubusercontent.com serves a cached copy at a branch name. Pin the commit SHA to see
   the current content: .../a125744/docs/SESSION-BRIEF.md
 - jsdelivr and statically mirror the same stripped output. The API is the only working route.
+## Live screen on the PC
+
+| | |
+| --- | --- |
+| scrcpy | 5.0.1 at %LOCALAPPDATA%\scrcpy\scrcpy.exe |
+| Asset | scrcpy-win64-v5.0.1.zip, SHA-256 starts b12a2c4e |
+| Launcher | tools\screen.ps1, defaults max-size 1200, window-width 444 |
+| Installer | tools\install-scrcpy.ps1, verifies the hash before extracting |
+
+Hardware decoding confirmed in the log as d3d11va. Avoid Alt+O on Android 17; there is an
+open glitch report against 5.0.1.
+
+## tools folder
+
+Real tooling: smoke.ps1, place.ps1, measure.ps1, screen.ps1, install-scrcpy.ps1, audit3.ps1.
+Everything matching g*.ps1, docs-*.ps1 or gallery*.ps1 is a one-off from 2026-11-30 and safe
+to delete once its change is committed.
+
+## Hazard: scratch\
+
+scratch\ sits untracked inside the project folder, and the SDK compiles every .cs it finds
+there. This produced 76 CS0111 errors earlier in the project. Check it before any build.

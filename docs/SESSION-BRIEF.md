@@ -114,3 +114,16 @@ Direct. Say what was done and what the evidence is. Flag your own mistakes immed
 Restated 2026-11-30. Minimal code was already decision [32][35][47]. The assistant broke
 it, then wrongly blamed a collapsed block for a save failure that was a Notepad
 save-type trap, and later blamed the sandbox for files that had never been committed.
+## 12. Environment traps
+
+- PSReadLine 2.1.0 crashes on a large paste: SetCursorPosition buffer size, value was -112.
+  For the session, Remove-Module PSReadLine -Force. The real fix is not to paste at all.
+- A wildcard is not expanded for a native exe. adb install -r *Signed.apk fails. Resolve the
+  full path in PowerShell first.
+- adb through cmd /c loses the surrounding quotes. Call the exe directly: & $adb install -r $apk
+- Never delete a named XAML element to change how it looks. Set properties on it. Removing
+  EditCookedGroup and LogCookedGroup broke the build with CS0103, twice.
+- A backup taken at the start of a re-run may already contain the first run's damage. Check
+  that it holds the strings you expect before restoring from it.
+- The icon gallery references assets in order to display them. Exclude it from any audit, or
+  every orphan will appear to be in use.

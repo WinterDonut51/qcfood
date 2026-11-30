@@ -7,19 +7,42 @@ Status as at 2026-11-30.
 | Area | Detail |
 | --- | --- |
 | Data | Schema v7, 8 tables, Snacks to Dinner migration, 9 seeded Coles products, 6 labels with Bag protected, 24 demo days |
-| Entry | AbsoluteLayout header, kJ and protein bars, meal sections, grouped rows with count badge, detached ingredients greyed, day nav and swipe, calendar with blur, edit sheet, toast |
-| Per-line copy | A plus on any row of a past day copies that entry to today. Replaced copy-meal and copy-day, which are not needed |
+| Entry | Grid header, kJ and protein bars, meal sections, grouped rows with count badge, detached ingredients greyed, day nav and swipe, calendar with blur, edit sheet, toast |
+| Entry header | Converted from AbsoluteLayout to a Grid on 2026-11-30 and measured against the LayoutProbe baseline: six of eight elements identical to a tenth of a dip |
+| Per-line copy | A plus on any row of a past day copies that entry to today |
 | Library | Ingredients and Recipes toggle, label chips, search, add sheet, ingredient form with four metric table, label manager, recipe detail, log whole recipe |
 | History | Four charts, 1:1 drag with half slot snap, continuous seven days, calendar, month cache |
-| Profile | Daily targets, week start, meal windows with validation, remove demo data |
+| Profile | Daily targets, week start, meal windows, remove demo data, link to the icon gallery |
 | Recipes | Create, edit, delete, ingredient picker |
-| Fixed 2026-11-30 | Library crash on open, mojibake middle dots, deploy method |
+| Icon gallery | Pages/IconGalleryPage.xaml, route icon-gallery, linked from Profile. Every control and icon with a number, size and where-used line, plus press effects and 20 candidate ideas |
+| Fixed 2026-11-30 | Library crash on open, mojibake middle dots, deploy method, meal windows card was hidden not missing, magenta selected tab icon |
+
+## Control numbering
+
+Every control and icon carries a three digit number, used in the gallery and in conversation.
+
+| Range | Meaning |
+| --- | --- |
+| 001-018 | Buttons |
+| 101-105 | Segmented and unit toggles |
+| 201-202 | Label chips |
+| 301-310 | Round icon buttons, chevrons, tiles |
+| 401-406 | Fields |
+| 501-506 | Metrics, calendar marks, toast, drawables |
+| 601-606 | Image assets |
+| 701-720 | Candidate ideas, not in the app |
+
+Retired: 009 and 010 are superseded by the 012 pencil chip and an unnumbered red cross.
+105 was merged into 104. Reuse a retired number rather than overlapping a live one.
+
+Which pages and controls are validated, with the real figures, is in MANIFEST-CONTROLS.md.
 
 ## Next, in order
 
-1. Layout - tracer installed and baseline captured. Settle AbsoluteLayout against a designer-editable header, then change positions by number.
-2. Icon styling - AppSettings.IconStyle has five options but nothing reads it, and LibraryPage hard-codes pencil.png in two places.
-3. Recipes - revisit and extend once layout is settled.
+1. Verify the unified toggles on the phone, then delete the one-off g*.ps1 scripts from tools.
+2. Icon styling. AppSettings.IconStyle has five options and pencil1 to pencil5 exist on disk,
+   but nothing loads them. Either wire the picker to the assets or remove the picker.
+3. Recipes - revisit and extend.
 
 ## On hold
 
@@ -31,16 +54,19 @@ Status as at 2026-11-30.
 | Barcode to Open Food Facts | Not started |
 | Voice logging | Not started |
 | ZIP backup and restore | Not started |
-| Ingredient picture | Changed: a picture attached while adding an ingredient, not thumbnail picking |
+| Ingredient picture | A picture attached while adding an ingredient, not thumbnail picking |
 | BLE kitchen scale | Not started, hardware dependent |
-| Modified from saved recipe banner | Unfinished by choice, needs recipe provenance first |
+| Modified from saved recipe banner | Needs recipe provenance first |
 
 ## Cleanup
 
 | Item | Note |
 | --- | --- |
+| tools\g*.ps1 and docs-*.ps1 | One-off scripts from 2026-11-30. Safe to delete once committed |
+| scratch\ | Untracked inside the project folder. The SDK compiles every .cs it finds there |
 | LogService.CopyMealAsync and CopyDayAsync | Unused. Per-line copy is the shipped feature |
-| Services\DataStore.cs | Versioned read cache with no callers, pages keep private caches instead |
+| Services\DataStore.cs | Versioned read cache with no callers |
 | FoodItem.Barcode | Column waiting for the scanner |
-| FoodItem.IsEatingOutOneOff | Intended to keep one-off restaurant items out of Pantry and Fridge, unused |
-| WAL size | Main db 4 KB against a 3.9 MB log. Harmless, a checkpoint on close would tidy it |
+| FoodItem.IsEatingOutOneOff | Unused |
+| Image assets | pencil1-5, pencil_a, pencil_b, tab_assistant and dotnet_bot are referenced nowhere |
+| WAL size | Main db 4 KB against a 3.9 MB log. A checkpoint on close would tidy it |
