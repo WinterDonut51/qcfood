@@ -261,3 +261,7 @@ Dinner were dead code, and the Add sheet's LogCookedToggle in Library never reac
 OnLogCookedTapped. All three now subscribe to SelectionChanged in their page constructor.
 ApplyEditSegments and ApplyLogSegmentState set SelectedIndex, which does not raise the event,
 so there is no feedback loop.
+## 2026-11-30 - Rev118: track one step darker
+Owner: the grey needs to change a little. SlidingSegments.Track C3CDD8 to B7C4D2.
+Edit sheet verified on the phone: Cooked raised kJ from 1,054 to 1,082 and Dinner selected.
+
