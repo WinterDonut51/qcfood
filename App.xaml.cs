@@ -1,9 +1,10 @@
-﻿namespace QCFood;
+namespace QCFood;
 
 public partial class App : Application
 {
     public App()
     {
+        QCFood.Services.CrashLog.Install();
         InitializeComponent();
     }
 

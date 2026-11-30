@@ -1654,7 +1654,7 @@ public partial class LibraryPage : ContentPage
     }
 
     /// <summary>Closes the add-ingredient sheet without logging anything.</summary>
-    private void OnLogCancelClicked(object sender, TappedEventArgs e)
+    private void OnLogCancelClicked(object sender, EventArgs e)
     {
         LogOverlay.IsVisible = false;
     }

@@ -64,6 +64,12 @@ public partial class EntryPage : ContentPage
     protected override async void OnAppearing()
     {
         base.OnAppearing();
+        if (CrashLog.Take() is { } lastCrash)
+        {
+            await Microsoft.Maui.ApplicationModel.DataTransfer.Clipboard.Default.SetTextAsync(lastCrash);
+            var preview = lastCrash.Length > 600 ? lastCrash.Substring(0, 600) + " ..." : lastCrash;
+            await DisplayAlert("Last crash - full text on clipboard", preview, "OK");
+        }
 
         var pending = DateContext.Take();
         if (pending is not null) _viewDate = pending.Value;
@@ -73,6 +79,8 @@ public partial class EntryPage : ContentPage
             await QcDatabase.Instance.InitializeAsync();
 
             _liveFoodIds = await _library.GetFoodIdSetAsync();
+
+            QCFood.Controls.LayoutProbe.Capture(this);
             await PrefetchAsync();
 
             await RefreshAsync();
@@ -194,7 +202,7 @@ public partial class EntryPage : ContentPage
                 ? "Yesterday"
                 : _viewDate.ToString("dddd");
 
-        DateLine = _viewDate.ToString("d MMMM yyyy");
+        DateLine = _viewDate.ToString("d MMMM");
         CanGoForward = !isToday;
 
         EnergyLine = goals.EnergyKj > 0
@@ -459,11 +467,11 @@ public partial class EntryPage : ContentPage
         var unit = row.Entries[0].MeasuredInMl ? "ml" : "g";
 
         var options = row.Entries
-            .Select(x => $"{x.Timestamp:h:mm tt} · {x.ConsumedGrams:0} {unit} · {x.CalculatedKj:N0} kJ")
+            .Select(x => $"{x.Timestamp:h:mm tt} Â· {x.ConsumedGrams:0} {unit} Â· {x.CalculatedKj:N0} kJ")
             .ToArray();
 
         var pick = await DisplayActionSheet(
-            $"{row.Name} · {row.Entries.Count} entries",
+            $"{row.Name} Â· {row.Entries.Count} entries",
             "Cancel",
             "Delete all",
             options);
@@ -689,7 +697,7 @@ public partial class EntryPage : ContentPage
 
             await CloseEditSheetAsync();
             await RefreshAsync();
-            ShowToast($"Updated {name} · {totals.Kj:N0} kJ");
+            ShowToast($"Updated {name} Â· {totals.Kj:N0} kJ");
         }
         catch (Exception ex)
         {

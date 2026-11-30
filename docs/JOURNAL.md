@@ -109,3 +109,21 @@ DayTitle spanned x 16 to 186 and EnergyLine spanned x 150 to 344, overlapping 15
 2. `crash.log` was read with `Select -Last 6`, which returned six stack frames and no exception name. The exception is at the head of an entry, not the tail.
 3. The assistant predicted the build would fail because ProfilePage.xaml lacked `IconOpt1..5`. It built cleanly, so the pasted file was stale. The claim was stated as fact and was wrong; it should have been labelled unverified.
 4. Fetching the repository from the session sandbox is impossible - no egress to github.com, no dotnet, no adb, and no route to the test phone. Every change has to round-trip through the owner. That is a property of the environment, not of the code, and it is why the scripts carry so much validation.
+
+## 2026-11-30 - session two continued: repo unblocked, chat rules written
+
+The push rejection was a stale remote-tracking ref, not divergence. After git fetch,
+status reported ahead 1, behind 0, and a plain push fast-forwarded.
+
+Three files the assistant called unreachable - Services/CrashLog.cs,
+Controls/LayoutProbe.cs, tools/place.ps1 - had never been committed, so they do not exist
+on the remote. That, not the sandbox, is why they returned no content. The sandbox has no
+egress, no dotnet and no adb, but it was not the cause here.
+
+Pages/LibraryPage.xaml.cs is modified in the working tree, so the OnLogCancelClicked fix
+exists locally and was never pushed. The remote still holds the broken signature, which
+is why the assistant wrongly called it a regression.
+
+Chat formatting rules written to SESSION-BRIEF section 10 and the HANDOVER decision
+table. The rule already existed as [32][35][47] and was ignored; the false diagnosis that
+followed is the part worth remembering.
