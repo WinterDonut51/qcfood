@@ -252,3 +252,12 @@ Borders became one sliding control.
 Fix: SlidingSegments gained a SelectionChanged event raised from the tap path only, so setting
 SelectedIndex from code cannot feed back. LibraryPage subscribes and calls SetMode.
 The same event is available to Entry's three toggles if they prove dead too.
+## 2026-11-30 - Rev117: three more dead toggles
+
+Recipes tab confirmed working on the phone after Rev116 (owner).
+The same fault was present in three more places, all from the same rewrite: EditCookedToggle
+and EditMealToggle on Entry read no tap, so OnEditCookedTapped, OnEditMealBreakfast, Lunch and
+Dinner were dead code, and the Add sheet's LogCookedToggle in Library never reached
+OnLogCookedTapped. All three now subscribe to SelectionChanged in their page constructor.
+ApplyEditSegments and ApplyLogSegmentState set SelectedIndex, which does not raise the event,
+so there is no feedback loop.

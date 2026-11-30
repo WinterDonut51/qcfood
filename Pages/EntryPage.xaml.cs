@@ -56,6 +56,8 @@ public partial class EntryPage : ContentPage
 
         EditCookedToggle.SetLabels("Raw", "Cooked");
         EditMealToggle.SetLabels("Breakfast", "Lunch", "Dinner");
+        EditCookedToggle.SelectionChanged += (_, i) => { if (i == 1 && _editFood is null) { ApplyEditSegments(); return; } _editCooked = i == 1; RecalcEdit(); };
+        EditMealToggle.SelectionChanged += (_, i) => { _editMeal = i switch { 0 => MealCategory.Breakfast, 1 => MealCategory.Lunch, _ => MealCategory.Dinner }; };
 
         EnergyBar.Drawable = _energyBar;
         ProteinBar.Drawable = _proteinBar;
