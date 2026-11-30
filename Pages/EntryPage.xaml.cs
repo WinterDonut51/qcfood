@@ -54,6 +54,9 @@ public partial class EntryPage : ContentPage
         InitializeComponent();
         BindingContext = this;
 
+        EditCookedToggle.SetLabels("Raw", "Cooked");
+        EditMealToggle.SetLabels("Breakfast", "Lunch", "Dinner");
+
         EnergyBar.Drawable = _energyBar;
         ProteinBar.Drawable = _proteinBar;
 
@@ -596,29 +599,16 @@ public partial class EntryPage : ContentPage
 
     private void ApplyEditSegments()
     {
-        EditRawSeg.BackgroundColor = _editCooked ? Colors.Transparent : Color.FromArgb("#FFFFFF");
-        EditRawSegLabel.TextColor = _editCooked
-            ? Color.FromArgb("#5C6B7A")
-            : Color.FromArgb("#15202B");
+        EditCookedToggle.SelectedIndex = _editCooked ? 1 : 0;
 
-        EditCookedSeg.BackgroundColor = _editCooked ? Color.FromArgb("#FFFFFF") : Colors.Transparent;
-        EditCookedSegLabel.TextColor = _editCooked
-            ? Color.FromArgb("#15202B")
-            : Color.FromArgb("#5C6B7A");
-
-        PaintMealSegment(EditMealBreakfastSeg, EditMealBreakfastLabel, MealCategory.Breakfast);
-        PaintMealSegment(EditMealLunchSeg, EditMealLunchLabel, MealCategory.Lunch);
-        PaintMealSegment(EditMealDinnerSeg, EditMealDinnerLabel, MealCategory.Dinner);
+        EditMealToggle.SelectedIndex = _editMeal switch
+        {
+            MealCategory.Breakfast => 0,
+            MealCategory.Lunch => 1,
+            _ => 2
+        };
     }
 
-    private void PaintMealSegment(Border border, Label label, MealCategory meal)
-    {
-        var active = _editMeal == meal;
-
-        border.BackgroundColor = active ? Color.FromArgb("#0072CE") : Color.FromArgb("#FFFFFF");
-        border.Stroke = active ? Color.FromArgb("#0072CE") : Color.FromArgb("#E2E8F0");
-        label.TextColor = active ? Color.FromArgb("#FFFFFF") : Color.FromArgb("#15202B");
-    }
 
     private static double ParseNumber(string? text)
     {

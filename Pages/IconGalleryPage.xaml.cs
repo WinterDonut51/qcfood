@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using Microsoft.Maui.Controls.Shapes;
+using Microsoft.Maui.Layouts;
 using QCFood.Charts;
 
 namespace QCFood.Pages;
@@ -17,41 +18,62 @@ public partial class IconGalleryPage : ContentPage
     {
         ("601", "fab_assistant.png", "\u00D858", "Entry FAB", false),
         ("602", "pencil.png", "\u00D836", "Library header", false),
-        ("603", "tab_entry.png", "icon 26", "tab bar", true),
-        ("604", "tab_library.png", "icon 26", "tab bar", true),
-        ("605", "tab_history.png", "icon 26", "tab bar", true),
-        ("606", "tab_profile.png", "icon 26", "tab bar", true)
+        ("603", "tab_entry.png", "26", "tab bar", true),
+        ("604", "tab_library.png", "26", "tab bar", true),
+        ("605", "tab_history.png", "26", "tab bar", true),
+        ("606", "tab_profile.png", "26", "tab bar", true)
     };
 
     public IconGalleryPage()
     {
         InitializeComponent();
 
-        ChipHost.Children.Add(Chip("Bag", true, 9, 5));
-        ChipHost.Children.Add(Chip("Drinks", false, 9, 5));
-        ChipHost.Children.Add(Chip("Freezer", false, 9, 5));
-        ChipHost.Children.Add(Chip("Fridge", false, 9, 5));
-        ChipHost.Children.Add(Chip("Meat", false, 9, 5));
-        ChipHost.Children.Add(Chip("Pantry", false, 9, 5));
+        AddChip("Bag", true, 9, 5);
+        AddChip("Drinks", false, 9, 5);
+        AddChip("Freezer", false, 9, 5);
+        AddChip("Fridge", false, 9, 5);
+        AddChip("Meat", false, 9, 5);
+        AddChip("Pantry", false, 9, 5);
+        AddChip("FrozenDesserts", false, 9, 5);
 
-        FormChipHost.Children.Add(Chip("Bag", true, 11, 6));
-        FormChipHost.Children.Add(Chip("Drinks", false, 11, 6));
-        FormChipHost.Children.Add(Chip("Fridge", true, 11, 6));
+        FormChipHost.Children.Add(MakeChip("Bag", true, 11, 6));
+        FormChipHost.Children.Add(MakeChip("Drinks", false, 11, 6));
+        FormChipHost.Children.Add(MakeChip("Fridge", true, 11, 6));
 
-        Segment(TogHost, 6, true, new[] { "Ingredients", "Recipes" }, 0);
-        Segment(RawHost, 6, true, new[] { "Raw", "Cooked" }, 0);
-        Segment(MealHost, 6, true, new[] { "Breakfast", "Lunch", "Dinner" }, 0);
+        TogToggle.SetLabels("Ingredients", "Recipes");
+        RawToggle.SetLabels("Raw", "Cooked");
+        MealToggle.SetLabels("Breakfast", "Lunch", "Dinner");
 
-        Units(UnitHost, 42, false);
-        Units(UnitSmallHost, 30, true);
+        Units(UnitHost, 34, 0);
 
         BuildIcons();
         BuildCharts();
+        BuildIdeas();
     }
 
-    private Border Chip(string text, bool selected, double hpad, double vpad)
+    private static string Clip(string name) =>
+        string.IsNullOrEmpty(name) ? name
+        : name.Length <= 8 ? name
+        : name.Substring(0, 8) + "\u2026";
+
+    private void AddChip(string text, bool selected, double hpad, double vpad)
     {
-        var label = new Label { Text = text, FontSize = 12, TextColor = selected ? Plain : Ink };
+        var chip = MakeChip(text, selected, hpad, vpad);
+        FlexLayout.SetGrow(chip, 0);
+        FlexLayout.SetShrink(chip, 0);
+        FlexLayout.SetBasis(chip, FlexBasis.Auto);
+        ChipHost.Children.Add(chip);
+    }
+
+    private Border MakeChip(string text, bool selected, double hpad, double vpad)
+    {
+        var label = new Label
+        {
+            Text = Clip(text),
+            FontSize = 12,
+            MaxLines = 1,
+            TextColor = selected ? Plain : Ink
+        };
 
         var border = new Border
         {
@@ -79,163 +101,66 @@ public partial class IconGalleryPage : ContentPage
         return border;
     }
 
-    private void Segment(Grid host, int spacing, bool fill, string[] labels, int active)
+    private void Units(Grid host, int size, int active)
     {
         host.ColumnDefinitions.Clear();
-        host.ColumnSpacing = spacing;
         host.Children.Clear();
 
+        var items = new[] { "g", "ml" };
         var borders = new List<Border>();
-        var texts = new List<Label>();
 
-        for (var i = 0; i < labels.Length; i++)
+        for (var i = 0; i < items.Length; i++)
         {
-            host.ColumnDefinitions.Add(new ColumnDefinition(GridLength.Star));
+            host.ColumnDefinitions.Add(new ColumnDefinition(GridLength.Auto));
 
-            var label = new Label
+            var text = new Label
             {
-                Text = labels[i],
-                FontSize = 12,
-                HorizontalTextAlignment = TextAlignment.Center
+                Text = items[i],
+                FontSize = 13,
+                FontAttributes = FontAttributes.Bold,
+                HorizontalTextAlignment = TextAlignment.Center,
+                VerticalTextAlignment = TextAlignment.Center
             };
 
-            var border = fill
-                ? new Border
-                {
-                    StrokeThickness = 1,
-                    StrokeShape = new RoundRectangle { CornerRadius = 9 },
-                    Padding = new Thickness(0, 8),
-                    Content = label
-                }
-                : new Border
-                {
-                    StrokeThickness = 0,
-                    StrokeShape = new RoundRectangle { CornerRadius = 9 },
-                    Padding = new Thickness(0, 7),
-                    Content = label
-                };
+            var border = new Border
+            {
+                WidthRequest = size,
+                HeightRequest = size,
+                StrokeThickness = 1,
+                StrokeShape = new RoundRectangle { CornerRadius = size / 2 },
+                Padding = 0,
+                Content = text
+            };
 
             Grid.SetColumn(border, i);
             host.Children.Add(border);
-
             borders.Add(border);
-            texts.Add(label);
 
             var index = i;
             var tap = new TapGestureRecognizer();
-            tap.Tapped += (_, _) => Paint(borders, texts, index, fill);
+            tap.Tapped += (_, _) => UnitPaint(borders, index);
             border.GestureRecognizers.Add(tap);
         }
 
-        Paint(borders, texts, active, fill);
+        UnitPaint(borders, active);
     }
 
-    private static void Paint(List<Border> borders, List<Label> texts, int active, bool fill)
+    private static void UnitPaint(List<Border> borders, int active)
     {
         for (var i = 0; i < borders.Count; i++)
         {
             var on = i == active;
-
-            if (fill)
-            {
-                borders[i].BackgroundColor = on ? Accent : Plain;
-                borders[i].Stroke = on ? Accent : Edge;
-                texts[i].TextColor = on ? Plain : Ink;
-            }
-            else
-            {
-                borders[i].BackgroundColor = on ? Plain : Colors.Transparent;
-                texts[i].TextColor = on ? Ink : Muted;
-                texts[i].FontAttributes = on ? FontAttributes.Bold : FontAttributes.None;
-            }
+            borders[i].BackgroundColor = on ? Accent : Plain;
+            borders[i].Stroke = on ? Accent : Edge;
+            if (borders[i].Content is Label t) t.TextColor = on ? Plain : Muted;
         }
-    }
-
-    private void Units(Grid host, int size, bool round)
-    {
-        host.ColumnDefinitions.Clear();
-        host.Children.Clear();
-        host.ColumnDefinitions.Add(new ColumnDefinition(GridLength.Auto));
-        host.ColumnDefinitions.Add(new ColumnDefinition(GridLength.Auto));
-
-        var g = new Border
-        {
-            StrokeThickness = 1,
-            StrokeShape = new RoundRectangle { CornerRadius = round ? size / 2 : 10 },
-            Stroke = Accent,
-            BackgroundColor = Accent,
-            WidthRequest = size,
-            HeightRequest = round ? size : -1,
-            Padding = round ? new Thickness(0) : new Thickness(0, 8)
-        };
-
-        var gLabel = new Label
-        {
-            Text = "g",
-            FontSize = 12,
-            TextColor = Plain,
-            HorizontalTextAlignment = TextAlignment.Center,
-            VerticalTextAlignment = TextAlignment.Center
-        };
-
-        g.Content = gLabel;
-
-        var ml = new Border
-        {
-            StrokeThickness = 1,
-            StrokeShape = new RoundRectangle { CornerRadius = round ? size / 2 : 10 },
-            Stroke = Edge,
-            BackgroundColor = Plain,
-            WidthRequest = size,
-            HeightRequest = round ? size : -1,
-            Padding = round ? new Thickness(0) : new Thickness(0, 8)
-        };
-
-        var mlLabel = new Label
-        {
-            Text = "ml",
-            FontSize = 12,
-            TextColor = Muted,
-            HorizontalTextAlignment = TextAlignment.Center,
-            VerticalTextAlignment = TextAlignment.Center
-        };
-
-        ml.Content = mlLabel;
-
-        Grid.SetColumn(ml, 1);
-        host.Children.Add(g);
-        host.Children.Add(ml);
-
-        void Pick(bool grams)
-        {
-            g.BackgroundColor = grams ? Accent : Plain;
-            g.Stroke = grams ? Accent : Edge;
-            gLabel.TextColor = grams ? Plain : Muted;
-
-            ml.BackgroundColor = grams ? Plain : Accent;
-            ml.Stroke = grams ? Edge : Accent;
-            mlLabel.TextColor = grams ? Muted : Plain;
-        }
-
-        var tapG = new TapGestureRecognizer();
-        tapG.Tapped += (_, _) => Pick(true);
-        g.GestureRecognizers.Add(tapG);
-
-        var tapM = new TapGestureRecognizer();
-        tapM.Tapped += (_, _) => Pick(false);
-        ml.GestureRecognizers.Add(tapM);
     }
 
     private void BuildIcons()
     {
         foreach (var icon in Icons)
         {
-            var stack = new VerticalStackLayout
-            {
-                Spacing = 3,
-                WidthRequest = 72,
-                Margin = new Thickness(0, 0, 4, 8)
-            };
+            var stack = new VerticalStackLayout { Spacing = 3, WidthRequest = 72, Margin = new Thickness(0, 0, 4, 8) };
 
             var image = new Image
             {
@@ -249,14 +174,7 @@ public partial class IconGalleryPage : ContentPage
 
             if (icon.Tab)
             {
-                var box = new Grid
-                {
-                    HeightRequest = 40,
-                    WidthRequest = 56,
-                    BackgroundColor = Plain,
-                    HorizontalOptions = LayoutOptions.Center
-                };
-
+                var box = new Grid { HeightRequest = 44, WidthRequest = 56, BackgroundColor = Plain, HorizontalOptions = LayoutOptions.Center };
                 box.Children.Add(image);
                 stack.Children.Add(box);
             }
@@ -275,31 +193,9 @@ public partial class IconGalleryPage : ContentPage
                 });
             }
 
-            stack.Children.Add(new Label
-            {
-                Text = icon.No,
-                FontSize = 10,
-                FontAttributes = FontAttributes.Bold,
-                TextColor = Accent,
-                HorizontalTextAlignment = TextAlignment.Center
-            });
-
-            stack.Children.Add(new Label
-            {
-                Text = icon.Size,
-                FontSize = 9,
-                TextColor = Ink,
-                HorizontalTextAlignment = TextAlignment.Center
-            });
-
-            stack.Children.Add(new Label
-            {
-                Text = icon.Where,
-                FontSize = 9,
-                TextColor = Muted,
-                HorizontalTextAlignment = TextAlignment.Center,
-                LineBreakMode = LineBreakMode.TailTruncation
-            });
+            stack.Children.Add(new Label { Text = icon.No, FontSize = 10, FontAttributes = FontAttributes.Bold, TextColor = Accent, HorizontalTextAlignment = TextAlignment.Center });
+            stack.Children.Add(new Label { Text = icon.Size, FontSize = 9, TextColor = Ink, HorizontalTextAlignment = TextAlignment.Center });
+            stack.Children.Add(new Label { Text = icon.Where, FontSize = 9, TextColor = Muted, HorizontalTextAlignment = TextAlignment.Center, LineBreakMode = LineBreakMode.TailTruncation });
 
             ImageHost.Children.Add(stack);
         }
@@ -307,17 +203,8 @@ public partial class IconGalleryPage : ContentPage
 
     private void BuildCharts()
     {
-        BarA.Drawable = new ProgressBarDrawable
-        {
-            Fraction = 0.62,
-            Fill = Color.FromArgb("#12B76A")
-        };
-
-        BarB.Drawable = new ProgressBarDrawable
-        {
-            Fraction = 0.09,
-            Fill = Color.FromArgb("#12B76A")
-        };
+        BarA.Drawable = new ProgressBarDrawable { Fraction = 0.62, Fill = Color.FromArgb("#12B76A") };
+        BarB.Drawable = new ProgressBarDrawable { Fraction = 0.09, Fill = Color.FromArgb("#12B76A") };
 
         WeekChart.Drawable = new WeekBarChartDrawable
         {
@@ -335,90 +222,149 @@ public partial class IconGalleryPage : ContentPage
         };
     }
 
-    private void OnFxScaleDown(object sender, EventArgs e)
+    private void BuildIdeas()
     {
-        if (sender is Button b) _ = b.ScaleTo(0.94, 60, Easing.CubicOut);
+        Round(IdeaRound, "701", "\u270E", "Rename");
+        Round(IdeaRound, "702", "\u00D7", "Remove");
+        Round(IdeaRound, "703", "+", "Add");
+        Round(IdeaRound, "704", "\u2212", "Decrease");
+        Round(IdeaRound, "705", "\u2713", "Confirm");
+        Round(IdeaRound, "706", "\u22EF", "More");
+        Round(IdeaRound, "707", "\u2605", "Favourite");
+        Round(IdeaRound, "708", "\u21BB", "Repeat");
+
+        Pill(IdeaChip, "709", "Bag", "Filled");
+        Pill(IdeaChip, "710", "Freezer", "Long text");
+        Pill(IdeaChip, "711", "FrozenDe\u2026", "Capped 8");
+        Pill(IdeaChip, "712", "x2", "Count");
+        Pill(IdeaChip, "713", "New", "Outlined");
+        Pill(IdeaChip, "714", "\u00D7", "Remove");
+
+        RoundUnits(IdeaUnit, "715", new[] { "g", "ml" }, 0, "Pair");
+        RoundUnits(IdeaUnit, "716", new[] { "g", "ml", "ea" }, 1, "Triple");
+        RoundUnits(IdeaUnit, "717", new[] { "1", "2", "3" }, 2, "Serves");
+        RoundUnits(IdeaUnit, "718", new[] { "\u2212", "+" }, 0, "Stepper");
+        RoundUnits(IdeaUnit, "719", new[] { "raw", "ck" }, 1, "Raw cooked");
+        RoundUnits(IdeaUnit, "720", new[] { "kj", "cal" }, 0, "Energy");
     }
 
-    private void OnFxScaleUp(object sender, EventArgs e)
+    private void Round(FlexLayout host, string no, string glyph, string caption)
     {
-        if (sender is Button b) _ = b.ScaleTo(1.0, 120, Easing.CubicOut);
-    }
+        var stack = new VerticalStackLayout { Spacing = 3, WidthRequest = 62, Margin = new Thickness(0, 0, 4, 10) };
 
-    private void OnFxDimDown(object sender, EventArgs e)
-    {
-        if (sender is Button b) b.Opacity = 0.7;
-    }
-
-    private void OnFxDimUp(object sender, EventArgs e)
-    {
-        if (sender is Button b) b.Opacity = 1.0;
-    }
-
-    private void OnFxTintDown(object sender, EventArgs e)
-    {
-        if (sender is Button b) b.BackgroundColor = Color.FromArgb("#005A9E");
-    }
-
-    private void OnFxTintUp(object sender, EventArgs e)
-    {
-        if (sender is Button b) b.BackgroundColor = Color.FromArgb("#0072CE");
-    }
-
-    private void OnFxLiftDown(object sender, EventArgs e)
-    {
-        if (sender is Button b)
+        var circle = new Border
         {
-            b.Shadow = new Shadow
+            WidthRequest = 34,
+            HeightRequest = 34,
+            BackgroundColor = AccentSoft,
+            StrokeThickness = 0,
+            StrokeShape = new RoundRectangle { CornerRadius = 17 },
+            Padding = 0,
+            HorizontalOptions = LayoutOptions.Center,
+            Content = new Label
             {
-                Brush = Color.FromArgb("#0072CE"),
-                Opacity = 0.45f,
-                Radius = 16,
-                Offset = new Point(0, 6)
-            };
-        }
+                Text = glyph,
+                FontSize = 17,
+                FontAttributes = FontAttributes.Bold,
+                TextColor = Accent,
+                HorizontalOptions = LayoutOptions.Center,
+                VerticalOptions = LayoutOptions.Center
+            }
+        };
+
+        var tap = new TapGestureRecognizer();
+        tap.Tapped += async (_, _) =>
+        {
+            await circle.ScaleTo(0.92, 80, Easing.CubicIn);
+            await circle.ScaleTo(1.0, 260, Easing.SpringOut);
+        };
+        circle.GestureRecognizers.Add(tap);
+
+        stack.Children.Add(circle);
+        stack.Children.Add(new Label { Text = no, FontSize = 10, FontAttributes = FontAttributes.Bold, TextColor = Accent, HorizontalTextAlignment = TextAlignment.Center });
+        stack.Children.Add(new Label { Text = caption, FontSize = 8, TextColor = Muted, HorizontalTextAlignment = TextAlignment.Center });
+
+        host.Children.Add(stack);
     }
 
-    private void OnFxLiftUp(object sender, EventArgs e)
+    private void Pill(FlexLayout host, string no, string text, string caption)
     {
-        if (sender is Button b)
+        var stack = new VerticalStackLayout { Spacing = 3, Margin = new Thickness(0, 0, 6, 10) };
+
+        var border = new Border
         {
-            b.Shadow = new Shadow
+            StrokeThickness = 1,
+            Stroke = Edge,
+            BackgroundColor = Plain,
+            StrokeShape = new RoundRectangle { CornerRadius = 15 },
+            Padding = new Thickness(9, 5),
+            HorizontalOptions = LayoutOptions.Start,
+            Content = new Label { Text = text, FontSize = 12, TextColor = Ink, MaxLines = 1 }
+        };
+
+        FlexLayout.SetGrow(border, 0);
+        FlexLayout.SetShrink(border, 0);
+        FlexLayout.SetBasis(border, FlexBasis.Auto);
+
+        stack.Children.Add(border);
+        stack.Children.Add(new Label { Text = no, FontSize = 10, FontAttributes = FontAttributes.Bold, TextColor = Accent, HorizontalTextAlignment = TextAlignment.Center });
+        stack.Children.Add(new Label { Text = caption, FontSize = 8, TextColor = Muted, HorizontalTextAlignment = TextAlignment.Center });
+
+        host.Children.Add(stack);
+    }
+
+    private void RoundUnits(FlexLayout host, string no, string[] items, int active, string caption)
+    {
+        var stack = new VerticalStackLayout { Spacing = 3, Margin = new Thickness(0, 0, 8, 10) };
+        var row = new HorizontalStackLayout { Spacing = 4 };
+        var borders = new List<Border>();
+
+        for (var i = 0; i < items.Length; i++)
+        {
+            var text = new Label
             {
-                Brush = Colors.Black,
-                Opacity = 0.10f,
-                Radius = 6,
-                Offset = new Point(0, 2)
+                Text = items[i],
+                FontSize = 12,
+                FontAttributes = FontAttributes.Bold,
+                HorizontalTextAlignment = TextAlignment.Center,
+                VerticalTextAlignment = TextAlignment.Center
             };
-        }
-    }
 
-    private void OnFxEdgeDown(object sender, EventArgs e)
-    {
-        if (sender is Button b)
-        {
-            b.BorderColor = Color.FromArgb("#0072CE");
-            b.BorderWidth = 2;
-        }
-    }
+            var border = new Border
+            {
+                WidthRequest = 34,
+                HeightRequest = 34,
+                StrokeThickness = 1,
+                StrokeShape = new RoundRectangle { CornerRadius = 17 },
+                Padding = 0,
+                Content = text
+            };
 
-    private void OnFxEdgeUp(object sender, EventArgs e)
-    {
-        if (sender is Button b)
-        {
-            b.BorderColor = Color.FromArgb("#E2E8F0");
-            b.BorderWidth = 1;
+            borders.Add(border);
+            row.Children.Add(border);
+
+            var index = i;
+            var tap = new TapGestureRecognizer();
+            tap.Tapped += (_, _) => UnitPaint(borders, index);
+            border.GestureRecognizers.Add(tap);
         }
+
+        stack.Children.Add(row);
+        stack.Children.Add(new Label { Text = no, FontSize = 10, FontAttributes = FontAttributes.Bold, TextColor = Accent, HorizontalTextAlignment = TextAlignment.Center });
+        stack.Children.Add(new Label { Text = caption, FontSize = 8, TextColor = Muted, HorizontalTextAlignment = TextAlignment.Center });
+
+        host.Children.Add(stack);
+        UnitPaint(borders, active);
     }
 
     private void OnFxSqueezeDown(object sender, EventArgs e)
     {
-        if (sender is Button b) _ = b.ScaleTo(0.92, 80, Easing.CubicIn);
+        if (sender is VisualElement v) _ = v.ScaleTo(0.92, 80, Easing.CubicIn);
     }
 
     private void OnFxSqueezeUp(object sender, EventArgs e)
     {
-        if (sender is Button b) _ = b.ScaleTo(1.0, 260, Easing.SpringOut);
+        if (sender is VisualElement v) _ = v.ScaleTo(1.0, 260, Easing.SpringOut);
     }
 
     private async void OnBackTapped(object sender, TappedEventArgs e)

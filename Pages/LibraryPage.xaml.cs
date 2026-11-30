@@ -59,6 +59,8 @@ public partial class LibraryPage : ContentPage
     {
         InitializeComponent();
         BindingContext = this;
+        FoodsToggle.SetLabels("Ingredients", "Recipes");
+        LogCookedToggle.SetLabels("Raw", "Cooked");
 
         BuildNutritionTable();
     }
@@ -74,6 +76,7 @@ public partial class LibraryPage : ContentPage
             await QcDatabase.Instance.InitializeAsync();
 
             if (InsertContext.Meal is not null) SetMode(foodMode: true);
+        OverlaySweep();
 
             await ReloadAsync();
         }
@@ -83,6 +86,15 @@ public partial class LibraryPage : ContentPage
         }
     }
 
+
+    private void OverlaySweep()
+    {
+        LabelOverlay.IsVisible = false;
+        RecipeOverlay.IsVisible = false;
+        FormOverlay.IsVisible = false;
+        LogOverlay.IsVisible = false;
+        SearchOverlay.IsVisible = false;
+    }
     protected override bool OnBackButtonPressed()
     {
         if (SearchOverlay.IsVisible) { CloseSearch(); return true; }
@@ -121,15 +133,7 @@ public partial class LibraryPage : ContentPage
     private void SetMode(bool foodMode)
     {
         IsFoodMode = foodMode;
-
-        FoodsSeg.BackgroundColor = foodMode ? Color.FromArgb("#FFFFFF") : Colors.Transparent;
-        FoodsSegLabel.TextColor = foodMode ? Color.FromArgb("#15202B") : Color.FromArgb("#5C6B7A");
-        FoodsSegLabel.FontAttributes = foodMode ? FontAttributes.Bold : FontAttributes.None;
-
-        RecipesSeg.BackgroundColor = foodMode ? Colors.Transparent : Color.FromArgb("#FFFFFF");
-        RecipesSegLabel.TextColor = foodMode ? Color.FromArgb("#5C6B7A") : Color.FromArgb("#15202B");
-        RecipesSegLabel.FontAttributes = foodMode ? FontAttributes.None : FontAttributes.Bold;
-
+        FoodsToggle.SelectedIndex = foodMode ? 0 : 1;
         RenderChips();
         Rebuild();
     }
@@ -874,15 +878,7 @@ public partial class LibraryPage : ContentPage
 
     private void ApplyLogSegmentState()
     {
-        LogRawSeg.BackgroundColor = _logCooked ? Colors.Transparent : Color.FromArgb("#FFFFFF");
-        LogRawSegLabel.TextColor = _logCooked
-            ? Color.FromArgb("#5C6B7A")
-            : Color.FromArgb("#15202B");
-
-        LogCookedSeg.BackgroundColor = _logCooked ? Color.FromArgb("#FFFFFF") : Colors.Transparent;
-        LogCookedSegLabel.TextColor = _logCooked
-            ? Color.FromArgb("#15202B")
-            : Color.FromArgb("#5C6B7A");
+        LogCookedToggle.SelectedIndex = _logCooked ? 1 : 0;
     }
 
     private void OnLogAmountChanged(object sender, TextChangedEventArgs e) => RecalcLog();
@@ -1474,39 +1470,63 @@ public partial class LibraryPage : ContentPage
 
             var id = category.Id;
 
-            if (!category.IsSystem)
             {
-                var renameButton = new Button
+                var pencil = new Border
                 {
-                    Text = "Rename",
-                    FontSize = 10,
-                    HeightRequest = 28,
-                    Padding = new Thickness(8, 0),
-                    CornerRadius = 8,
+                    WidthRequest = 34,
+                    HeightRequest = 34,
                     BackgroundColor = Color.FromArgb("#E7F1FB"),
-                    TextColor = Color.FromArgb("#0072CE")
+                    StrokeThickness = 0,
+                    StrokeShape = new Microsoft.Maui.Controls.Shapes.RoundRectangle { CornerRadius = 17 },
+                    Padding = 0,
+                    VerticalOptions = LayoutOptions.Center,
+                    Content = new Image
+                    {
+                        Source = "pencil.png",
+                        WidthRequest = 18,
+                        HeightRequest = 18,
+                        HorizontalOptions = LayoutOptions.Center,
+                        VerticalOptions = LayoutOptions.Center
+                    }
                 };
-                renameButton.Clicked += async (_, _) => await RenameLabelAsync(id);
 
-                Grid.SetColumn(renameButton, 1);
-                rowGrid.Children.Add(renameButton);
+                var pencilTap = new TapGestureRecognizer();
+                pencilTap.Tapped += async (_, _) => await RenameLabelAsync(id);
+                pencil.GestureRecognizers.Add(pencilTap);
 
-                var deleteButton = new Button
+                Grid.SetColumn(pencil, 1);
+                rowGrid.Children.Add(pencil);
+
+                if (!category.IsSystem)
                 {
-                    Text = "Delete",
-                    FontSize = 10,
-                    HeightRequest = 28,
-                    Padding = new Thickness(8, 0),
-                    CornerRadius = 8,
-                    BackgroundColor = Colors.Transparent,
-                    TextColor = Color.FromArgb("#D32F2F")
-                };
-                deleteButton.Clicked += async (_, _) => await DeleteLabelAsync(id);
+                    var cross = new Border
+                    {
+                        WidthRequest = 34,
+                        HeightRequest = 34,
+                        BackgroundColor = Color.FromArgb("#FBE4E4"),
+                        StrokeThickness = 0,
+                        StrokeShape = new Microsoft.Maui.Controls.Shapes.RoundRectangle { CornerRadius = 17 },
+                        Padding = 0,
+                        VerticalOptions = LayoutOptions.Center,
+                        Content = new Label
+                        {
+                            Text = "\u00D7",
+                            FontSize = 20,
+                            FontAttributes = FontAttributes.Bold,
+                            TextColor = Color.FromArgb("#D32F2F"),
+                            HorizontalOptions = LayoutOptions.Center,
+                            VerticalOptions = LayoutOptions.Center
+                        }
+                    };
 
-                Grid.SetColumn(deleteButton, 2);
-                rowGrid.Children.Add(deleteButton);
+                    var crossTap = new TapGestureRecognizer();
+                    crossTap.Tapped += async (_, _) => await DeleteLabelAsync(id);
+                    cross.GestureRecognizers.Add(crossTap);
+
+                    Grid.SetColumn(cross, 2);
+                    rowGrid.Children.Add(cross);
+                }
             }
-
             var row = new Border
             {
                 StrokeThickness = 1,
@@ -1520,6 +1540,7 @@ public partial class LibraryPage : ContentPage
         }
     }
 
+    private void OnAddLabelTapped(object sender, TappedEventArgs e) => OnAddLabelClicked(sender, EventArgs.Empty);
     private async void OnAddLabelClicked(object sender, EventArgs e)
     {
         var name = NewLabelEntry.Text?.Trim();

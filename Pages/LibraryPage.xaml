@@ -1,24 +1,9 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
-<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui" xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml" xmlns:vm="clr-namespace:QCFood.ViewModels" x:Class="QCFood.Pages.LibraryPage" Shell.NavBarIsVisible="False" Title="Library" BackgroundColor="{StaticResource QC_PageBackground}">
+<?xml version="1.0" encoding="utf-8"?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui" xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml" xmlns:vm="clr-namespace:QCFood.ViewModels" x:Class="QCFood.Pages.LibraryPage" Shell.NavBarIsVisible="False" Title="Library" BackgroundColor="{StaticResource QC_PageBackground}" xmlns:controls="clr-namespace:QCFood.Controls">
   <Grid RowDefinitions="Auto,*" BackgroundColor="{StaticResource QC_PageBackground}">
     <VerticalStackLayout Grid.Row="0" Padding="16,10,16,4" Spacing="6">
       <Grid ColumnDefinitions="*,Auto,Auto,Auto" ColumnSpacing="6">
-        <Border Grid.Column="0" BackgroundColor="Transparent" StrokeThickness="0" StrokeShape="RoundRectangle 11" Padding="0" VerticalOptions="Center">
-          <Grid ColumnDefinitions="*,*" ColumnSpacing="6">
-            <Border x:Name="FoodsSeg" StrokeThickness="1" StrokeShape="RoundRectangle 9" Padding="0,8" BackgroundColor="{StaticResource QC_White}" Stroke="{StaticResource QC_CardBorder}">
-              <Border.GestureRecognizers>
-                <TapGestureRecognizer Tapped="OnFoodsModeTapped" />
-              </Border.GestureRecognizers>
-              <Label x:Name="FoodsSegLabel" Text="Ingredients" FontSize="12" FontAttributes="Bold" HorizontalTextAlignment="Center" TextColor="{StaticResource QC_TextPrimary}" />
-            </Border>
-            <Border Grid.Column="1" x:Name="RecipesSeg" StrokeThickness="1" StrokeShape="RoundRectangle 9" Padding="0,8" BackgroundColor="Transparent" Stroke="{StaticResource QC_CardBorder}">
-              <Border.GestureRecognizers>
-                <TapGestureRecognizer Tapped="OnRecipesModeTapped" />
-              </Border.GestureRecognizers>
-              <Label x:Name="RecipesSegLabel" Text="Recipes" FontSize="12" HorizontalTextAlignment="Center" TextColor="{StaticResource QC_TextSecondary}" />
-            </Border>
-          </Grid>
-        </Border>
+        <controls:SlidingSegments x:Name="FoodsToggle" Grid.Column="0" VerticalOptions="Center" />
         <Border Grid.Column="1" WidthRequest="36" HeightRequest="36" BackgroundColor="{StaticResource QC_AccentSoft}" StrokeThickness="0" StrokeShape="RoundRectangle 18" Padding="0" VerticalOptions="Center">
           <Border.GestureRecognizers>
             <TapGestureRecognizer Tapped="OnOpenLabels" />
@@ -133,20 +118,7 @@
               </Grid>
             </Grid>
             <Border x:Name="LogCookedGroup" IsVisible="False" BackgroundColor="Transparent" StrokeThickness="0" StrokeShape="RoundRectangle 12" Padding="0">
-              <Grid ColumnDefinitions="*,*" ColumnSpacing="6">
-                <Border x:Name="LogRawSeg" StrokeThickness="1" StrokeShape="RoundRectangle 9" Padding="0,8" BackgroundColor="{StaticResource QC_White}" Stroke="{StaticResource QC_CardBorder}">
-                  <Border.GestureRecognizers>
-                    <TapGestureRecognizer Tapped="OnLogRawTapped" />
-                  </Border.GestureRecognizers>
-                  <Label x:Name="LogRawSegLabel" Text="Raw" FontSize="12" HorizontalTextAlignment="Center" TextColor="{StaticResource QC_TextPrimary}" />
-                </Border>
-                <Border Grid.Column="1" x:Name="LogCookedSeg" StrokeThickness="1" StrokeShape="RoundRectangle 9" Padding="0,8" BackgroundColor="Transparent" Stroke="{StaticResource QC_CardBorder}">
-                  <Border.GestureRecognizers>
-                    <TapGestureRecognizer Tapped="OnLogCookedTapped" />
-                  </Border.GestureRecognizers>
-                  <Label x:Name="LogCookedSegLabel" Text="Cooked" FontSize="12" HorizontalTextAlignment="Center" TextColor="{StaticResource QC_TextSecondary}" />
-                </Border>
-              </Grid>
+              <controls:SlidingSegments x:Name="LogCookedToggle" />
             </Border>
             <Grid ColumnDefinitions="*,*,*,*" ColumnSpacing="8" Margin="0,4,0,0">
               <VerticalStackLayout Spacing="2">
@@ -232,13 +204,16 @@
     <!-- ===================== Location labels manager ===================== -->
     <Grid x:Name="LabelOverlay" Grid.Row="0" Grid.RowSpan="2" IsVisible="False" BackgroundColor="{StaticResource QC_PageBackground}">
       <Border x:Name="LabelPanel" VerticalOptions="Center" Margin="14,0,14,0" BackgroundColor="{StaticResource QC_White}" Stroke="{StaticResource QC_CardBorder}" StrokeThickness="1" StrokeShape="RoundRectangle 22" Padding="18,14,18,14">
-        <ScrollView MaximumHeightRequest="520">
+        <ScrollView MaximumHeightRequest="640">
           <VerticalStackLayout Spacing="10">
             <Label Text="Location labels" Style="{StaticResource QC_H2}" />
             <Label Text="Labels locate ingredients. They are not recipes." Style="{StaticResource QC_Caption}" />
             <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
-              <Entry x:Name="NewLabelEntry" Style="{StaticResource QC_Entry}" Placeholder="New label name" />
-              <Button Grid.Column="1" Text="Add" Style="{StaticResource QC_ButtonGhost}" WidthRequest="70" Clicked="OnAddLabelClicked" />
+              <Entry x:Name="NewLabelEntry" Style="{StaticResource QC_Entry}" Placeholder="New label name" MaxLength="20" />
+              <Border Grid.Column="1" WidthRequest="34" HeightRequest="34" BackgroundColor="{StaticResource QC_AccentSoft}" StrokeThickness="0" StrokeShape="RoundRectangle 17" Padding="0" VerticalOptions="Center">
+                <Border.GestureRecognizers><TapGestureRecognizer Tapped="OnAddLabelTapped" /></Border.GestureRecognizers>
+                <Label Text="+" FontSize="19" FontAttributes="Bold" TextColor="{StaticResource QC_Accent}" HorizontalOptions="Center" VerticalOptions="Center" />
+              </Border>
             </Grid>
             <VerticalStackLayout x:Name="LabelRows" Spacing="6" />
           </VerticalStackLayout>

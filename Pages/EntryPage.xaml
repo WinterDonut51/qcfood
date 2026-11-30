@@ -1,5 +1,5 @@
 ﻿<?xml version="1.0" encoding="utf-8"?>
-<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui" xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml" xmlns:vm="clr-namespace:QCFood.ViewModels" x:Class="QCFood.Pages.EntryPage" Shell.NavBarIsVisible="False" Title="Entry" BackgroundColor="{StaticResource QC_PageBackground}">
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui" xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml" xmlns:vm="clr-namespace:QCFood.ViewModels" x:Class="QCFood.Pages.EntryPage" Shell.NavBarIsVisible="False" Title="Entry" BackgroundColor="{StaticResource QC_PageBackground}" xmlns:controls="clr-namespace:QCFood.Controls">
   <Grid BackgroundColor="{StaticResource QC_PageBackground}">
     <Grid x:Name="PageContent">
       <CollectionView ItemsSource="{Binding MealSections}" SelectionMode="None" ItemSizingStrategy="MeasureAllItems" BackgroundColor="{StaticResource QC_PageBackground}" VerticalScrollBarVisibility="Never">
@@ -121,41 +121,11 @@
             </Grid>
             <BoxView HeightRequest="1" Color="#EDF1F5" />
             <Border x:Name="EditCookedGroup" IsVisible="False" BackgroundColor="Transparent" StrokeThickness="0" StrokeShape="RoundRectangle 12" Padding="0">
-              <Grid ColumnDefinitions="*,*" ColumnSpacing="6">
-                <Border x:Name="EditRawSeg" StrokeThickness="1" StrokeShape="RoundRectangle 9" Padding="0,8" BackgroundColor="{StaticResource QC_White}" Stroke="{StaticResource QC_CardBorder}">
-                  <Border.GestureRecognizers>
-                    <TapGestureRecognizer Tapped="OnEditRawTapped" />
-                  </Border.GestureRecognizers>
-                  <Label x:Name="EditRawSegLabel" Text="Raw" FontSize="13" HorizontalTextAlignment="Center" TextColor="{StaticResource QC_TextPrimary}" />
-                </Border>
-                <Border Grid.Column="1" x:Name="EditCookedSeg" StrokeThickness="1" StrokeShape="RoundRectangle 9" Padding="0,8" BackgroundColor="Transparent" Stroke="{StaticResource QC_CardBorder}">
-                  <Border.GestureRecognizers>
-                    <TapGestureRecognizer Tapped="OnEditCookedTapped" />
-                  </Border.GestureRecognizers>
-                  <Label x:Name="EditCookedSegLabel" Text="Cooked" FontSize="13" HorizontalTextAlignment="Center" TextColor="{StaticResource QC_TextSecondary}" />
-                </Border>
-              </Grid>
+              <controls:SlidingSegments x:Name="EditCookedToggle" />
             </Border>
             <Label x:Name="EditMealLabel" Text="Meal" Style="{StaticResource QC_Caption}" />
-            <Grid x:Name="EditMealGrid" ColumnDefinitions="*,*,*" ColumnSpacing="6" Margin="0,-4,0,0">
-              <Border x:Name="EditMealBreakfastSeg" StrokeThickness="1" Stroke="{StaticResource QC_CardBorder}" StrokeShape="RoundRectangle 9" Padding="0,8">
-                <Border.GestureRecognizers>
-                  <TapGestureRecognizer Tapped="OnEditMealBreakfast" />
-                </Border.GestureRecognizers>
-                <Label x:Name="EditMealBreakfastLabel" Text="Breakfast" FontSize="12" HorizontalTextAlignment="Center" />
-              </Border>
-              <Border Grid.Column="1" x:Name="EditMealLunchSeg" StrokeThickness="1" Stroke="{StaticResource QC_CardBorder}" StrokeShape="RoundRectangle 9" Padding="0,8">
-                <Border.GestureRecognizers>
-                  <TapGestureRecognizer Tapped="OnEditMealLunch" />
-                </Border.GestureRecognizers>
-                <Label x:Name="EditMealLunchLabel" Text="Lunch" FontSize="12" HorizontalTextAlignment="Center" />
-              </Border>
-              <Border Grid.Column="2" x:Name="EditMealDinnerSeg" StrokeThickness="1" Stroke="{StaticResource QC_CardBorder}" StrokeShape="RoundRectangle 9" Padding="0,8">
-                <Border.GestureRecognizers>
-                  <TapGestureRecognizer Tapped="OnEditMealDinner" />
-                </Border.GestureRecognizers>
-                <Label x:Name="EditMealDinnerLabel" Text="Dinner" FontSize="12" HorizontalTextAlignment="Center" />
-              </Border>
+            <Grid x:Name="EditMealGrid" ColumnDefinitions="*" ColumnSpacing="6" Margin="0,-4,0,0">
+              <controls:SlidingSegments x:Name="EditMealToggle" />
             </Grid>
             <Grid ColumnDefinitions="*,*,*,*" ColumnSpacing="8">
               <VerticalStackLayout Spacing="2">
