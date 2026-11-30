@@ -98,9 +98,6 @@
         </Border.GestureRecognizers>
         <Image Source="fab_assistant.png" WidthRequest="24" HeightRequest="24" HorizontalOptions="Center" VerticalOptions="Center" />
       </Border>
-      <Border x:Name="ToastBar" IsVisible="False" VerticalOptions="End" Margin="16,0,16,86" BackgroundColor="#15202B" StrokeThickness="0" StrokeShape="RoundRectangle 12" Padding="14,10">
-        <Label x:Name="ToastLabel" TextColor="White" FontSize="13" />
-      </Border>
     </Grid>
     <Grid x:Name="EditOverlay" IsVisible="False" BackgroundColor="Transparent">
       <Border x:Name="EditPanel" VerticalOptions="Center" Margin="14,0,14,0" MaximumHeightRequest="640" BackgroundColor="{StaticResource QC_White}" Stroke="{StaticResource QC_CardBorder}" StrokeThickness="1" StrokeShape="RoundRectangle 22" Padding="16,10,16,10">

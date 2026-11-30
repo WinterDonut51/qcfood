@@ -807,7 +807,6 @@ public partial class LibraryPage : ContentPage, IQueryAttributable
     private async void ReturnToEntry(MealCategory meal, string summary)
     {
         InsertContext.Clear();
-        InsertContext.SetToast($"Added to {meal} · {summary}");
 
         await Shell.Current.GoToAsync("//entry");
     }

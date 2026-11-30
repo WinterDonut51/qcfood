@@ -24,8 +24,6 @@ public partial class EntryPage : ContentPage, IQueryAttributable
     private readonly ProgressBarDrawable _energyBar = new();
     private readonly ProgressBarDrawable _proteinBar = new();
 
-    private CancellationTokenSource? _toastCts;
-
     private FoodLogEntry? _editEntry;
     private FoodItem? _editFood;
     private bool _editCooked;
@@ -91,9 +89,6 @@ public partial class EntryPage : ContentPage, IQueryAttributable
             await PrefetchAsync();
 
             await RefreshAsync();
-
-            var toast = InsertContext.TakeToast();
-            if (toast is not null) ShowToast(toast);
 
             await OpenPendingSheetAsync();
         }
@@ -428,9 +423,7 @@ public partial class EntryPage : ContentPage, IQueryAttributable
 
             Invalidate(DateTime.Today);
 
-            ShowToast(copied
-                ? $"Added {row.Name} to today"
-                : "Could not copy that entry");
+
         }
         catch (Exception ex)
         {
@@ -453,28 +446,6 @@ public partial class EntryPage : ContentPage, IQueryAttributable
             "Assistant",
             "Hands-free voice logging ships with the Assistant delivery, along with AI key setup.",
             "OK");
-    }
-
-    // ===================== Toast =====================
-
-    private async void ShowToast(string message)
-    {
-        ToastLabel.Text = message;
-        ToastBar.IsVisible = true;
-
-        _toastCts?.Cancel();
-        _toastCts?.Dispose();
-        _toastCts = new CancellationTokenSource();
-        var token = _toastCts.Token;
-
-        try
-        {
-            await Task.Delay(4000, token);
-            ToastBar.IsVisible = false;
-        }
-        catch (OperationCanceledException)
-        {
-        }
     }
 
     // ===================== Log rows =====================
@@ -531,7 +502,6 @@ public partial class EntryPage : ContentPage, IQueryAttributable
 
                 Invalidate(_viewDate);
                 await RefreshAsync();
-                ShowToast($"Deleted {row.Entries.Count} entries of {row.Name}");
             }
             catch (Exception ex)
             {
@@ -721,7 +691,6 @@ public partial class EntryPage : ContentPage, IQueryAttributable
 
             await CloseEditSheetAsync();
             await RefreshAsync();
-            ShowToast($"Updated {name} Â· {totals.Kj:N0} kJ");
         }
         catch (Exception ex)
         {
@@ -744,7 +713,6 @@ public partial class EntryPage : ContentPage, IQueryAttributable
 
             await CloseEditSheetAsync();
             await RefreshAsync();
-            ShowToast($"Deleted {name}");
         }
         catch (Exception ex)
         {

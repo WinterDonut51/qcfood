@@ -11,21 +11,9 @@ public static class InsertContext
 {
     public static MealCategory? Meal { get; private set; }
 
-    /// <summary>Message for Entry to show once, after a single-entry add.</summary>
-    private static string? _pendingToast;
-
     public static void Set(MealCategory meal) => Meal = meal;
 
     public static void Clear() => Meal = null;
-
-    public static void SetToast(string message) => _pendingToast = message;
-
-    public static string? TakeToast()
-    {
-        var message = _pendingToast;
-        _pendingToast = null;
-        return message;
-    }
 }
 
 /// <summary>
