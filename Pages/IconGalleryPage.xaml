@@ -57,29 +57,29 @@
           <VerticalStackLayout Spacing="10">
             <Label Text="Label manager chips" Style="{StaticResource QC_H2}" />
             <Label Text="012 rename, 019 remove, 020 add. Size and where used are on each chip." Style="{StaticResource QC_Caption}" />
-            <HorizontalStackLayout Spacing="16" Margin="0,6,0,0">
-              <VerticalStackLayout Spacing="3">
+            <FlexLayout Wrap="Wrap" Direction="Row" Margin="0,6,0,0">
+              <VerticalStackLayout Spacing="3" Margin="0,0,12,10">
                 <Border BackgroundColor="{StaticResource QC_AccentSoft}" StrokeThickness="0" StrokeShape="RoundRectangle 17" WidthRequest="34" HeightRequest="34" Padding="0">
                   <Image Source="pencil.png" WidthRequest="18" HeightRequest="18" HorizontalOptions="Center" VerticalOptions="Center" />
                 </Border>
                 <Label Text="012" FontSize="10" FontAttributes="Bold" TextColor="{StaticResource QC_Accent}" HorizontalTextAlignment="Center" />
                 <Label Text="&#216;34, icon 18 &#183; label manager" FontSize="9" TextColor="{StaticResource QC_TextSecondary}" HorizontalTextAlignment="Center" />
               </VerticalStackLayout>
-              <VerticalStackLayout Spacing="3">
+              <VerticalStackLayout Spacing="3" Margin="0,0,12,10">
                 <Border BackgroundColor="#FBE4E4" StrokeThickness="0" StrokeShape="RoundRectangle 17" WidthRequest="34" HeightRequest="34" Padding="0">
                   <Label Text="&#215;" FontSize="20" FontAttributes="Bold" TextColor="{StaticResource QC_Danger}" HorizontalOptions="Center" VerticalOptions="Center" />
                 </Border>
                 <Label Text="019" FontSize="10" FontAttributes="Bold" TextColor="{StaticResource QC_Accent}" HorizontalTextAlignment="Center" />
                 <Label Text="&#216;34, glyph 20 &#183; label manager, custom labels only" FontSize="9" TextColor="{StaticResource QC_TextSecondary}" HorizontalTextAlignment="Center" />
               </VerticalStackLayout>
-              <VerticalStackLayout Spacing="3">
+              <VerticalStackLayout Spacing="3" Margin="0,0,12,10">
                 <Border BackgroundColor="{StaticResource QC_AccentSoft}" StrokeThickness="0" StrokeShape="RoundRectangle 17" WidthRequest="34" HeightRequest="34" Padding="0">
                   <Label Text="+" FontSize="19" FontAttributes="Bold" TextColor="{StaticResource QC_Accent}" HorizontalOptions="Center" VerticalOptions="Center" />
                 </Border>
                 <Label Text="020" FontSize="10" FontAttributes="Bold" TextColor="{StaticResource QC_Accent}" HorizontalTextAlignment="Center" />
                 <Label Text="&#216;34, glyph 19 &#183; label manager" FontSize="9" TextColor="{StaticResource QC_TextSecondary}" HorizontalTextAlignment="Center" />
               </VerticalStackLayout>
-            </HorizontalStackLayout>
+            </FlexLayout>
             <Label Text="Bag keeps no chips: it cannot be renamed or removed." Style="{StaticResource QC_Caption}" />
           </VerticalStackLayout>
         </Border>

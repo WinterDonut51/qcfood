@@ -90,7 +90,7 @@ and use XML entities 215 216 183 8249 8250. Always pass a UTF8Encoding object to
 | Number | Control | State |
 | --- | --- | --- |
 | 001-008 | Buttons | 38 high, r12, font 14, squeeze on press |
-| 101-103 | Segmented sliders | SlidingSegments.cs, white thumb, EAEFF5 track |
+| 101-103 | Segmented sliders | SlidingSegments.cs, white thumb, D5DEE8 track |
 | 104 | Unit toggle | 34 diameter, r17, bold. Numbered 715 |
 | 201-202 | Chips | 26 and 30 high, text capped at 8 characters |
 | 012 019 020 | Label manager | pencil, cross, plus. All 34 diameter |

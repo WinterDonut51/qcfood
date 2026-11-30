@@ -216,3 +216,17 @@ EntryPage.xaml was never damaged; its 2039 and 203A were correct throughout.
 
 Also recorded: Rev111 was described as already saved when it had never been written. State what
 exists after checking, not after assuming.
+
+## 2026-11-30 - Rev112: track grey, chip cap, gallery 020
+
+Three fixes from screenshots of the phone.
+
+1. Toggle track darkened. SlidingSegments.Track was #EAEFF5 in all four instances.
+   Owner: "the grey on the toggle still isn't dark enough". Now #D5DEE8.
+2. Label chips cap at 8 characters plus an ellipsis, single line. The filter row showed
+   "Freeze" for a label named "Freezer". The cap is now in code, not left to label layout.
+3. Gallery 020 was present in XAML but clipped. The three label-manager chips sat in a
+   HorizontalStackLayout roughly 479 dip wide inside a 320 dip card, so the third chip
+   fell past the card edge. Converted to FlexLayout Wrap.
+
+Unverified: all three on screen. Needs a screenshot of Library with the label sheet open.

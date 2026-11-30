@@ -171,9 +171,11 @@ public partial class LibraryPage : ContentPage
             Stroke = chip.StrokeColor,
             Content = new Label
             {
-                Text = chip.Name,
+                Text = (chip.Name.Length > 8 ? chip.Name.Substring(0, 8) + "\u2026" : chip.Name),
                 FontSize = 12,
-                TextColor = chip.TextColor
+                TextColor = chip.TextColor,
+                    LineBreakMode = LineBreakMode.NoWrap,
+                    MaxLines = 1
             }
         };
 
