@@ -15,18 +15,10 @@ public partial class IconGalleryPage : ContentPage
     private static readonly (string Name, string File, double Size)[] Icons =
     {
         ("pencil", "pencil.png", 18),
-        ("1", "pencil1.png", 18),
-        ("2", "pencil2.png", 18),
-        ("3", "pencil3.png", 18),
-        ("4", "pencil4.png", 18),
-        ("5", "pencil5.png", 18),
-        ("a", "pencil_a.png", 18),
-        ("b", "pencil_b.png", 18),
         ("entry", "tab_entry.png", 16),
         ("library", "tab_library.png", 16),
         ("history", "tab_history.png", 16),
         ("profile", "tab_profile.png", 16),
-        ("assist", "tab_assistant.png", 16),
         ("fab", "fab_assistant.png", 24)
     };
 

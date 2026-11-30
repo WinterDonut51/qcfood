@@ -1,11 +1,13 @@
 # Controls manifest
 
 Generated 
-2026-11-30 20:51
- by tools\audit2.ps1.
+2026-11-30 20:52
+ by tools\audit3.ps1.
 
-Compares the XAML and code-behind on disk against Resources\Images. Assets are matched by
-base name because MAUI converts .svg to .png at build time, so both are the same asset.
+Assets matched by base name because MAUI converts .svg to .png at build time.
+
+IconGalleryPage is excluded from the scan: it references assets in order to display them,
+which would otherwise make every orphan look used.
 
 ## Event handlers
 
@@ -14,7 +16,6 @@ base name because MAUI converts .svg to .png at build time, so both are the same
 | AssistantPage | 1 | - |
 | EntryPage | 21 | - |
 | HistoryPage | 11 | - |
-| IconGalleryPage | 1 | - |
 | LibraryPage | 23 | - |
 | ProfilePage | 5 | - |
 | RecipeEditorPage | 5 | - |
@@ -22,28 +23,21 @@ base name because MAUI converts .svg to .png at build time, so both are the same
 
 ## Image assets
 
-Used: 14 of 15
-
-- `fab_assistant` - used
-- `pencil` - used
-- `pencil_a` - used
-- `pencil_b` - used
-- `pencil1` - used
-- `pencil2` - used
-- `pencil3` - used
-- `pencil4` - used
-- `pencil5` - used
-- `tab_assistant` - used
-- `tab_entry` - used
-- `tab_history` - used
-- `tab_library` - used
-- `tab_profile` - used
+Used: 6 of 15
 
 ### Orphaned
 
-On disk, referenced by no XAML and no code-behind.
+On disk, referenced by no page and no code-behind:
 
-- none
+- `dotnet_bot`
+- `pencil_a`
+- `pencil_b`
+- `pencil1`
+- `pencil2`
+- `pencil3`
+- `pencil4`
+- `pencil5`
+- `tab_assistant`
 
 ### Referenced but absent
 
