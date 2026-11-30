@@ -37,7 +37,11 @@ public partial class ProfilePage : ContentPage
         await _targets.SaveTodayAsync();
     }
 
-    protected override bool OnBackButtonPressed()
+        private async void OnOpenIcons(object sender, EventArgs e)
+    {
+        await Shell.Current.GoToAsync("icon-gallery");
+    }
+protected override bool OnBackButtonPressed()
     {
         _ = Shell.Current.GoToAsync("//entry");
         return true;

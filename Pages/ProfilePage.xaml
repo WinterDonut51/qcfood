@@ -42,7 +42,7 @@
                 </VerticalStackLayout>
             </Border>
 
-            <Border IsVisible="False" Style="{StaticResource QC_Card}">
+            <Border Style="{StaticResource QC_Card}">
                 <VerticalStackLayout Spacing="10">
                     <Label Text="Calendar &amp; meal windows" Style="{StaticResource QC_H2}" />
                     <Label Text="Saves automatically. Anything after lunch counts as dinner."
@@ -108,7 +108,12 @@
                            Style="{StaticResource QC_Caption}" />
                 </VerticalStackLayout>
             </Border>
-
-        </VerticalStackLayout>
-    </ScrollView>
+            <Border Style="{StaticResource QC_Card}">
+                <VerticalStackLayout Spacing="6">
+                    <Label Text="Controls and icons" Style="{StaticResource QC_H2}" />
+                    <Label Text="Every button, chip and icon in the app on one page. For reference only." Style="{StaticResource QC_Caption}" />
+                    <Button Text="Open icon gallery" Style="{StaticResource QC_ButtonPrimary}" Clicked="OnOpenIcons" />
+                </VerticalStackLayout>
+            </Border>    </VerticalStackLayout>
+</ScrollView>
 </ContentPage>

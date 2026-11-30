@@ -1,26 +1,50 @@
-# Controls manifest - what the app actually uses
+# Controls manifest
 
 Generated 
-2026-11-30 20:50
- by tools\audit.ps1. Source of truth is the XAML and the code-behind; this is the report.
+2026-11-30 20:51
+ by tools\audit2.ps1.
 
-## Event handlers wired per page
+Compares the XAML and code-behind on disk against Resources\Images. Assets are matched by
+base name because MAUI converts .svg to .png at build time, so both are the same asset.
 
-| Page | Handlers | Not found in code-behind |
+## Event handlers
+
+| Page | Handlers | Not in code-behind |
 | --- | --- | --- |
 | AssistantPage | 1 | - |
 | EntryPage | 21 | - |
 | HistoryPage | 11 | - |
+| IconGalleryPage | 1 | - |
 | LibraryPage | 23 | - |
 | ProfilePage | 5 | - |
 | RecipeEditorPage | 5 | - |
+| AppShell | 0 | - |
 
-## Images referenced
+## Image assets
 
-System.Object[]
+Used: 14 of 15
 
-## Orphaned image assets
+- `fab_assistant` - used
+- `pencil` - used
+- `pencil_a` - used
+- `pencil_b` - used
+- `pencil1` - used
+- `pencil2` - used
+- `pencil3` - used
+- `pencil4` - used
+- `pencil5` - used
+- `tab_assistant` - used
+- `tab_entry` - used
+- `tab_history` - used
+- `tab_library` - used
+- `tab_profile` - used
 
-On disk, referenced nowhere in XAML or code. These are the unused icon-style options.
+### Orphaned
 
-System.Object[]
+On disk, referenced by no XAML and no code-behind.
+
+- none
+
+### Referenced but absent
+
+- none

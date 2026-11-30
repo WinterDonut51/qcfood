@@ -12,7 +12,7 @@ if (-not (Test-Path $adb)) { $adb = (Get-Command adb -EA 0).Source }
 if (-not $adb) { 'adb not found'; exit 2 }
 
 function Adb { param([string]$Args, [string]$Dest)
-    if ($Dest) { cmd /c "`"$adb`" $Args > `"$Dest`" 2>&1" } else { cmd /c "`"$adb`" $Args >nul 2>&1" }
+    if ($Dest) { cmd /s /c "`"$adb`" $Args > `"$Dest`" 2>&1" } else { cmd /s /c "`"$adb`" $Args >nul 2>&1" }
 }
 
 function Dump { param([string]$Path)
