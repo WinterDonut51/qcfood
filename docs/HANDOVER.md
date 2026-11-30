@@ -59,7 +59,9 @@ Limits: realised item templates cannot be reached by walking the tree, so meal r
 
 1. The AI key can never exist: AppSettings.SetAiKeyAsync has no caller, so HasAiKeyAsync is always false, the FAB stays #C3CDD8, and AssistantPage's Open Profile leads to a Profile with no key field.
 2. Recipe provenance is lost: LogFoodAsync never sets RecipeId or IsModifiedRecipe, so logging a recipe writes unrelated rows and the parked banner has no basis.
-3. AppSettings.IconStyle is read only by PencilIcon, which returns a constant; LibraryPage hard-codes pencil.png, so the five icon options do nothing.
+3. Icon gallery: Pages/IconGalleryPage.xaml, linked from Profile. Shows controls and icons at real sizes. Missing 12 controls that are in use (SearchBar, Editor, Done button, recipe buttons, History 22pt chevrons, ProgressBar and chart drawables); shows 9 image assets that nothing references.
+4. Orphaned assets: pencil1-5, pencil_a, pencil_b and dotnet_bot.png are on disk and referenced nowhere. The five icon-style options in AppSettings therefore point at files the app never loads.
+5. AppSettings.IconStyle is read only by PencilIcon, which returns a constant; LibraryPage hard-codes pencil.png, so the five icon options do nothing.
 4. FoodItem.Barcode waits for the scanner; FoodItem.IsEatingOutOneOff is never written.
 5. Services/DataStore.cs is a versioned read cache with no callers.
 6. WAL was 3.9 MB against a 4 KB database, so nothing has been folded into the main file yet.

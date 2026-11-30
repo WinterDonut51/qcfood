@@ -82,3 +82,23 @@ answers short. The owner's words: "i'm lazy and want the most efficient way alwa
 All three already existed as decisions. The failure was compliance and presentation, not
 record. Two push rejections came from staging before fetching; a stale remote-tracking
 ref accounted for one, a genuine two-against-one divergence the other.
+
+## 2026-11-30 - control audit and documentation
+
+Owner asked for proof that the icon gallery shows only controls in current use, and a
+completeness check. tools\audit.ps1 now parses every page XAML, resolves each wired handler
+against its code-behind, and compares referenced image assets against the files on disk.
+Output written to docs\MANIFEST-CONTROLS.md.
+
+Finding one: nine image assets are referenced nowhere - pencil1 through pencil5, pencil_a,
+pencil_b and dotnet_bot.png. The five pencil variants are the icon-style options, which
+confirms the recorded defect from code rather than inference: the assets exist, AppSettings
+stores a choice, and nothing loads either.
+
+Finding two: the gallery was incomplete. Twelve controls used by the app were absent,
+including SearchBar, Editor, the Done picker button, the recipe buttons, the 22pt chevrons
+on History (Entry uses 28pt) and both GraphicsView drawables.
+
+Owner's words on the cause: "i'm missing the mean window time adjustment" - that was a
+Border IsVisible=False, not a deletion, and the same class of error produced the stale
+ProfilePage.xaml reading earlier in the session.
