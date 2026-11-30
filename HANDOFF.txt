@@ -1,0 +1,305 @@
+================================================================================
+QCFOOD TRACKER - HANDOFF
+Drag this file into a new chat to start work with full context.
+Last updated: 2026-12-01
+================================================================================
+
+READ THIS FIRST
+---------------
+This file is the entry point. It is self-contained, but four documents in docs/
+carry the detail and you should read them before touching code:
+
+  docs/SESSION-BRIEF.md    Working rules. Read before doing anything.
+  docs/HANDOVER.md         Project state, binding decisions, open defects.
+  docs/SCOPE.md            What is done, what is next, what is on hold.
+  docs/JOURNAL.md          Why things are the way they are. Long. Search it.
+  docs/LOCATIONS.md        Every path, build and deploy commands, traps.
+
+If this file and the docs disagree, the docs win. If the docs and the code
+disagree, the code wins, and the doc is a bug to fix.
+
+
+1. THE OWNER
+------------
+Walter. He does not read code. Explain in plain language, not in identifiers.
+He is precise about what he wants and will correct you when you guess wrong.
+He has corrected this project's assistant more than once for over-building.
+
+His standing instructions, in his words:
+  "I always want the script alternative please"
+  "so you don't keep making the same mistake"
+  "Check your own work before submitting"
+
+Practical meaning:
+  - Prefer a script over a manual file edit.
+  - One action per step. Short answers. Minimise code blocks.
+  - Verify on the real device before claiming something works.
+  - When he describes standard platform behaviour, check whether the app
+    already does it before writing code. It often does.
+
+
+2. THE PROJECT
+--------------
+  Stack        C# / .NET MAUI, net10.0-android only. No iOS, no Windows.
+  App id       com.qcfood.tracker, version 1.0 (1)
+  Repo         github.com/WinterDonut51/qcfood, branch main
+  Device       Samsung SM-S921B, Android 17 / API 37
+               1080x2340 px, density 480 = 3 px per dip = 360x780 dip
+  Data         sqlite-net-pcl, qcfood.db3, schema v7, 8 tables
+  Focus        protein and energy, in kilojoules
+
+What it is: a food tracker. Log what you ate, see energy and protein against
+daily targets, browse history as charts, keep a library of ingredients and
+recipes. An AI assistant is planned but not built.
+
+Palette is hard-coded in code-behind by choice:
+  accent #0072CE   ink #15202B     muted #5C6B7A   stroke #E2E8F0
+  tint   #E7F1FB   good #12B76A    danger #D32F2F  disabled #C3CDD8
+
+No dependency injection. Pages construct their own services. Static
+InsertContext and DateContext carry state across tab switches.
+
+
+3. FOLDER STRUCTURE
+-------------------
+  App.xaml / App.xaml.cs        Application entry
+  AppShell.xaml / .cs           Tab bar and routes
+  MauiProgram.cs                MAUI host builder
+  QCFood.csproj                 Project file
+  QCFood.slnx                   Solution
+
+  Pages/          7 pages, XAML plus code-behind
+                    EntryPage        today's log, the main screen
+                    LibraryPage      ingredients and recipes, largest file
+                    HistoryPage      charts and calendar
+                    ProfilePage      targets, meal windows, gallery link
+                    RecipeEditorPage recipe ingredient picker
+                    AssistantPage    placeholder, not wired
+                    IconGalleryPage  every control and icon, for reference
+  Services/       AppSettings, CrashLog, DataStore, InsertContext,
+                  LibraryService, LogService, RecipeService, TargetService
+  Models/         FoodItem, FoodLogEntry, FoodModels, Nutrition
+  Controls/       BlurBackdrop, CalendarBuilder, LayoutProbe, SlidingSegments
+  Data/           QcDatabase.cs, schema and migrations
+  Charts/         ProgressBarDrawable, WeekBarChartDrawable
+  ViewModels/     EntryViewModels.cs
+  Resources/      Styles (QcTheme, Styles, Colors), Images, AppIcon, Splash
+  Platforms/      Android only. MainActivity, MainApplication, manifest.
+  docs/           The five documents listed at the top
+  tools/          smoke.ps1, measure.ps1, screen.ps1
+
+This is the standard MAUI shape. Do not restructure it. Moving folders churns
+every namespace for no gain.
+
+
+4. BUILD AND DEPLOY - THE BIGGEST TIME SINK
+-------------------------------------------
+A Debug build does NOT embed assemblies. MAUI fast-deploys them separately, so
+adb install -r leaves the phone running OLD code while reporting Success. This
+has wasted whole sessions.
+
+Always build with:
+
+  dotnet build QCFood.csproj -c Debug -f net10.0-android -p:EmbedAssembliesIntoApk=true
+
+About 70 to 110 seconds. The APK is about 82 MB. A five second build did
+nothing.
+
+Then:
+
+  adb install -r bin\Debug\net10.0-android\com.qcfood.tracker-Signed.apk
+  adb shell am force-stop com.qcfood.tracker
+  adb shell am start -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -n com.qcfood.tracker/crc6432c305f17d1b41a3.MainActivity
+
+adb lives at C:\Program Files (x86)\Android\android-sdk\platform-tools\adb.exe
+Call it as an executable. Through cmd /c the quotes are lost.
+
+NEVER use `adb shell monkey` to launch the app. It sets the phone's
+accelerometer_rotation to 1 for any package it launches, including Samsung
+Settings. That produced a false bug report that cost a session. Use am start.
+
+
+5. RULES THAT BIND
+------------------
+  - ASCII only in every file you write. Use XML entities for symbols:
+    &#215; multiply, &#216; diameter, &#183; middle dot,
+    &#8249; left chevron, &#8250; right chevron.
+    PowerShell Get-Content and Set-Content default to Windows-1252 and have
+    double-encoded this project before. Always pass a UTF8Encoding object to
+    WriteAllText.
+
+  - Never delete a named XAML element. Code-behind references it and the build
+    breaks with CS0103. Set it transparent or invisible instead.
+
+  - Record the sha before editing. Commit, push, then confirm with
+    git show HEAD:<path>. An exit code of 0 is not evidence.
+
+  - Never touch the phone database. Never add a NuGet package without asking.
+
+  - Never read C:\Users\Walter\Desktop\App-QCFood\. It holds live API keys.
+
+  - The edit tool can silently convert a file to CRLF. The repo blobs are
+    mixed. Check with a byte scan and convert back with
+    New-Object System.Text.UTF8Encoding($false).
+
+  - The docs in docs/ are UTF-16LE with CRLF, not UTF-8. Read and write them
+    with New-Object System.Text.UnicodeEncoding($false, $true) or you will
+    rewrite the whole file.
+
+  - _scratch/ is git-ignored. The SDK compiles every .cs it finds there, which
+    produced 76 CS0111 errors once. Keep only screenshots and logs in it.
+
+
+6. WHAT IS DONE
+---------------
+  Data        Schema v7, 8 tables, 9 seeded Coles products, 6 labels with Bag
+              protected, 24 demo days
+  Entry       Grid header, kJ and protein bars, meal sections, grouped rows
+              with count badge, detached ingredients greyed, day nav and
+              swipe, calendar with blur, edit sheet, toast
+  Per-line    A plus on any row of a past day copies that entry to today
+  Library     Ingredients and Recipes toggle, label chips, search, add sheet,
+              ingredient form with four metric table, label manager, recipe
+              detail, log whole recipe
+  History     Four charts, 1:1 drag with half slot snap, continuous seven
+              days, calendar, month cache
+  Profile     Daily targets, week start, meal windows, remove demo data,
+              link to the icon gallery
+  Recipes     Create, edit, delete, ingredient picker
+  Gallery     Every control and icon with a number, size and where-used line.
+              Tapping a sample navigates to the page and opens the sheet that
+              holds the control.
+  Rotation    Follows the phone auto-rotate setting. The app sets no
+              orientation at all. This is correct and deliberate.
+
+
+7. CONTROL NUMBERING
+--------------------
+Every control carries a three digit number, used in the gallery and in
+conversation with the owner.
+
+  001-024   Buttons, one number per page a control is used on
+  101-105   Segmented and unit toggles
+  201-202   Label chips
+  301-310   Round icon buttons, chevrons, tiles
+  401-406   Fields
+  501-506   Metrics, calendar marks, toast, drawables
+  601-606   Image assets
+
+Retired numbers are reused rather than overlapped. 009 and 010 are now the
+History calendar pair. 105 was merged into 104.
+
+Real button geometry, corrected 2026-12-01:
+  QC_ButtonPrimary   50 high, radius 14, font 15, bold
+  QC_ButtonGhost     44 high, radius 12, font 13
+Only buttons that set HeightRequest="38" locally are 38 high. The owner has
+not chosen one height, so the styles were left alone.
+
+Buttons are half width (WidthRequest 148) and right aligned since 2026-12-01.
+Pairs sit in a Grid with ColumnSpacing 16.
+
+
+8. OPEN DEFECTS
+---------------
+  1. The AI key can never exist. AppSettings.SetAiKeyAsync has no caller, so
+     HasAiKeyAsync is always false, the FAB stays disabled, and AssistantPage
+     leads to a Profile with no key field.
+
+  2. Recipe provenance is lost. LogFoodAsync never sets RecipeId or
+     IsModifiedRecipe, so logging a recipe writes unrelated rows and the
+     parked "modified from saved recipe" banner has no basis.
+
+  3. AppSettings.IconStyle is read only by PencilIcon, which returns a
+     constant. LibraryPage hard-codes pencil.png. The five icon options do
+     nothing, and their assets were deleted on 2026-12-01 as unreferenced.
+     Either remove the picker or add the assets back.
+
+  4. Gallery is missing: SearchBar, Editor, the History 22pt chevrons,
+     ProgressBar and the chart drawables.
+
+  5. Dead code: Services/DataStore.cs has no callers. LogService.CopyMealAsync
+     and CopyDayAsync are unused; per-line copy is the shipped feature.
+
+  6. FoodItem.Barcode waits for the scanner. FoodItem.IsEatingOutOneOff is
+     never written.
+
+  7. WAL was 3.9 MB against a 4 KB database. A checkpoint on close would tidy
+     it.
+
+
+9. ON HOLD
+----------
+  AI provider and default model    Not discussed, pros and cons not laid out
+  API key screen and test ping     Blocked by the above
+  Assistant and FAB activation     Blocked by the above
+  Barcode to Open Food Facts       Not started
+  Voice logging                    Not started
+  ZIP backup and restore           Not started
+  Ingredient picture               A picture attached while adding, not
+                                   thumbnail picking
+  BLE kitchen scale                Not started, hardware dependent
+
+
+10. OPEN QUESTIONS FOR THE OWNER
+--------------------------------
+  1. CommunityToolkit.Maui allowed? MAUI has no built-in long-press, and
+     hand-rolling it inside a BindableLayout of forty rows is fragile.
+  2. AI provider and default model: not discussed.
+  3. Voice: Android SpeechRecognizer, or record and upload to Gemini?
+  4. API key in Profile, or on the Assistant screen?
+  5. One button height for the whole app, or keep primary 50 and ghost 44?
+
+
+11. TRAPS THAT HAVE ACTUALLY BITTEN
+-----------------------------------
+  - Debug build without EmbedAssembliesIntoApk ships no code. adb still says
+    Success. You are testing the old app.
+  - adb shell monkey flips the phone's auto-rotate setting. Use am start.
+  - adb exec-out screencap -p > file produces an unreadable PNG. Use
+    adb shell screencap -p /sdcard/x.png then adb pull.
+  - A TapGestureRecognizer on a layout wrapping a Button never fires. The
+    Button swallows the tap. Attach the gesture to the Button itself.
+  - Naive <Border counting is fooled by <Border.GestureRecognizers>. Trace
+    nesting depth line by line instead.
+  - The edit tool converts files to CRLF. The repo blobs are mixed.
+  - The docs are UTF-16LE. Writing them as UTF-8 rewrites the whole file.
+  - With auto-rotate ON, Android is USER_ROTATION_FREE and ignores
+    user_rotation. Simulating landscape via settings only works with
+    auto-rotate OFF.
+  - The GitHub contents API can serve a cached copy even with a ref pinned to
+    a sha. Use git show HEAD:<path> for certainty.
+
+
+12. HOW TO START A SESSION
+--------------------------
+  1. Read docs/SESSION-BRIEF.md, then docs/HANDOVER.md section 5 (defects).
+  2. Run git log --oneline -5 and git status to see where things stand.
+  3. Ask the owner what he wants to work on. Do not pick for him.
+  4. Before editing, record the sha. After editing, build with the full
+     command in section 4, install, force-stop, am start, and verify on the
+     device.
+  5. Commit with a RevNNN prefix and push. Confirm with git show HEAD:<path>.
+  6. Append to docs/JOURNAL.md what you did and what you learned.
+
+Scripts are named RevNNN and count upward, never reused. Backups go to
+%USERPROFILE%\qcfood-backup\RevNNN\.
+
+
+13. RECENT HISTORY
+------------------
+  Rev119-120  Buttons to half width, right aligned. Pairs get ColumnSpacing 16.
+  Rev121      Renamed "Remove sample data" to "Data Delete" and "Log all
+              ingredients to a meal" to "Make Recipe".
+  Rev122      Icon gallery rebuilt. Ideas section removed, buttons data-driven
+              from a ButtonSpec array, tapping a sample opens the sheet that
+              holds the control.
+  Rev123      Rotation. Three attempts: a portrait lock, then an in-app
+              switch, then removal of both. The app now sets no orientation
+              and follows the phone setting, which is what the owner wanted
+              all along.
+  2026-12-01  Cleanup. Deleted 23 one-off scripts, docs/snapshot, entry-ref.png,
+              _scratch and 9 unused image assets. Added this file.
+
+================================================================================
+END
+================================================================================

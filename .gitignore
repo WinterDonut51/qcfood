@@ -9,3 +9,11 @@ obj/
 
 # OS-generated files
 .DS_Store
+
+# Scratch space: screenshots, logs, dumps. Never commit anything here.
+_scratch/
+scratch/
+
+# Backup copies of source files
+_backup/
+backup-*/
