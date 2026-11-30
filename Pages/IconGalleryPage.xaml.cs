@@ -240,7 +240,7 @@ public partial class IconGalleryPage : ContentPage
         Pill(IdeaChip, "713", "New", "Outlined");
         Pill(IdeaChip, "714", "\u00D7", "Remove");
 
-        RoundUnits(IdeaUnit, "715", new[] { "g", "ml" }, 0, "Pair");
+
         RoundUnits(IdeaUnit, "716", new[] { "g", "ml", "ea" }, 1, "Triple");
         RoundUnits(IdeaUnit, "717", new[] { "1", "2", "3" }, 2, "Serves");
         RoundUnits(IdeaUnit, "718", new[] { "\u2212", "+" }, 0, "Stepper");
