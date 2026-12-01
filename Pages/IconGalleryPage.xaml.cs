@@ -18,12 +18,13 @@ public partial class IconGalleryPage : ContentPage
 
     private static readonly (string No, string File, string Size, string Where, bool Tab)[] Icons =
     {
-        ("601", "fab_assistant.png", "\u00D858", "Entry FAB", false),
+        ("601", "reset_cross.png", "\u00D836", "Entry header, shown when not today or a sort is on", false),
         ("602", "pencil.png", "\u00D836", "Library header", false),
         ("603", "tab_entry.png", "26", "tab bar", true),
         ("604", "tab_library.png", "26", "tab bar", true),
         ("605", "tab_history.png", "26", "tab bar", true),
-        ("606", "tab_profile.png", "26", "tab bar", true)
+        ("606", "tab_profile.png", "26", "tab bar", true),
+        ("607", "fab_assistant.png", "\u00D858", "Entry FAB, disabled until an AI key exists", false)
     };
 
     private sealed record ButtonSpec(
