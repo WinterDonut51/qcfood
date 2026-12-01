@@ -95,8 +95,10 @@ InsertContext and DateContext carry state across tab switches.
                   Double-click in Windows Explorer to mirror the phone.
   .vscode/        tasks.json holds the Phone Screen task. Ctrl+Shift+B.
   tools/phone-button/
-                  A tiny local extension that puts a Phone button in the
-                  status bar. Source only. Installed by copying to
+                  A tiny local extension. Two status bar buttons: Scrcpy
+                  mirrors the phone, Emulator starts Galaxy_S24_Sim with
+                  Quick Boot. DONE, no further work. Source only. Installed
+                  by copying to
                   %USERPROFILE%\.vscode\extensions\local.qcfood-phone-button-1.0.0
   images/         SVG mockups. entrypage-01.svg and entrypage-02.svg cover the
                   Entry page; entrypage-03.svg was built in Rev135 and deleted in

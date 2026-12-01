@@ -1,0 +1,58 @@
+# QCFood — Android debug loop rules
+
+## Emulator: Galaxy_S24_Sim
+
+Always launch `Galaxy_S24_Sim` with **Quick Boot** enabled. Never pass `-no-snapshot`
+or `-no-snapshot-load`; those force a cold boot and throw away the saved snapshot,
+which is the single biggest cost in the debug loop.
+
+Launch command:
+
+```
+emulator -avd Galaxy_S24_Sim -gpu host
+```
+
+Or click the **Emulator** status bar button (next to **Scrcpy**), which runs the same
+command after checking acceleration and whether the emulator is already up.
+
+Quick Boot is guaranteed by these `config.ini` settings (already applied):
+
+```
+fastboot.forceFastBoot=yes
+fastboot.forceColdBoot=no
+```
+
+Keep the emulator running in the background for the whole session. Do not shut it
+down between builds, and do not restart it to pick up code changes.
+
+## Pushing updates
+
+Push incrementally instead of restarting the emulator:
+
+- Reinstall the app in place: `adb install -r bin/Debug/net10.0-android/<app>.apk`
+- Or use hot reload / `dotnet build -t:Run` against the running device.
+- Only cold-boot the emulator if the system image, AVD config, or a native
+  dependency actually changed.
+
+## Prerequisite: hardware acceleration (configured)
+
+Intel VT-x is enabled in firmware and the AEHD hypervisor driver (v2.2) is
+installed and running as the `aehd` service. Verify with:
+
+```
+emulator -accel-check     # expect exit code 0
+```
+
+If it ever regresses to exit code 6, reinstall the driver:
+
+```
+%LOCALAPPDATA%\Android\Sdk\extras\google\Android_Emulator_Hypervisor_Driver\silent_install.bat
+```
+
+That script self-elevates, so a UAC prompt appears.
+
+## Physical device (secondary target)
+
+A Galaxy S24 (`SM-S921B`, serial `RFCX80L46YA`) is connected over ADB. It is the
+real hardware this AVD imitates, so prefer it for anything performance-sensitive.
+Mirror it with `Start-Phone-Screen.cmd` (scrcpy).
