@@ -20,7 +20,7 @@
             its ink width. FontAutoScalingEnabled is off so the geometry is exact.
           -->
           <Grid HeightRequest="89.07">
-            <Label x:Name="DayTitleLabel" Text="{Binding DayTitle}" FontSize="27" FontAttributes="Bold" FontAutoScalingEnabled="False" MaxLines="1" LineBreakMode="TailTruncation" HorizontalTextAlignment="Start" VerticalTextAlignment="Center" HorizontalOptions="Start" VerticalOptions="Start" WidthRequest="126" HeightRequest="35" Margin="16.93,13.27,0,0" TextColor="{StaticResource QC_TextPrimary}">
+            <Label x:Name="DayTitleLabel" Text="{Binding DayTitle}" FontSize="{Binding DayTitleFontSize}" FontAttributes="Bold" FontAutoScalingEnabled="False" MaxLines="1" LineBreakMode="NoWrap" HorizontalTextAlignment="Start" VerticalTextAlignment="Center" HorizontalOptions="Start" VerticalOptions="Start" WidthRequest="126" HeightRequest="35" Margin="16.93,13.27,0,0" TextColor="{StaticResource QC_TextPrimary}">
               <Label.GestureRecognizers>
                 <TapGestureRecognizer Tapped="OnOpenCalendar" />
               </Label.GestureRecognizers>

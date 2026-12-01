@@ -54,6 +54,31 @@ public partial class EntryPage : ContentPage, IQueryAttributable
     public ObservableCollection<MealSection> MealSections { get; } = new();
 
     public string DayTitle { get; private set; } = "Today";
+
+    /// <summary>
+    /// Shrinks the day title when the word is wider than the 126 dp the layout
+    /// allows before the reset cross. Measured at 27 dp in Open Sans bold:
+    /// Wednesday is 146.7 dp and Tomorrow 132, so both would truncate.
+    /// </summary>
+    public double DayTitleFontSize { get; private set; } = 27;
+
+    private const double DayTitleWidth = 126;
+    private const double DayTitleBaseSize = 27;
+
+    private static readonly Dictionary<string, double> DayTitleWidths = new()
+    {
+        ["Today"] = 76.67,
+        ["Yesterday"] = 124.67,
+        ["Tomorrow"] = 132.00,
+        ["Monday"] = 100.33,
+        ["Tuesday"] = 105.00,
+        ["Wednesday"] = 146.67,
+        ["Thursday"] = 117.33,
+        ["Friday"] = 75.00,
+        ["Saturday"] = 111.33,
+        ["Sunday"] = 92.33,
+    };
+
     public string DateLine { get; private set; } = string.Empty;
     public string EnergyLine { get; private set; } = string.Empty;
     public string ProteinLine { get; private set; } = string.Empty;
@@ -253,7 +278,15 @@ public partial class EntryPage : ContentPage, IQueryAttributable
             ? "Today"
             : _viewDate.Date == today.AddDays(-1)
                 ? "Yesterday"
-                : _viewDate.ToString("dddd");
+                : _viewDate.Date == today.AddDays(1)
+                    ? "Tomorrow"
+                    : _viewDate.ToString("dddd");
+
+        // Shrink rather than truncate: the cross starts at x 145, so the title has
+        // 126 dp and "Wednesday" needs 146.7 at full size.
+        DayTitleFontSize = DayTitleWidths.TryGetValue(DayTitle, out var inkWidth) && inkWidth > DayTitleWidth
+            ? Math.Floor(DayTitleBaseSize * DayTitleWidth / inkWidth * 10) / 10
+            : DayTitleBaseSize;
 
         DateLine = _viewDate.ToString("d MMMM");
 
@@ -275,6 +308,7 @@ public partial class EntryPage : ContentPage, IQueryAttributable
             : Color.FromArgb("#C3CDD8");
 
         OnPropertyChanged(nameof(DayTitle));
+        OnPropertyChanged(nameof(DayTitleFontSize));
         OnPropertyChanged(nameof(DateLine));
         OnPropertyChanged(nameof(ShowResetCross));
         OnPropertyChanged(nameof(EnergyLine));
