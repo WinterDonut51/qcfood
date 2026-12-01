@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Reset cross for the Entry header. Traced from exchange/Cross.svg: the
+     original used a <text> element, which MAUI's rasterizer cannot handle
+     (HarfBuzz version clash), so the multiplication sign is drawn as two
+     strokes instead. Same circle, same diameter, same position.
+
+     Geometry is in the 102-unit viewBox, which the Image renders at 36dp
+     (108px on this 3x phone). Measured from the old Label glyph: circle
+     106px across, arms 37px corner to corner, stroke 4.95px perpendicular. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="102" height="102" viewBox="0 0 102 102">
+  <circle cx="51" cy="51" r="49.46" fill="#FBE4E3" stroke="#D32F2F" stroke-width="1.2"/>
+  <g stroke="#D42F2F" stroke-width="4.68" stroke-linecap="butt">
+    <line x1="35.0" y1="36.9" x2="67.0" y2="68.9"/>
+    <line x1="67.0" y1="36.9" x2="35.0" y2="68.9"/>
+  </g>
+</svg>

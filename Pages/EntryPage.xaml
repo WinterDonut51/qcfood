@@ -30,8 +30,8 @@
               <Border.GestureRecognizers>
                 <TapGestureRecognizer Tapped="OnResetCrossTapped" />
               </Border.GestureRecognizers>
-              <Border WidthRequest="36" HeightRequest="36" BackgroundColor="#FBE4E4" Stroke="#D32F2F" StrokeThickness="0.67" StrokeShape="RoundRectangle 18" Padding="0" HorizontalOptions="Center" VerticalOptions="Center">
-                <Label Text="&#215;" FontFamily="OpenSansRegular" FontSize="28.75" FontAutoScalingEnabled="False" HeightRequest="40" TextColor="{StaticResource QC_Danger}" HorizontalOptions="Center" VerticalOptions="Center" TranslationY="0.17" />
+              <Border WidthRequest="36" HeightRequest="36" BackgroundColor="Transparent" StrokeThickness="0" StrokeShape="RoundRectangle 18" Padding="0" HorizontalOptions="Center" VerticalOptions="Center">
+                <Image Source="reset_cross.png" WidthRequest="36" HeightRequest="36" Aspect="AspectFit" />
               </Border>
             </Border>
 
