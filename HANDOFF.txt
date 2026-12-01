@@ -1,7 +1,7 @@
 ================================================================================
 QCFOOD TRACKER - HANDOFF
 Drag this file into a new chat to start work with full context.
-Last updated: 2026-12-01
+Last updated: 2026-12-01 (Rev136)
 ================================================================================
 
 READ THIS FIRST
@@ -167,6 +167,13 @@ Settings. That produced a false bug report that cost a session. Use am start.
   Entry       Grid header, kJ and protein bars, meal sections, grouped rows
               with count badge, detached ingredients greyed, day nav and
               swipe, calendar with blur, edit sheet, toast
+  Entry head  Rebuilt 2026-12-01 to the Rev135 mockup. Title and date open
+              the calendar. Chevrons are Paths (not glyphs) inside a soft
+              radial halo, and the next one is always drawn, so future dates
+              are reachable. A reset cross appears whenever the view date is
+              not today. Both bars are tappable and sort every meal's rows by
+              energy or protein, highest first; the bar not in force dims to
+              0.35. The cross clears a sort first, then returns to today.
   Per-line    A plus on any row of a past day copies that entry to today
   Library     Ingredients and Recipes toggle, label chips, search, add sheet,
               ingredient form with four metric table, label manager, recipe
@@ -199,6 +206,11 @@ conversation with the owner.
 Retired numbers are reused rather than overlapped. 009 and 010 are now the
 History calendar pair. 105 was merged into 104.
 
+308 is now a Path, not a glyph. The Entry day chevrons were rebuilt on
+2026-12-01 as "M 8.7,1.5 L 1.5,10.65 L 8.7,19.8" at stroke 3 inside a 38 dp
+circle, because a 30 pt chevron character rendered 19x22 px against the
+mockup's 34x68. The gallery still draws the old glyph and needs updating.
+
 Real button geometry, corrected 2026-12-01:
   QC_ButtonPrimary   50 high, radius 14, font 15, bold
   QC_ButtonGhost     44 high, radius 12, font 13
@@ -225,7 +237,9 @@ Pairs sit in a Grid with ColumnSpacing 16.
      Either remove the picker or add the assets back.
 
   4. Gallery is missing: SearchBar, Editor, the History 22pt chevrons,
-     ProgressBar and the chart drawables.
+     ProgressBar and the chart drawables. It also still draws the old Entry
+     day chevrons as 28 pt glyphs and the bars as 194 x 6; the app now uses
+     Paths and 30 dp tap Borders. Update 308 and 505.
 
   5. Dead code: Services/DataStore.cs has no callers. LogService.CopyMealAsync
      and CopyDayAsync are unused; per-line copy is the shipped feature.
@@ -269,9 +283,18 @@ Pairs sit in a Grid with ColumnSpacing 16.
     adb shell screencap -p /sdcard/x.png then adb pull.
   - A TapGestureRecognizer on a layout wrapping a Button never fires. The
     Button swallows the tap. Attach the gesture to the Button itself.
+  - A GraphicsView is not a tap target. A 6 dp bar cannot be hit. Wrap it in
+    a Border with a real height and put the TapGestureRecognizer on the
+    Border.
+  - GradientStop has no Opacity property in MAUI. Setting one throws
+    XamlParseException at load and the app dies on that page. Bake the alpha
+    into the Color instead (#1215202B).
+  - A text chevron glyph is much smaller than its font-size suggests. A 30 pt
+    chevron rendered 19x22 px. Use a Path when the size matters.
   - Naive <Border counting is fooled by <Border.GestureRecognizers>. Trace
     nesting depth line by line instead.
-  - The edit tool converts files to CRLF. The repo blobs are mixed.
+  - The edit tool converts files to CRLF. The repo blobs are mixed. Check the
+    original with git cat-file blob, not git show, which translates newlines.
   - The docs are UTF-16LE. Writing them as UTF-8 rewrites the whole file.
   - With auto-rotate ON, Android is USER_ROTATION_FREE and ignores
     user_rotation. Simulating landscape via settings only works with
