@@ -95,12 +95,12 @@ InsertContext and DateContext carry state across tab switches.
                   Double-click in Windows Explorer to mirror the phone.
   .vscode/        tasks.json holds the Phone Screen task. Ctrl+Shift+B.
   tools/phone-button/
-                  A tiny local extension. Two status bar buttons: Scrcpy
-                  mirrors the phone, Emulator starts Galaxy_S24_Sim with
-                  Quick Boot. DONE, no further work. Source only. Installed
-                  by copying to
+                  A tiny local extension. One status bar button: Emulator
+                  starts Galaxy_S24_Sim with Quick Boot. DONE, no further
+                  work. Source only. Installed by copying to
                   %USERPROFILE%\.vscode\extensions\local.qcfood-phone-button-1.0.0
-  images/         SVG mockups. entrypage-01.svg and entrypage-02.svg cover the
+                  Mirroring the phone is separate: Start-Phone-Screen.cmd or
+                  the Phone Screen task, both running tools/screen.ps1.
                   Entry page; entrypage-03.svg was built in Rev135 and deleted in
                   Rev137. Two files remain, both current.
   exchange/       Files the owner hands over. entrypage-edit.svg is the header
@@ -645,6 +645,13 @@ Scripts are named RevNNN and count upward, never reused. Backups go to
               LOCATIONS corrected for the owner's deletion of
               images/delete-cross-01.svg. exchange/Cross.svg recorded as a held
               asset, not a task.
+
+  Rev150      The Emulator button carries only the Emulator. The Scrcpy status
+              bar item, its command contribution and its handler are removed;
+              mirroring the phone is Start-Phone-Screen.cmd or the Phone Screen
+              task, both running tools/screen.ps1 directly. The accel-check,
+              already-running test and launch line are unchanged, and the
+              extension was verified to bring emulator-5554 up after a kill.
 
 ================================================================================
 END
