@@ -104,7 +104,7 @@ InsertContext and DateContext carry state across tab switches.
                   Entry page; entrypage-03.svg was built in Rev135 and deleted in
                   Rev137. delete-cross-01.svg is the standalone red delete button.
   exchange/       Files the owner hands over. entrypage-edit.svg is the header
-                  mockup from Rev135; Cross.svg is the reset cross from Rev145.
+                  mockup from Rev135; Cross.svg is a held asset, not a task.
   Convert_Page_SVG.txt
                   How to rebuild a page as an SVG mockup. Read it first.
 
