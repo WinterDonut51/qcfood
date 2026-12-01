@@ -7,7 +7,7 @@ rem Double-clicking inside VS Code only opens it in the editor - VS Code
 rem never runs files. Use the Run button there, or Explorer here.
 rem %~dp0 is this file's own folder, so it works from anywhere.
 
-powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0tools\screen.ps1" -MaxSize 1200
+powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0tools\screen.ps1" -MaxSize 1000
 
 if errorlevel 1 (
     echo.

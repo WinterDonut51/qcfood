@@ -10,7 +10,7 @@
         "-NoProfile",
         "-ExecutionPolicy", "Bypass",
         "-File", "${workspaceFolder}\\tools\\screen.ps1",
-        "-MaxSize", "1200"
+        "-MaxSize", "1000"
       ],
       "group": { "kind": "build", "isDefault": true },
       "presentation": {
