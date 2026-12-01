@@ -176,7 +176,7 @@ public partial class EntryPage : ContentPage, IQueryAttributable
     {
         if (CalendarOverlay.IsVisible)
         {
-            SheetOverlay.HideNow(CalendarOverlay, PageContent);
+            SheetOverlay.HideNow(CalendarOverlay);
             return true;
         }
 
@@ -472,7 +472,7 @@ public partial class EntryPage : ContentPage, IQueryAttributable
         _calendarMonth = new DateTime(_viewDate.Year, _viewDate.Month, 1);
 
         // Card first, then fill it: opening should feel instant.
-        _ = SheetOverlay.ShowAsync(CalendarOverlay, PageContent, CalendarPanel, 40);
+        _ = SheetOverlay.ShowAsync(CalendarOverlay, CalendarPanel, 40);
 
         await RenderCalendarAsync();
     }
@@ -491,12 +491,12 @@ public partial class EntryPage : ContentPage, IQueryAttributable
 
     private void OnCalendarCloseClicked(object sender, EventArgs e)
     {
-        _ = SheetOverlay.HideAsync(CalendarOverlay, PageContent, CalendarPanel, 40);
+        _ = SheetOverlay.HideAsync(CalendarOverlay, CalendarPanel, 40);
     }
 
     private async void OnCalendarTodayClicked(object sender, EventArgs e)
     {
-        SheetOverlay.HideNow(CalendarOverlay, PageContent);
+        SheetOverlay.HideNow(CalendarOverlay);
 
         if (_viewDate.Date == DateTime.Today) return;
 
@@ -521,7 +521,7 @@ public partial class EntryPage : ContentPage, IQueryAttributable
 
     private async void OnCalendarDayPicked(DateTime date)
     {
-        SheetOverlay.HideNow(CalendarOverlay, PageContent);
+        SheetOverlay.HideNow(CalendarOverlay);
 
         _viewDate = date.Date;
         await RefreshAsync();
@@ -725,14 +725,14 @@ public partial class EntryPage : ContentPage, IQueryAttributable
         ApplyEditSegments();
 
         EditOverlay.IsVisible = true;
-        await SheetOverlay.ShowAsync(EditOverlay, PageContent, EditPanel, 760);
+        await SheetOverlay.ShowAsync(EditOverlay, EditPanel, 760);
 
         RecalcEdit();
     }
 
     private async Task CloseEditSheetAsync()
     {
-        await SheetOverlay.HideAsync(EditOverlay, PageContent, EditPanel, 760);
+        await SheetOverlay.HideAsync(EditOverlay, EditPanel, 760);
         _editEntry = null;
         _editFood = null;
     }

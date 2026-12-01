@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui" xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml" xmlns:vm="clr-namespace:QCFood.ViewModels" x:Class="QCFood.Pages.LibraryPage" Shell.NavBarIsVisible="False" Title="Library" BackgroundColor="{StaticResource QC_PageBackground}" xmlns:controls="clr-namespace:QCFood.Controls">
   <Grid RowDefinitions="Auto,*" BackgroundColor="{StaticResource QC_PageBackground}">
-    <Grid x:Name="PageContent" Grid.Row="0" Grid.RowSpan="2" RowDefinitions="Auto,*">
     <VerticalStackLayout Grid.Row="0" Padding="16,10,16,4" Spacing="6">
       <Grid ColumnDefinitions="*,Auto,Auto,Auto" ColumnSpacing="6">
         <controls:SlidingSegments x:Name="FoodsToggle" Grid.Column="0" VerticalOptions="Center" />
@@ -47,7 +46,6 @@
     <Border x:Name="ToastBar" Grid.Row="0" Grid.RowSpan="2" IsVisible="False" VerticalOptions="End" Margin="16,0,16,14" BackgroundColor="#15202B" StrokeThickness="0" StrokeShape="RoundRectangle 12" Padding="14,10">
       <Label x:Name="ToastLabel" TextColor="White" FontSize="13" />
     </Border>
-    </Grid>
     <!-- ===================== Search ===================== -->
     <Grid x:Name="SearchOverlay" Grid.Row="0" Grid.RowSpan="2" IsVisible="False" BackgroundColor="{StaticResource QC_PageBackground}">
       <Grid RowDefinitions="Auto,*" Padding="16,10,16,0">

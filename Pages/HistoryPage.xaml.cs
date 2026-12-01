@@ -158,7 +158,7 @@ public partial class HistoryPage : ContentPage, IQueryAttributable
     {
         if (CalendarOverlay.IsVisible)
         {
-            SheetOverlay.HideNow(CalendarOverlay, PageContent);
+            SheetOverlay.HideNow(CalendarOverlay);
             return true;
         }
 
@@ -648,7 +648,7 @@ public partial class HistoryPage : ContentPage, IQueryAttributable
     {
         _calendarMonth = new DateTime(_rangeStart.Year, _rangeStart.Month, 1);
 
-        _ = SheetOverlay.ShowAsync(CalendarOverlay, PageContent, CalendarPanel, 40);
+        _ = SheetOverlay.ShowAsync(CalendarOverlay, CalendarPanel, 40);
 
         if (_builtMonth == _calendarMonth && _builtVersion == DataStore.Version)
         {
@@ -700,12 +700,12 @@ public partial class HistoryPage : ContentPage, IQueryAttributable
 
     private void OnCalendarCloseClicked(object sender, EventArgs e)
     {
-        _ = SheetOverlay.HideAsync(CalendarOverlay, PageContent, CalendarPanel, 40);
+        _ = SheetOverlay.HideAsync(CalendarOverlay, CalendarPanel, 40);
     }
 
     private async void OnCalendarTodayClicked(object sender, EventArgs e)
     {
-        SheetOverlay.HideNow(CalendarOverlay, PageContent);
+        SheetOverlay.HideNow(CalendarOverlay);
 
         ClearSelection();
         _rangeStart = DateTime.Today.AddDays(-6);
@@ -718,7 +718,7 @@ public partial class HistoryPage : ContentPage, IQueryAttributable
 
     private void OnCalendarDayPicked(DateTime date)
     {
-        SheetOverlay.HideNow(CalendarOverlay, PageContent);
+        SheetOverlay.HideNow(CalendarOverlay);
 
         ClearSelection();
 

@@ -1,9 +1,9 @@
 namespace QCFood.Controls;
 
 /// <summary>
-/// The shared look for every floating sheet: the page behind is tinted and
-/// blurred, and the sheet fades in over it. Keeps the calendar, the edit sheet
-/// and the library sheets behaving the same way.
+/// The shared look for every floating sheet: the page behind is tinted and the
+/// sheet fades in over it. Keeps the calendar, the edit sheet and the library
+/// sheets behaving the same way.
 /// </summary>
 public static class SheetOverlay
 {
@@ -11,17 +11,15 @@ public static class SheetOverlay
     private const uint FadeOutMs = 130;
 
     /// <summary>
-    /// Shows <paramref name="overlay"/> over <paramref name="page"/>, blurring the
-    /// page and fading the overlay in. When <paramref name="card"/> and
-    /// <paramref name="slideFrom"/> are given the card also slides up into place.
+    /// Shows <paramref name="overlay"/> and fades it in. When <paramref name="card"/>
+    /// and <paramref name="slideFrom"/> are given the card also slides up into place.
     /// </summary>
-    public static async Task ShowAsync(View overlay, View page, View? card = null, double slideFrom = 0)
+    public static async Task ShowAsync(View overlay, View? card = null, double slideFrom = 0)
     {
         var slides = card is not null && slideFrom != 0;
 
         overlay.Opacity = 0;
         overlay.IsVisible = true;
-        BlurBackdrop.Set(page, true);
 
         if (slides) card!.TranslationY = slideFrom;
 
@@ -33,8 +31,8 @@ public static class SheetOverlay
         await Task.WhenAll(fade, slide);
     }
 
-    /// <summary>Fades <paramref name="overlay"/> out, then unblurs the page.</summary>
-    public static async Task HideAsync(View overlay, View page, View? card = null, double slideTo = 0)
+    /// <summary>Fades <paramref name="overlay"/> out.</summary>
+    public static async Task HideAsync(View overlay, View? card = null, double slideTo = 0)
     {
         var slides = card is not null && slideTo != 0;
 
@@ -47,14 +45,12 @@ public static class SheetOverlay
 
         overlay.IsVisible = false;
         overlay.Opacity = 1;
-        BlurBackdrop.Set(page, false);
     }
 
     /// <summary>Hides a sheet immediately, for the back button and page resets.</summary>
-    public static void HideNow(View overlay, View page)
+    public static void HideNow(View overlay)
     {
         overlay.IsVisible = false;
         overlay.Opacity = 1;
-        BlurBackdrop.Set(page, false);
     }
 }
