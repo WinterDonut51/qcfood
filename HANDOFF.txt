@@ -1,7 +1,7 @@
 ================================================================================
 QCFOOD TRACKER - HANDOFF
 Drag this file into a new chat to start work with full context.
-Last updated: 2026-12-01 (Rev137)
+Last updated: 2026-12-01 (Rev138)
 ================================================================================
 
 READ THIS FIRST
@@ -177,6 +177,12 @@ Settings. That produced a false bug report that cost a session. Use am start.
               by energy or protein, highest first, titled Energy (kj) or
               Protein (g); both bars stay live so they can be switched freely.
               The cross clears a sort first, then returns to today.
+              The day title reads Today, Yesterday, Tomorrow, then the weekday.
+              It shrinks to fit rather than truncating, because the Label is
+              126 dp wide and Wednesday needs 146.7 at 27 dp.
+  Day add     Every meal card on every day carries the plus, not just today.
+              InsertContext carries the day the add started from, so adding
+              from 30 November writes to 30 November and Entry returns there.
   Per-line    A plus on any row of a past day copies that entry to today
   Library     Ingredients and Recipes toggle, label chips, search, add sheet,
               ingredient form with four metric table, label manager, recipe
@@ -275,6 +281,10 @@ Pairs sit in a Grid with ColumnSpacing 16.
   3. Voice: Android SpeechRecognizer, or record and upload to Gemini?
   4. API key in Profile, or on the Assistant screen?
   5. One button height for the whole app, or keep primary 50 and ghost 44?
+  6. A past day now has two pluses. The card-level one adds to that day; the
+     row-level one copies to today, which is its documented purpose. Should the
+     row plus copy to the viewed day instead, or stay as a copy-to-today
+     shortcut?
 
 
 11. TRAPS THAT HAVE ACTUALLY BITTEN
@@ -298,7 +308,27 @@ Pairs sit in a Grid with ColumnSpacing 16.
     nesting depth line by line instead.
   - The edit tool converts files to CRLF. The repo blobs are mixed. Check the
     original with git cat-file blob, not git show, which translates newlines.
+    Redirecting that to a file with PowerShell's > writes UTF-16 and corrupts
+    the bytes you are trying to inspect. Use cmd /c "git cat-file blob ... >
+    file" instead.
   - The docs are UTF-16LE. Writing them as UTF-8 rewrites the whole file.
+    HANDOFF.txt, Convert_Page_SVG.txt and the source files are UTF-8, but
+    EntryPage.xaml and HANDOFF.txt are CRLF while EntryPage.xaml.cs and
+    InsertContext.cs are LF. Check each file, do not assume.
+  - Illustrator writes PostScript font names (ArialMT, Arial-BoldMT,
+    OpenSans-Regular). Chrome matches family names only, so every Chromium
+    preview - VS Code, Cline, headless Chrome - falls back to Times New Roman.
+    Fix it in the SVG with a fallback list, family name first:
+    font-family:'Open Sans','ArialMT'. Illustrator preserves that on
+    re-export; a plain rename does not survive.
+  - @font-face with src:local() does NOT work inside an SVG in Chrome. It
+    works in HTML, so it looks like a fix. Direct font-family does work.
+  - Chrome's font-weight:700 is lighter than Android's FontAttributes="Bold"
+    on a regular face. 367 px against the phone's 374 px for "Yesterday".
+    Synthesise with stroke-width 2 instead.
+  - A GraphicsView with a transparent background swallows the tap even when
+    wrapped in a tappable Border. Set InputTransparent="True" on the
+    GraphicsView or the tap only lands on the Border's padding.
   - With auto-rotate ON, Android is USER_ROTATION_FREE and ignores
     user_rotation. Simulating landscape via settings only works with
     auto-rotate OFF.
@@ -458,6 +488,32 @@ Scripts are named RevNNN and count upward, never reused. Backups go to
               to the day the sort started from and stays visible when that day
               is not today, the next chevron reaches future dates, and the halo
               appears on press.
+  Rev138      Four owner requests, all verified on the device.
+              - The mockup now renders in Open Sans in any Chromium preview.
+                Illustrator writes PostScript font names and Chrome matches
+                family names only, so VS Code, Cline and headless Chrome all
+                showed Times New Roman. exchange/entrypage-edit.svg now carries
+                a fallback list, family name first, which Illustrator preserves
+                on re-export. strip.ps1 applies the four header sizes the app
+                actually uses and synthesises bold with a 2 px stroke, because
+                Chrome's font-weight:700 is lighter than Android's.
+              - The day title reads Today, Yesterday, Tomorrow, then the
+                weekday. It exposed a pre-existing bug: the Label is 126 dp
+                wide and Wednesday needs 146.7 at 27 dp, so it was already
+                truncating. DayTitleFontSize now shrinks to fit, using measured
+                ink widths for all ten labels. Today and Yesterday keep 27 dp.
+              - The protein sort prints grams, not kJ. The order was right but
+                every row still showed its energy, so the visible numbers did
+                not descend and the sort looked broken. LogRow.KjText became
+                ValueText and BuildGrouped takes a showProtein flag.
+              - Every meal card on every day carries the add plus, not just
+                today. InsertContext now carries the day the add started from,
+                so adding from 30 November writes to 30 November and Entry
+                returns there rather than jumping to today.
+              Open question for the owner: a past day now has two pluses. The
+              card-level one adds to that day; the row-level one copies to
+              today, which is its documented purpose. They may want the row
+              plus to copy to the viewed day instead.
 ================================================================================
 END
 ================================================================================
