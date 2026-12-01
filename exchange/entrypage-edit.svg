@@ -5,13 +5,13 @@
 <style type="text/css">
 	.st0{fill:#F4F7FA;}
 	.st1{fill:#15202B;}
-	.st2{font-family:'ArialMT';}
+	.st2{font-family:'Open Sans','ArialMT';}
 	.st3{font-size:47.09px;}
 	.st4{fill:none;stroke:#494A4B;stroke-width:5;stroke-linecap:round;}
 	.st5{fill:#494A4B;}
 	.st6{fill:#AFB1B3;}
 	.st7{fill:#FFFFFF;}
-	.st8{font-family:'Arial-BoldMT';}
+	.st8{font-family:'Open Sans','Arial-BoldMT';font-weight:700;}
 	.st9{font-size:28.9px;}
 	.st10{font-size:79.57px;}
 	.st11{fill:#5C6B7A;}
@@ -54,7 +54,7 @@
 	.st48{fill:#FBE4E4;}
 	.st49{fill:none;stroke:#D32F2F;stroke-width:2;stroke-miterlimit:10;}
 	.st50{fill:#D32F2F;stroke:#D32F2F;stroke-miterlimit:10;}
-	.st51{font-family:'OpenSans-Regular';}
+	.st51{font-family:'Open Sans','OpenSans-Regular';}
 	.st52{font-size:86.25px;}
 	.st53{fill:none;stroke:#D32F2F;stroke-width:1.2;stroke-linejoin:round;}
 	.st54{opacity:0.45;}

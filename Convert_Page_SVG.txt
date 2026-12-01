@@ -117,12 +117,36 @@ not resolve the PostScript alias and silently falls back to a serif face, so
 every glyph is wrong. The geometry in such a file is still exact and worth
 keeping - the text is not.
 
-Two ways out. Either map ArialMT to Arial and Arial-BoldMT to Arial plus
-font-weight 700, which reproduces the owner's file exactly, or re-solve every
-string for Open Sans. Prefer the second, because the app renders Open Sans and
-the mockup should match the app. Do not copy the font-size values across
-unconverted: on the -03 build the Arial sizes were 15 to 20 percent too large
-for Open Sans, and copying them made the title overrun the reset cross.
+Three ways out.
+
+(a) Fallback list in the SVG. Write the family name first and the PostScript
+name second: font-family:'Open Sans','ArialMT'. Chrome takes the first name it
+resolves, so the render is Open Sans, and Illustrator still sees a name it
+recognises and preserves on re-export. This is what exchange/entrypage-edit.svg
+now carries, and it is the only fix that survives a round-trip through
+Illustrator 2022, which rewrites the style block on every save. It also makes
+the file display correctly in any Chromium preview - VS Code's image preview and
+Cline both use Chromium and both used to show Times New Roman.
+
+(b) Map the names in the render harness. strip.ps1 rewrites ArialMT to Arial
+and Arial-BoldMT to Arial plus font-weight 700. This reproduces the owner's
+file exactly but does not help any preview, because the file on disk is
+unchanged.
+
+(c) Re-solve every string for Open Sans. Prefer this for the render target,
+because the app renders Open Sans and the mockup should match the app. Do not
+copy the font-size values across unconverted: on the -03 build the Arial sizes
+were 15 to 20 percent too large for Open Sans, and copying them made the title
+overrun the reset cross.
+
+Use (a) in the file and (c) in strip.ps1. (a) alone is not enough: the SVG
+still declares the Arial sizes, so the render is the right face at the wrong
+size. strip.ps1 carries the four header sizes the app actually uses.
+
+TRAP. @font-face with src:local() does NOT work inside an SVG in Chrome. It
+works in HTML, so it looks like a fix, but an SVG that aliases ArialMT to
+local('Arial') still renders serif. Direct font-family does work. Do not try to
+alias the PostScript names that way.
 
 A glyph that looks wrong in size is usually a font-size error, not a font
 error. The reset cross in -03 was 31x31 with 8 px arms against the owner's
