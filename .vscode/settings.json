@@ -1,0 +1,8 @@
+{
+  "files.associations": {
+    "*.cmd": "bat"
+  },
+  "workbench.editorAssociations": {
+    "*.cmd": "default"
+  }
+}
