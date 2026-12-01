@@ -165,6 +165,10 @@ on whichever device adb picks.
 
   - Never touch the phone database. Never add a NuGet package without asking.
 
+  - Never remove the two VS Code status bar buttons, Scrcpy and Emulator.
+    The owner requires both permanently, for cleanup, simplification or
+    refactor alike. See HANDOVER section 3.
+
   - Never read C:\Users\Walter\Desktop\App-QCFood\. It holds live API keys.
 
   - The edit tool can silently convert a file to CRLF. The repo blobs are
