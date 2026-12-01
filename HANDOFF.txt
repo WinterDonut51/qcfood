@@ -102,7 +102,7 @@ InsertContext and DateContext carry state across tab switches.
                   %USERPROFILE%\.vscode\extensions\local.qcfood-phone-button-1.0.0
   images/         SVG mockups. entrypage-01.svg and entrypage-02.svg cover the
                   Entry page; entrypage-03.svg was built in Rev135 and deleted in
-                  Rev137. delete-cross-01.svg is the standalone red delete button.
+                  Rev137. Two files remain, both current.
   exchange/       Files the owner hands over. entrypage-edit.svg is the header
                   mockup from Rev135; Cross.svg is a held asset, not a task.
   Convert_Page_SVG.txt
@@ -617,13 +617,35 @@ Scripts are named RevNNN and count upward, never reused. Backups go to
               as not reproducing: 61 KB database against an 8 KB log on the
               emulator, not 3.9 MB. Recipe provenance was proven rather than
               inferred - Make Recipe logged three rows with no recipe id - and
-              is the next real fix.  Rev148      The last two placeholder columns are gone. FoodItem.Barcode and
+              is the next real fix.
+
+  Rev147      The last dead methods and the gallery corrections. CopyMealAsync,
+              CopyDayAsync and the private CloneAsync had no callers and are
+              deleted. The gallery had been drawing the Entry chevrons as text
+              glyphs and the bars as 194 x 6, both sizes the app stopped using
+              in Rev136 and Rev137; 308 is now the shipped Paths in their 37.2
+              halo and 505 the 151 x 8.67 bar in a 166 x 30.57 tap Border. The
+              asset list was wrong too: 601 is reset_cross, not the FAB, which
+              becomes 607. SearchBar, Editor and the chart drawables were never
+              missing; that note was wrong.
+
+  Rev148      The last two placeholder columns are gone. FoodItem.Barcode and
               FoodItem.IsEatingOutOneOff were declared and never read or
               written, so barcode integration now has no code at all. Extra
               columns already in the phone database are simply ignored by
               SQLite, so no migration and no schema bump were needed.
               Also adopted the owner's names for the parked work: Recipe
               workflow and AI integration, both on hold, and Barcode
-              integration, on hold with no code.================================================================================
+              integration, on hold with no code.
+
+  Rev149      File hygiene. wireless-deploy.ps1 is deleted: tools/smoke.ps1
+              already builds, installs, launches and walks the tabs, and the
+              script's only unique feature was pairing over Wi-Fi, which the
+              USB-then-emulator-then-wireless order never reaches. HANDOFF and
+              LOCATIONS corrected for the owner's deletion of
+              images/delete-cross-01.svg. exchange/Cross.svg recorded as a held
+              asset, not a task.
+
+================================================================================
 END
 ================================================================================
