@@ -9,6 +9,14 @@ using QCFood.ViewModels;
 
 namespace QCFood.Pages;
 
+/// <summary>Which metric is ordering the meal rows on the Entry page.</summary>
+public enum EntrySortMode
+{
+    None,
+    Energy,
+    Protein
+}
+
 public partial class EntryPage : ContentPage, IQueryAttributable
 {
     private static readonly Color BarGreen = Color.FromArgb("#12B76A");
@@ -49,7 +57,15 @@ public partial class EntryPage : ContentPage, IQueryAttributable
     public string DateLine { get; private set; } = string.Empty;
     public string EnergyLine { get; private set; } = string.Empty;
     public string ProteinLine { get; private set; } = string.Empty;
-    public bool CanGoForward { get; private set; }
+
+    /// <summary>True while the view date is not today, which shows the reset cross.</summary>
+    public bool ShowResetCross { get; private set; }
+
+    /// <summary>Which bar is currently ordering the rows. None means the natural order.</summary>
+    public EntrySortMode SortMode { get; private set; } = EntrySortMode.None;
+
+    /// <summary>The day the sort was started from, restored when the sort is cleared.</summary>
+    private DateTime _sortOrigin = DateTime.Today;
 
     public EntryPage()
     {
@@ -240,7 +256,7 @@ public partial class EntryPage : ContentPage, IQueryAttributable
                 : _viewDate.ToString("dddd");
 
         DateLine = _viewDate.ToString("d MMMM");
-        CanGoForward = !isToday;
+        ShowResetCross = !isToday;
 
         EnergyLine = goals.EnergyKj > 0
             ? $"{totals.Kj:N0} / {goals.EnergyKj:N0} kJ"
@@ -257,7 +273,7 @@ public partial class EntryPage : ContentPage, IQueryAttributable
 
         OnPropertyChanged(nameof(DayTitle));
         OnPropertyChanged(nameof(DateLine));
-        OnPropertyChanged(nameof(CanGoForward));
+        OnPropertyChanged(nameof(ShowResetCross));
         OnPropertyChanged(nameof(EnergyLine));
         OnPropertyChanged(nameof(ProteinLine));
 
@@ -282,6 +298,11 @@ public partial class EntryPage : ContentPage, IQueryAttributable
 
         Paint(_energyBar, EnergyBar, _totals.Kj, _goals.EnergyKj);
         Paint(_proteinBar, ProteinBar, _totals.Protein, _goals.ProteinG);
+
+        // The selected bar keeps its colour and the other one fades, so the ordering
+        // in force is visible without adding another control to the heading.
+        EnergyBarTap.Opacity = SortMode == EntrySortMode.Protein ? 0.35 : 1.0;
+        ProteinBarTap.Opacity = SortMode == EntrySortMode.Energy ? 0.35 : 1.0;
     }
 
     private void BuildMealSections(List<FoodLogEntry> entries, bool isToday)
@@ -307,11 +328,52 @@ public partial class EntryPage : ContentPage, IQueryAttributable
                 CanAddFood = isToday
             };
 
-            foreach (var row in LogRow.BuildGrouped(mealEntries, !isToday, _liveFoodIds))
+            var rows = LogRow.BuildGrouped(mealEntries, !isToday, _liveFoodIds);
+
+            // A selected bar orders the rows by that metric, highest first. Ties keep
+            // the order they were logged in, so the list does not shuffle between taps.
+            if (SortMode == EntrySortMode.Energy)
+                rows = rows.OrderByDescending(r => r.Kj).ToList();
+            else if (SortMode == EntrySortMode.Protein)
+                rows = rows.OrderByDescending(r => r.Protein).ToList();
+
+            foreach (var row in rows)
                 section.Rows.Add(row);
 
             MealSections.Add(section);
         }
+    }
+
+    // ===================== Sorting =====================
+
+    private async void OnEnergyBarTapped(object sender, TappedEventArgs e) =>
+        await SetSortAsync(EntrySortMode.Energy);
+
+    private async void OnProteinBarTapped(object sender, TappedEventArgs e) =>
+        await SetSortAsync(EntrySortMode.Protein);
+
+    private async Task SetSortAsync(EntrySortMode mode)
+    {
+        // The first bar press remembers the day it was pressed on, so clearing the
+        // sort can put the page back where the reader started.
+        if (SortMode == EntrySortMode.None) _sortOrigin = _viewDate.Date;
+
+        SortMode = mode;
+        await RefreshAsync();
+    }
+
+    private async void OnResetCrossTapped(object sender, TappedEventArgs e)
+    {
+        // The cross clears a sort first, then falls back to returning to today.
+        if (SortMode != EntrySortMode.None)
+        {
+            SortMode = EntrySortMode.None;
+            _viewDate = _sortOrigin;
+            await RefreshAsync();
+            return;
+        }
+
+        await GoToDayAsync(0, DateTime.Today);
     }
 
     // ===================== Day navigation =====================
@@ -340,7 +402,6 @@ public partial class EntryPage : ContentPage, IQueryAttributable
 
         var target = absolute ?? _viewDate.AddDays(offset);
 
-        if (target.Date > DateTime.Today) return;
         if (target.Date == _viewDate.Date) return;
 
         _viewDate = target.Date;
@@ -408,8 +469,6 @@ public partial class EntryPage : ContentPage, IQueryAttributable
     {
         CalendarOverlay.IsVisible = false;
         Unblur();
-
-        if (date.Date > DateTime.Today) return;
 
         _viewDate = date.Date;
         await RefreshAsync();

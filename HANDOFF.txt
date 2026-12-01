@@ -362,13 +362,48 @@ Scripts are named RevNNN and count upward, never reused. Backups go to
               edges match to the pixel, 28 anchors within 2 px, cross glyph
               31x31 matching the device-verified delete-cross-01.svg.
               LESSON: the owner's file declares ArialMT and Arial-BoldMT, which
-              are not installed, so Chrome falls back to a serif face. Its
-              geometry is exact but its font sizes are not - they were 15 to
-              20 percent too large for Open Sans and made the title overrun the
-              reset cross. Re-solve every string from the ink box the owner's
-              file produces. Also delete the owner's annotation layer: the
-              highlight rectangles showing the tap targets are a boundary
-              diagram, not artwork.
+              are PostScript names, not family names. Arial itself is installed;
+              Chrome just does not resolve the alias and falls back to a serif
+              face. Its geometry is exact but its font sizes are not - they were
+              15 to 20 percent too large for Open Sans and made the title
+              overrun the reset cross. Re-solve every string from the ink box
+              the owner's file produces. Also delete the owner's annotation
+              layer: the highlight rectangles showing the tap targets are a
+              boundary diagram, not artwork.
+  Rev136      Entry page rebuilt to the Rev135 mockup, and the four controls
+              made live.
+              - Future dates are reachable. The "target.Date > DateTime.Today"
+                guard is gone from GoToDayAsync and OnCalendarDayPicked, and
+                CanGoForward is replaced by ShowResetCross, so the next chevron
+                is always drawn.
+              - Reset cross: a 34 dp #FBE4E4 circle with a #D32F2F ring, shown
+                only when the view date is not today. It clears an active sort
+                first and returns to the day the sort started from; a second
+                press returns to today.
+              - Sort bars: the energy and protein bars sit inside 30 dp
+                transparent Borders that carry the tap, because a 6 dp
+                GraphicsView is far too small to hit. EntrySortMode (None,
+                Energy, Protein) orders each meal's rows by that metric,
+                highest first. LogRow gained Kj and Protein for this. The bar
+                not in force is dimmed to 0.35 so the active ordering is
+                visible.
+              - Chevrons are Paths, not text glyphs. A 30 pt chevron character
+                rendered 19x22 px against the mockup's 34x68; the Path
+                "M 8.7,1.5 L 1.5,10.65 L 8.7,19.8" at stroke 3 matches.
+              - The press halo is a RadialGradientBrush. GradientStop has no
+                Opacity property in MAUI - putting one there throws
+                XamlParseException at load and the app dies on the Entry tab.
+                Bake the alpha into the Color instead (#1215202B).
+              - The right-hand readouts are one VerticalStackLayout spanning
+                both header rows. Splitting them across rows 0 and 1 clipped
+                the protein bar's hit area.
+              Verified on the device: yesterday shows the cross, the next
+              chevron reaches 2 and 5 December, energy and protein sorts both
+              reorder Lunch, and the cross clears the sort without leaving the
+              day.
+              LESSON: a GraphicsView is not a tap target. Wrap it in a Border
+              with a real height and put the TapGestureRecognizer on the
+              Border.
 ================================================================================
 END
 ================================================================================

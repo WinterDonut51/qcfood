@@ -3,7 +3,8 @@
   <desc>Vector mockup of com.qcfood.tracker on a Samsung SM-S921B at 1080x2340 (density 480, font scale 1.15).
 Rebuilt from exchange/entrypage-edit.svg (Walter's hand-edited heading) with the annotation layer removed.
 Geometry is taken from that file; every string is re-solved for Open Sans, because the source file declares
-ArialMT/Arial-BoldMT which are not installed and fall back to a serif face.
+ArialMT/Arial-BoldMT, which are Illustrator PostScript names that browsers do not resolve (they fall back to a
+serif face). Arial itself is installed; only the PostScript aliases are unresolvable.
 Colours from Resources/Styles/QcTheme.xaml.
 
 State shown: Yesterday, 30 November. Not today, so the reset cross is visible.
@@ -54,13 +55,13 @@ The two chevrons carry a circular press shadow, the same diameter as their tap t
   <g id="header">
     <g id="calendar-tap">
       <text id="day-title" x="52.00" y="220.28" font-family="Open Sans, Segoe UI, Arial, sans-serif" font-size="67.90" font-weight="700" fill="#15202B">Yesterday</text>
-      <text id="date-line" x="122.77" y="326.94" font-family="Open Sans, Segoe UI, Arial, sans-serif" font-size="44.66" font-weight="400" fill="#5C6B7A">30 November</text>
+      <text id="date-line" x="137.12" y="326.94" font-family="Open Sans, Segoe UI, Arial, sans-serif" font-size="44.66" font-weight="400" fill="#5C6B7A">30 November</text>
     </g>
 
     <g id="reset-cross">
       <circle id="reset-cross-bg" cx="490.9" cy="199" r="51" fill="#FBE4E4"/>
       <circle id="reset-cross-ring" cx="490.9" cy="199" r="51" fill="none" stroke="#D32F2F" stroke-width="2"/>
-      <text id="reset-cross-glyph" x="472.60" y="224.54" font-family="Open Sans, Segoe UI, Arial, sans-serif" font-size="69" font-weight="400" fill="#D32F2F" stroke="#D32F2F" stroke-width="1.2" stroke-linejoin="round">&#215;</text>
+      <text id="reset-cross-glyph" x="466.90" y="227.50" font-family="Open Sans, Segoe UI, Arial, sans-serif" font-size="82" font-weight="400" fill="#D32F2F">&#215;</text>
     </g>
 
     <g id="date-selector">

@@ -145,6 +145,12 @@ public sealed class LogRow
     public bool CanCopy { get; init; }
     public bool IsDetached { get; init; }
 
+    /// <summary>Energy for the whole row, used to order rows when a bar is selected.</summary>
+    public double Kj { get; init; }
+
+    /// <summary>Protein for the whole row, used to order rows when a bar is selected.</summary>
+    public double Protein { get; init; }
+
     public FontAttributes NameFontAttributes =>
         IsDetached ? FontAttributes.Italic : FontAttributes.None;
 
@@ -214,6 +220,8 @@ public sealed class LogRow
                 Name = name,
                 Detail = detail,
                 KjText = $"{items.Sum(x => x.CalculatedKj):N0} kJ",
+                Kj = items.Sum(x => x.CalculatedKj),
+                Protein = items.Sum(x => x.CalculatedProtein),
                 CountText = count > 1 ? $"×{count}" : string.Empty,
                 HasCount = count > 1,
                 CanCopy = canCopy && !detached,

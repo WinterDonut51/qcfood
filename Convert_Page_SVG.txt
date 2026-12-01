@@ -111,20 +111,34 @@ STEP 2b - SOURCE FILES FROM THE OWNER ARE NOT IN OPEN SANS
 --------------------------------------------------------------------------------
 
 When the owner hand-edits a mockup in Illustrator and sends it back, the file
-declares ArialMT and Arial-BoldMT. Neither is installed on this machine, so
-Chrome silently falls back to a serif face and every glyph is wrong. The
-geometry in such a file is still exact and worth keeping - the text is not.
+declares ArialMT and Arial-BoldMT. Those are PostScript names, not family
+names: Arial itself IS installed (C:\Windows\Fonts\arial.ttf), but Chrome does
+not resolve the PostScript alias and silently falls back to a serif face, so
+every glyph is wrong. The geometry in such a file is still exact and worth
+keeping - the text is not.
 
-Do not copy the font-size values across. Re-solve every string from the ink
-box the owner's file produces when rendered, using the Step 4 solve against
-the Open Sans reference metrics. On the -03 build the Arial sizes were 15 to
-20 percent too large for Open Sans; copying them made the title overrun the
-reset cross.
+Two ways out. Either map ArialMT to Arial and Arial-BoldMT to Arial plus
+font-weight 700, which reproduces the owner's file exactly, or re-solve every
+string for Open Sans. Prefer the second, because the app renders Open Sans and
+the mockup should match the app. Do not copy the font-size values across
+unconverted: on the -03 build the Arial sizes were 15 to 20 percent too large
+for Open Sans, and copying them made the title overrun the reset cross.
+
+A glyph that looks wrong in size is usually a font-size error, not a font
+error. The reset cross in -03 was 31x31 with 8 px arms against the owner's
+36x35 with 6 px arms, because it had been built at font-size 69 (the Library
+delete-button size) with a 1.2 stroke. Open Sans reaches 36x35 at font-size 82
+with no stroke; Arial reaches 35x34 at 86.25. Measure the arm width on a
+horizontal line through one arm AWAY from the crossing point - at the crossing
+both arms overlap and the reading roughly doubles.
 
 Also delete the owner's annotation layer. Illustrator exports the highlight
 rectangles the owner drew to show you the tap targets as a real layer, often
 with opacity 0.45. It is a boundary diagram, not artwork. Find the layer whose
-class sets opacity and drop the whole <g> before rendering.
+class sets opacity and drop the whole <g> before rendering. Remove it with an
+XML DOM (XmlDocument, SelectSingleNode on the id, RemoveChild) - a hand-rolled
+depth scan over the text will miscount, because nested <g> tags are written
+without a space and "<g " does not match them.
 
 
 --------------------------------------------------------------------------------
