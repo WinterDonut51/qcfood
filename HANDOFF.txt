@@ -10,6 +10,7 @@ This file is the entry point. It is self-contained, but seven documents in
 docs/ carry the detail and you should read them before touching code:
 
   docs/SESSION-BRIEF.md    Working rules. Read before doing anything.
+  docs/VERIFY.md           Verification checklist. Complete it before claiming success.
   docs/HANDOVER.md         Project state, binding decisions, open defects.
   docs/SCOPE.md            What is done, what is next, what is on hold.
   docs/JOURNAL.md          Why things are the way they are. Long. Search it.
@@ -90,13 +91,14 @@ InsertContext and DateContext carry state across tab switches.
   Resources/      Styles (QcTheme, Styles, Colors), Images, AppIcon, Splash
   Platforms/      Android only. MainActivity, MainApplication, manifest.
   docs/           The five documents listed at the top
-  tools/          smoke.ps1, measure.ps1, screen.ps1, install-fonts.ps1
+  tools/          smoke.ps1, measure.ps1, install-fonts.ps1
+  Scrcpy/         screen.ps1, the phone mirror
   Start-Phone-Screen.cmd
                   Double-click in Windows Explorer to mirror the phone.
   .vscode/        tasks.json holds the Phone Screen task. Ctrl+Shift+B.
   tools/phone-button/
                   A tiny local extension. Two status bar buttons: Scrcpy
-                  mirrors the phone through tools/screen.ps1, Emulator
+                  mirrors the phone through Scrcpy/screen.ps1, Emulator
                   starts Galaxy_S24_Sim with Quick Boot. Both retained by
                   the owner. DONE, no further work. Source only. Installed
                   by copying to

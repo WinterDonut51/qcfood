@@ -177,7 +177,7 @@ public static class CalendarBuilder
             root.Children.Add(new Microsoft.Maui.Controls.Shapes.Ellipse
             {
                 Fill = new SolidColorBrush(underGoal ? GoodFill : OverFill),
-                Stroke = underGoal ? new SolidColorBrush(Good) : null,
+                Stroke = underGoal ? new SolidColorBrush(Good) : new SolidColorBrush(Colors.Transparent),
                 StrokeThickness = underGoal ? 1.6 : 0,
                 WidthRequest = DiscSize,
                 HeightRequest = DiscSize,

@@ -474,12 +474,12 @@ public partial class IconGalleryPage : ContentPage
         UnitPaint(borders, active);
     }
 
-    private void OnFxSqueezeDown(object sender, EventArgs e)
+    private void OnFxSqueezeDown(object? sender, EventArgs e)
     {
         if (sender is VisualElement v) _ = v.ScaleToAsync(0.92, 80, Easing.CubicIn);
     }
 
-    private void OnFxSqueezeUp(object sender, EventArgs e)
+    private void OnFxSqueezeUp(object? sender, EventArgs e)
     {
         if (sender is VisualElement v) _ = v.ScaleToAsync(1.0, 260, Easing.SpringOut);
     }

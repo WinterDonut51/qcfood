@@ -49,7 +49,7 @@ function activate(context) {
       vscode.window.showErrorMessage('Open the QCFood folder first.');
       return;
     }
-    const script = path.join(folders[0].uri.fsPath, 'tools', 'screen.ps1');
+    const script = path.join(folders[0].uri.fsPath, 'Scrcpy', 'screen.ps1');
     const term = vscode.window.createTerminal({ name: 'Phone Screen' });
     term.show();
     term.sendText('powershell -NoProfile -ExecutionPolicy Bypass -File "' + script + '"');

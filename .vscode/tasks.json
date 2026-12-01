@@ -9,7 +9,7 @@
       "args": [
         "-NoProfile",
         "-ExecutionPolicy", "Bypass",
-        "-File", "${workspaceFolder}\\tools\\screen.ps1"
+        "-File", "${workspaceFolder}\\Scrcpy\\screen.ps1"
       ],
       "group": { "kind": "build", "isDefault": true },
       "presentation": {

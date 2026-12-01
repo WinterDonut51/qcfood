@@ -48,7 +48,7 @@ public partial class HistoryPage : ContentPage, IQueryAttributable
     private int _builtVersion = -1;
 
     private Dictionary<DateTime, NutritionTotals> _totals = new();
-    private Dictionary<DateTime, DailyTargets> _goals;
+    private Dictionary<DateTime, DailyTargets> _goals = new();
     private readonly Dictionary<DateTime, (Dictionary<DateTime, NutritionTotals> T, Dictionary<DateTime, DailyTargets> G)> _monthCache = new();
 
     private bool _dragging;
