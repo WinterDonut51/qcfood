@@ -4,10 +4,17 @@
        Source: Pages/LibraryPage.xaml.cs BuildLabelRows().
        Border 34 dp = 102 px, CornerRadius 17 dp = 51 px, fill #FBE4E4, no stroke.
        Glyph is U+00D7 MULTIPLICATION SIGN, not the letter x.
-       Label FontSize 20 dp, Bold, #D32F2F. Solved size 65.8 px.
+
+       The XAML asks for FontAttributes.Bold, but only Open Sans Regular is
+       installed, so Android synthesises bold by stroking the Regular outline.
+       That is why this is weight 400 plus an explicit stroke, not weight 700:
+       weight 700 renders 10 px arms where the device has 9. Solved values are
+       font-size 69, stroke-width 1.2, which match the device ink mass to 0.1%.
+
        To place it, wrap the <g> in transform="translate(X,Y)". -->
   <g id="delete-cross">
     <circle cx="51" cy="51" r="51" fill="#FBE4E4"/>
-    <text x="33.70" y="75.94" font-family="Open Sans" font-size="65.8" font-weight="700" fill="#D32F2F">&#215;</text>
+    <text x="32.70" y="76.54" font-family="Open Sans" font-size="69" font-weight="400"
+          fill="#D32F2F" stroke="#D32F2F" stroke-width="1.2" stroke-linejoin="round">&#215;</text>
   </g>
 </svg>

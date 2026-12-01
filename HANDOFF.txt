@@ -334,11 +334,19 @@ Scripts are named RevNNN and count upward, never reused. Backups go to
               it can be pasted into other mockups. Geometry is exact: Border
               34 dp = 102 px, CornerRadius 17 dp = 51 px, fill #FBE4E4, no
               stroke. The glyph is U+00D7 MULTIPLICATION SIGN, not the letter
-              x, in Open Sans Bold #D32F2F. FontSize 20 dp solves to 65.8 px,
-              not the 69 px the dp x 3 x 1.15 rule predicts, because the glyph
-              is a symbol rather than a letter. Verified against a live
-              1080x2340 capture: mean channel difference 0.55, 0.3% of pixels
-              over 60.
+              x, in #D32F2F. First attempt used font-weight 700 at 65.8 px and
+              was wrong: the arms came out 10 px wide where the device has 9.
+              Only Open Sans Regular is installed, so Android synthesises bold
+              by stroking the Regular outline, and Chrome's weight 700 is a
+              different, heavier synthesis. The correct emulation is weight 400
+              plus an explicit stroke: font-size 69, stroke-width 1.2,
+              stroke-linejoin round. That matches the device ink mass to 0.1%
+              (435.7 vs 435.2) and the arm width exactly. Verified against a
+              live 1080x2340 capture: mean channel difference 0.59 over the
+              whole button, 0.27% of pixels over 60.
+              LESSON: for any bold glyph in a mockup, do not trust
+              font-weight 700. Compare arm width and ink mass against the
+              device, and fall back to weight 400 plus stroke if they differ.
 
 ================================================================================
 END
