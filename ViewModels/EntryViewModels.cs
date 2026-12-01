@@ -139,7 +139,14 @@ public sealed class LogRow
 {
     public string Name { get; init; } = string.Empty;
     public string Detail { get; init; } = string.Empty;
-    public string KjText { get; init; } = string.Empty;
+
+    /// <summary>
+    /// The figure at the right of the row. Energy in kJ normally, protein in grams
+    /// while the protein bar is ordering the list, so the number shown is the one
+    /// the rows are sorted by.
+    /// </summary>
+    public string ValueText { get; init; } = string.Empty;
+
     public string CountText { get; init; } = string.Empty;
     public bool HasCount { get; init; }
     public bool CanCopy { get; init; }
@@ -167,7 +174,8 @@ public sealed class LogRow
     public int FirstEntryId => Entries.Count > 0 ? Entries[0].Id : 0;
 
     public static List<LogRow> BuildGrouped(
-        IEnumerable<FoodLogEntry> entries, bool canCopy, HashSet<int> liveFoodIds)
+        IEnumerable<FoodLogEntry> entries, bool canCopy, HashSet<int> liveFoodIds,
+        bool showProtein = false)
     {
         var buckets = new List<List<FoodLogEntry>>();
         var index = new Dictionary<string, int>();
@@ -215,13 +223,16 @@ public sealed class LogRow
 
             var detached = first.FoodItemId is not int id || !liveFoodIds.Contains(id);
 
+            var kj = items.Sum(x => x.CalculatedKj);
+            var protein = items.Sum(x => x.CalculatedProtein);
+
             rows.Add(new LogRow
             {
                 Name = name,
                 Detail = detail,
-                KjText = $"{items.Sum(x => x.CalculatedKj):N0} kJ",
-                Kj = items.Sum(x => x.CalculatedKj),
-                Protein = items.Sum(x => x.CalculatedProtein),
+                ValueText = showProtein ? $"{protein:N0} g" : $"{kj:N0} kJ",
+                Kj = kj,
+                Protein = protein,
                 CountText = count > 1 ? $"×{count}" : string.Empty,
                 HasCount = count > 1,
                 CanCopy = canCopy && !detached,

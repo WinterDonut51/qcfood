@@ -121,7 +121,7 @@
                           <Border Grid.Column="2" IsVisible="{Binding HasCount}" BackgroundColor="{StaticResource QC_AccentSoft}" StrokeThickness="0" StrokeShape="RoundRectangle 8" Padding="6,2" VerticalOptions="Center">
                             <Label Text="{Binding CountText}" FontSize="10" FontAttributes="Bold" TextColor="{StaticResource QC_Accent}" />
                           </Border>
-                          <Label Grid.Column="3" Text="{Binding KjText}" Style="{StaticResource QC_Body}" TextColor="{Binding NameColor}" VerticalOptions="Center" />
+                          <Label Grid.Column="3" Text="{Binding ValueText}" Style="{StaticResource QC_Body}" TextColor="{Binding NameColor}" VerticalOptions="Center" />
                         </Grid>
                       </Border>
                     </DataTemplate>

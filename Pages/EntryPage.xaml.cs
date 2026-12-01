@@ -353,7 +353,8 @@ public partial class EntryPage : ContentPage, IQueryAttributable
                 CanAddFood = false
             };
 
-            var all = LogRow.BuildGrouped(entries, !isToday, _liveFoodIds);
+            var all = LogRow.BuildGrouped(entries, !isToday, _liveFoodIds,
+                showProtein: SortMode == EntrySortMode.Protein);
 
             var ordered = SortMode == EntrySortMode.Energy
                 ? all.OrderByDescending(r => r.Kj)
