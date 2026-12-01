@@ -85,6 +85,47 @@ to that face instead of synthesising. Bold text renders about 3 percent wide
 and the mockup stops matching. Install Regular only. tools/install-fonts.ps1
 does this correctly and removes Semibold if it finds it.
 
+TRAP. font-weight="700" is NOT the same synthesis as Android's. Chrome's 700
+is heavier than the stroke Android applies to the Regular outline. On the
+delete-cross glyph, weight 700 rendered 10 px arms where the device has 9.
+The correct emulation is weight 400 plus an explicit stroke:
+
+  font-weight="400" stroke="#D32F2F" stroke-width="1.2" stroke-linejoin="round"
+
+That matched the device ink mass to 0.1 percent. So for any bold glyph, do not
+trust weight 700 - compare arm width and ink mass against the device capture
+and fall back to weight 400 plus stroke if they differ.
+
+TRAP. Measuring the stroke width of an X at its crossing point is wrong. Both
+arms overlap there, so the reading is roughly double. Measure a single arm.
+
+TRAP. Mean pixel difference is the wrong metric for a small glyph. A 102 px
+circle dominates the pixel count and hides the glyph error. Use ink mass -
+the sum of coverage, where coverage is (bgG - pixelG) / (bgG - fgG) clamped
+to 0..1. On the delete-cross the whole-button diff read 0.585 while the glyph
+was still visibly wrong; ink mass caught it immediately.
+
+
+--------------------------------------------------------------------------------
+STEP 2b - SOURCE FILES FROM THE OWNER ARE NOT IN OPEN SANS
+--------------------------------------------------------------------------------
+
+When the owner hand-edits a mockup in Illustrator and sends it back, the file
+declares ArialMT and Arial-BoldMT. Neither is installed on this machine, so
+Chrome silently falls back to a serif face and every glyph is wrong. The
+geometry in such a file is still exact and worth keeping - the text is not.
+
+Do not copy the font-size values across. Re-solve every string from the ink
+box the owner's file produces when rendered, using the Step 4 solve against
+the Open Sans reference metrics. On the -03 build the Arial sizes were 15 to
+20 percent too large for Open Sans; copying them made the title overrun the
+reset cross.
+
+Also delete the owner's annotation layer. Illustrator exports the highlight
+rectangles the owner drew to show you the tap targets as a real layer, often
+with opacity 0.45. It is a boundary diagram, not artwork. Find the layer whose
+class sets opacity and drop the whole <g> before rendering.
+
 
 --------------------------------------------------------------------------------
 STEP 3 - GEOMETRY - ABOUT 5 MINUTES, AND IT IS EXACT

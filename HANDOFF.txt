@@ -347,7 +347,28 @@ Scripts are named RevNNN and count upward, never reused. Backups go to
               LESSON: for any bold glyph in a mockup, do not trust
               font-weight 700. Compare arm width and ink mass against the
               device, and fall back to weight 400 plus stroke if they differ.
-
+  Rev135      images/entrypage-03.svg built from exchange/entrypage-edit.svg,
+              the owner's hand-edited heading. The heading block is taller and
+              carries four new controls: the day title and date line open the
+              calendar, the chevrons are enlarged (stroke 9, #0072CE) and sit
+              inside 55.8 px circular press shadows, a reset cross at
+              cx 490.9 cy 199 returns to today and is shown only when the view
+              date is not today, and the two progress bars are tappable to sort
+              every meal row by energy or protein. The next chevron no longer
+              disappears on today, so future dates are reachable.
+              Geometry is taken from the owner's file, not from a screenshot:
+              card tops at 374 / 904 / 1434, bars at y 211 and 311, chevrons
+              at 66.8 and 490.9. Verified against a render of that file: card
+              edges match to the pixel, 28 anchors within 2 px, cross glyph
+              31x31 matching the device-verified delete-cross-01.svg.
+              LESSON: the owner's file declares ArialMT and Arial-BoldMT, which
+              are not installed, so Chrome falls back to a serif face. Its
+              geometry is exact but its font sizes are not - they were 15 to
+              20 percent too large for Open Sans and made the title overrun the
+              reset cross. Re-solve every string from the ink box the owner's
+              file produces. Also delete the owner's annotation layer: the
+              highlight rectangles showing the tap targets are a boundary
+              diagram, not artwork.
 ================================================================================
 END
 ================================================================================
