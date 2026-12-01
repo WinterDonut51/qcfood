@@ -1,7 +1,7 @@
 ================================================================================
 QCFOOD TRACKER - HANDOFF
 Drag this file into a new chat to start work with full context.
-Last updated: 2026-12-02 (Rev145)
+Last updated: 2026-12-02 (Rev146)
 ================================================================================
 
 READ THIS FIRST
@@ -274,10 +274,9 @@ Pairs sit in a Grid with ColumnSpacing 16.
      IsModifiedRecipe, so logging a recipe writes unrelated rows and the
      parked "modified from saved recipe" banner has no basis.
 
-  3. AppSettings.IconStyle is read only by PencilIcon, which returns a
-     constant. LibraryPage hard-codes pencil.png. The five icon options do
-     nothing, and their assets were deleted on 2026-12-01 as unreferenced.
-     Either remove the picker or add the assets back.
+  3. FIXED Rev146. IconStyle and PencilIcon had no picker and no caller and
+     are deleted. LibraryPage hard-codes pencil.png, which is what it always
+     did. Nothing behaves differently.
 
   4. Gallery is missing: SearchBar, Editor, the History 22pt chevrons,
      ProgressBar and the chart drawables. It also still draws the old Entry
@@ -290,8 +289,8 @@ Pairs sit in a Grid with ColumnSpacing 16.
   6. FoodItem.Barcode waits for the scanner. FoodItem.IsEatingOutOneOff is
      never written.
 
-  7. WAL was 3.9 MB against a 4 KB database. A checkpoint on close would tidy
-     it.
+  7. CLOSED Rev146, not reproducing. Measured on emulator-5554: 61,440 byte
+     database, 8,272 byte log, 32,768 byte shared. No checkpoint needed.
 
   8. SheetOverlay leaves the overlay Opacity at 0 during the fade and resets it
      to 1 on hide. If anything ever calls HideNow while a ShowAsync is still
@@ -609,6 +608,13 @@ Scripts are named RevNNN and count upward, never reused. Backups go to
               measurement: circle 106x106, ring 32 px, arms 7 px wide, origin
               473,183. Only the glyph's bounding box differs, 36 px against
               37 px, which is antialiasing on a diagonal.
-================================================================================
+  Rev146      The dead icon style setting is deleted. IconStyle had five options,
+              no picker in Profile and one reader, PencilIcon, that returned a
+              constant; LibraryPage and IconGalleryPage hard-code pencil.png
+              anyway, so nothing behaves differently. Also closed the WAL defect
+              as not reproducing: 61 KB database against an 8 KB log on the
+              emulator, not 3.9 MB. Recipe provenance was proven rather than
+              inferred - Make Recipe logged three rows with no recipe id - and
+              is the next real fix.================================================================================
 END
 ================================================================================
