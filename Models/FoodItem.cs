@@ -10,7 +10,6 @@ public class FoodItem
 
     public string Name { get; set; } = string.Empty;
     public string Brand { get; set; } = string.Empty;
-    public string? Barcode { get; set; }
 
     // ---- The four graphed metrics (per 100 g / 100 mL) ----
     public double EnergyKj { get; set; }
@@ -47,9 +46,6 @@ public class FoodItem
     public string? LocalThumbnailPath { get; set; }
 
     public bool IsRecipe { get; set; }
-
-    /// <summary>One-off restaurant items stay out of pantry categories unless the user labels them.</summary>
-    public bool IsEatingOutOneOff { get; set; }
 
     public DateTime CreatedUtc { get; set; } = DateTime.UtcNow;
     public DateTime LastUsedUtc { get; set; } = DateTime.UtcNow;
