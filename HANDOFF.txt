@@ -1,19 +1,23 @@
 ================================================================================
 QCFOOD TRACKER - HANDOFF
 Drag this file into a new chat to start work with full context.
-Last updated: 2026-12-01 (Rev138)
+Last updated: 2026-12-02 (Rev145)
 ================================================================================
 
 READ THIS FIRST
 ---------------
-This file is the entry point. It is self-contained, but four documents in docs/
-carry the detail and you should read them before touching code:
+This file is the entry point. It is self-contained, but seven documents in
+docs/ carry the detail and you should read them before touching code:
 
   docs/SESSION-BRIEF.md    Working rules. Read before doing anything.
   docs/HANDOVER.md         Project state, binding decisions, open defects.
   docs/SCOPE.md            What is done, what is next, what is on hold.
   docs/JOURNAL.md          Why things are the way they are. Long. Search it.
   docs/LOCATIONS.md        Every path, build and deploy commands, traps.
+  docs/LAYOUT-BASELINE.md  Measured page geometry, so a layout is not re-guessed.
+  docs/MANIFEST-CONTROLS.md Control and asset inventory. A 2026-11-30 snapshot;
+                           the audit script that made it is gone, so treat the
+                           figures as historical.
 
 If this file and the docs disagree, the docs win. If the docs and the code
 disagree, the code wins, and the doc is a bug to fix.
@@ -79,7 +83,7 @@ InsertContext and DateContext carry state across tab switches.
   Services/       AppSettings, CrashLog, DataStore, InsertContext,
                   LibraryService, LogService, RecipeService, TargetService
   Models/         FoodItem, FoodLogEntry, FoodModels, Nutrition
-  Controls/       BlurBackdrop, CalendarBuilder, LayoutProbe, SlidingSegments
+  Controls/       CalendarBuilder, LayoutProbe, SheetOverlay, SlidingSegments
   Data/           QcDatabase.cs, schema and migrations
   Charts/         ProgressBarDrawable, WeekBarChartDrawable
   ViewModels/     EntryViewModels.cs
@@ -94,7 +98,11 @@ InsertContext and DateContext carry state across tab switches.
                   A tiny local extension that puts a Phone button in the
                   status bar. Source only. Installed by copying to
                   %USERPROFILE%\.vscode\extensions\local.qcfood-phone-button-1.0.0
-  images/         SVG mockups. entrypage.svg is the Entry page.
+  images/         SVG mockups. entrypage-01.svg and entrypage-02.svg cover the
+                  Entry page; entrypage-03.svg was built in Rev135 and deleted in
+                  Rev137. delete-cross-01.svg is the standalone red delete button.
+  exchange/       Files the owner hands over. entrypage-edit.svg is the header
+                  mockup from Rev135; Cross.svg is the reset cross from Rev145.
   Convert_Page_SVG.txt
                   How to rebuild a page as an SVG mockup. Read it first.
 
@@ -127,6 +135,15 @@ Call it as an executable. Through cmd /c the quotes are lost.
 NEVER use `adb shell monkey` to launch the app. It sets the phone's
 accelerometer_rotation to 1 for any package it launches, including Samsung
 Settings. That produced a false bug report that cost a session. Use am start.
+
+THERE IS ALSO AN EMULATOR. The AVD Galaxy_S24_Sim is the same 1080x2340 at
+density 480 as the phone, so a layout that fits one fits the other. It runs
+Android 15, not 17. The signed APK already carries x86_64 as well as
+arm64-v8a, so the same file installs on both; no separate build is needed.
+Just pass -s emulator-5554 to every adb call. Check which devices are up
+with adb devices: the phone is RFCX80L46YA, and a wireless pair may show as
+adb-RFCX80L46YA-... . Always name the target explicitly, or an install lands
+on whichever device adb picks.
 
 
 5. RULES THAT BIND
@@ -166,7 +183,7 @@ Settings. That produced a false bug report that cost a session. Use am start.
               protected, 24 demo days
   Entry       Grid header, kJ and protein bars, meal sections, grouped rows
               with count badge, detached ingredients greyed, day nav and
-              swipe, calendar with blur, edit sheet, toast
+              swipe, calendar, edit sheet, toast
   Entry head  Rebuilt 2026-12-01 to the owner's exchange/entrypage-edit.svg.
               Every offset is dp = (svg_px - 102.9) / 3, verified by screenshot
               diff to within 3 px. Title and date open the calendar. Chevrons
@@ -176,7 +193,9 @@ Settings. That produced a false bug report that cost a session. Use am start.
               Both bars are tappable and merge every meal into one list ordered
               by energy or protein, highest first, titled Energy (kj) or
               Protein (g); both bars stay live so they can be switched freely.
-              The cross clears a sort first, then returns to today.
+              The cross clears a sort first, then returns to today. It is an
+              Image of Resources/Images/reset_cross.svg since Rev145; see the
+              trap about svg <text> below.
               The day title reads Today, Yesterday, Tomorrow, then the weekday.
               It shrinks to fit rather than truncating, because the Label is
               126 dp wide and Wednesday needs 146.7 at 27 dp.
@@ -195,6 +214,16 @@ Settings. That produced a false bug report that cost a session. Use am start.
   Gallery     Every control and icon with a number, size and where-used line.
               Tapping a sample navigates to the page and opens the sheet that
               holds the control.
+  Sheets      Every floating sheet shares one look since Rev143: the page
+              behind is tinted with QC_Scrim #40000000 and the sheet fades in
+              over 170 ms. Controls/SheetOverlay.cs holds ShowAsync, HideAsync
+              and HideNow. It covers the Entry and History calendars, the Entry
+              edit sheet, and the Library log, form, label and recipe sheets.
+              The recipe-editor ingredient picker fades too. The Library search
+              overlay stays opaque on purpose: it is a full-screen search with
+              a keyboard, not a card over a page.
+              Rev144 removed the blur. Do not reintroduce it: the owner asked
+              for the tint only. BlurBackdrop.cs is deleted.
   Rotation    Follows the phone auto-rotate setting. The app sets no
               orientation at all. This is correct and deliberate.
 
@@ -219,6 +248,11 @@ History calendar pair. 105 was merged into 104.
 2026-12-01 as "M 8.7,1.5 L 1.5,10.65 L 8.7,19.8" at stroke 3 inside a 38 dp
 circle, because a 30 pt chevron character rendered 19x22 px against the
 mockup's 34x68. The gallery still draws the old glyph and needs updating.
+
+The Entry reset cross is 601 reset_cross.svg, the first Image asset in the
+numbering. It replaced a Border plus a Label with the &#215; glyph in Rev145.
+See the svg <text> trap below for why the owner's file could not be used
+directly.
 
 Real button geometry, corrected 2026-12-01:
   QC_ButtonPrimary   50 high, radius 14, font 15, bold
@@ -259,6 +293,12 @@ Pairs sit in a Grid with ColumnSpacing 16.
   7. WAL was 3.9 MB against a 4 KB database. A checkpoint on close would tidy
      it.
 
+  8. SheetOverlay leaves the overlay Opacity at 0 during the fade and resets it
+     to 1 on hide. If anything ever calls HideNow while a ShowAsync is still
+     running, the sheet can be left invisible but with Opacity 1. Nothing hits
+     this today - every close is either awaited or a fresh HideNow - but a
+     re-entrant path would.
+
 
 9. ON HOLD
 ----------
@@ -292,8 +332,11 @@ Pairs sit in a Grid with ColumnSpacing 16.
   - Debug build without EmbedAssembliesIntoApk ships no code. adb still says
     Success. You are testing the old app.
   - adb shell monkey flips the phone's auto-rotate setting. Use am start.
-  - adb exec-out screencap -p > file produces an unreadable PNG. Use
-    adb shell screencap -p /sdcard/x.png then adb pull.
+  - adb exec-out screencap -p > file run from PowerShell produces an
+    unreadable PNG, because PowerShell's > re-encodes the stream. Run the same
+    redirect through cmd.exe and it is fine - that is what is used now. The
+    older workaround, adb shell screencap -p /sdcard/x.png then adb pull, also
+    still works.
   - A TapGestureRecognizer on a layout wrapping a Button never fires. The
     Button swallows the tap. Attach the gesture to the Button itself.
   - A GraphicsView is not a tap target. A 6 dp bar cannot be hit. Wrap it in
@@ -334,6 +377,28 @@ Pairs sit in a Grid with ColumnSpacing 16.
     auto-rotate OFF.
   - The GitHub contents API can serve a cached copy even with a ref pinned to
     a sha. Use git show HEAD:<path> for certainty.
+  - MAUI's resizetizer crashes on any svg that contains a <text> element.
+    Build fails with MAUIR0001 and MissingMethodException on
+    HarfBuzzSharp.Font.SetVariations, a version clash inside Svg.Skia. Redraw
+    the text as paths or lines. This is why exchange/Cross.svg could not be
+    used as supplied in Rev145.
+  - An svg in Resources/Images is rendered at the Image's WidthRequest, not at
+    the viewBox. A 102-unit viewBox in a 36dp Image is 108 px on this phone, so
+    one svg unit is 1.0588 px. Divide every coordinate by that or the artwork
+    comes out the wrong size.
+  - Measuring artwork from a screenshot: a scan window that reaches the
+    surrounding ring or border reports the ring's bounding box, not the shape
+    inside it. Restrict the scan to a radius, or exclude pixels outside the
+    container, before trusting a width. This produced arms twice the correct
+    length in Rev145.
+  - On the phone, adb exec-out screencap -p redirected to a file can be read
+    if the redirect runs through cmd.exe. It is PowerShell's own > that
+    corrupts it. Run it as: & $env:ComSpec /c '... > file'.
+  - VS Code extensions load once at startup. Editing an installed extension's
+    files does nothing until Reload Window.
+  - The phone sleeps and the app is unloaded without a crash. If pidof comes
+    back empty and crash.log has nothing new, the screen was off, not a
+    defect. Check dumpsys power mWakefulness before suspecting code.
 
 
 12. HOW TO START A SESSION
@@ -349,6 +414,8 @@ Pairs sit in a Grid with ColumnSpacing 16.
   7. If the owner asks for an SVG mockup of a page, read
      Convert_Page_SVG.txt first. It tells you to ask him for a screen
      grab of the exact page and state before you start.
+  8. Verify on the phone. The emulator is a convenience for layout work, not
+     the acceptance test: the owner judges on his own device.
 
 Scripts are named RevNNN and count upward, never reused. Backups go to
 %USERPROFILE%\qcfood-backup\RevNNN\.
@@ -470,9 +537,10 @@ Scripts are named RevNNN and count upward, never reused. Backups go to
                 height, so each string is matched on its ink width. Every
                 header Label carries FontAutoScalingEnabled="False" because the
                 device runs font_scale 1.15.
-              - The x glyph needs FontFamily="OpenSansRegular" spelled out, or
-                MAUI falls back to a wider face and it measures 70x70 px
-                instead of 37x37.
+              - The x glyph needed FontFamily="OpenSansRegular" spelled out, or
+                MAUI fell back to a wider face and it measured 70x70 px
+                instead of 37x37. Superseded in Rev145: the x is svg
+                geometry now, so there is no font to get wrong.
               - The bars are GraphicsViews with InputTransparent="True". Without
                 it the GraphicsView swallows the press and the sort never fires;
                 the tap only landed on the Border's padding. This was the bug
@@ -514,6 +582,33 @@ Scripts are named RevNNN and count upward, never reused. Backups go to
               card-level one adds to that day; the row-level one copies to
               today, which is its documented purpose. They may want the row
               plus to copy to the viewed day instead.
+  Rev139      A grouped row shows the total weight of everything in it, not one
+              entry's weight. The grouping key also stopped including the rounded
+              grams, so a 70 g slice and a 65 g slice now merge into one 135 g
+              row instead of staying apart. Verified on the device: 280 g beside
+              the x4 badge, then 345 g after adding a 65 g slice.
+  Rev140-142  The phone mirror. -MaxSize was doing two jobs, so tools/screen.ps1
+              now holds the only default and passes --window-height as well.
+              Video stays at 1200 for sharpness, the window is capped at 1050.
+              The size had been written in five places; it is now in one.
+              Verify the window with GetClientRect, not by eye: 483x1050.
+  Rev143      Every floating sheet got the tint and the fade the owner liked in
+              the native entry picker - a dark wash plus a 170 ms fade in. The
+              picker itself is an Android DisplayActionSheet, so its backdrop
+              could not be copied; the look was rebuilt instead. New
+              Controls/SheetOverlay.cs. LibraryPage gained a PageContent wrapper
+              so there was a page to tint.
+  Rev144      The owner did not want the blur, only the tint. BlurBackdrop.cs is
+              deleted and SheetOverlay no longer takes a page argument. The
+              LibraryPage wrapper went with it.
+  Rev145      The reset cross is now the owner's exchange/Cross.svg. It could not
+              be used as supplied: its x is a <text> element and MAUI's
+              resizetizer throws MAUIR0001 on it. Redrawn as a circle plus two
+              stroked lines in Resources/Images/reset_cross.svg, shown through an
+              Image at the same 36 dp. Matched to the old Label glyph by
+              measurement: circle 106x106, ring 32 px, arms 7 px wide, origin
+              473,183. Only the glyph's bounding box differs, 36 px against
+              37 px, which is antialiasing on a diagonal.
 ================================================================================
 END
 ================================================================================
