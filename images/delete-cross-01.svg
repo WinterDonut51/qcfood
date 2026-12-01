@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="102" height="102" viewBox="0 0 102 102">
+  <!-- Delete button, 1:1 with the phone at density 480.
+       Source: Pages/LibraryPage.xaml.cs BuildLabelRows().
+       Border 34 dp = 102 px, CornerRadius 17 dp = 51 px, fill #FBE4E4, no stroke.
+       Glyph is U+00D7 MULTIPLICATION SIGN, not the letter x.
+       Label FontSize 20 dp, Bold, #D32F2F. Solved size 65.8 px.
+       To place it, wrap the <g> in transform="translate(X,Y)". -->
+  <g id="delete-cross">
+    <circle cx="51" cy="51" r="51" fill="#FBE4E4"/>
+    <text x="33.70" y="75.94" font-family="Open Sans" font-size="65.8" font-weight="700" fill="#D32F2F">&#215;</text>
+  </g>
+</svg>

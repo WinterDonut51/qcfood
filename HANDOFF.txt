@@ -329,6 +329,16 @@ Scripts are named RevNNN and count upward, never reused. Backups go to
               the file had been round-tripped through Windows-1252. Fixed
               in place to C2 B7. Every other file in the repo was checked
               and is correct.
+   Rev133      images/delete-cross-01.svg added. The red delete button from the
+              Location labels panel, extracted as a standalone 102x102 file so
+              it can be pasted into other mockups. Geometry is exact: Border
+              34 dp = 102 px, CornerRadius 17 dp = 51 px, fill #FBE4E4, no
+              stroke. The glyph is U+00D7 MULTIPLICATION SIGN, not the letter
+              x, in Open Sans Bold #D32F2F. FontSize 20 dp solves to 65.8 px,
+              not the 69 px the dp x 3 x 1.15 rule predicts, because the glyph
+              is a symbol rather than a letter. Verified against a live
+              1080x2340 capture: mean channel difference 0.55, 0.3% of pixels
+              over 60.
 
 ================================================================================
 END
