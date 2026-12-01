@@ -63,7 +63,7 @@ $before = CrashCount
 "[4] crash entries before: $before"
 
 Adb "shell am force-stop $Package"
-Adb "shell monkey -p $Package -c android.intent.category.LAUNCHER 1"
+Adb "shell am start -n $Package/crc6432c305f17d1b41a3.MainActivity"
 Start-Sleep -Seconds $Wait
 
 $tabs = @(

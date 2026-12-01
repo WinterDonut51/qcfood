@@ -256,7 +256,10 @@ public partial class EntryPage : ContentPage, IQueryAttributable
                 : _viewDate.ToString("dddd");
 
         DateLine = _viewDate.ToString("d MMMM");
-        ShowResetCross = !isToday;
+
+        // The cross clears a sort first and only then returns to today, so it has to be
+        // reachable while a sort is on even when the day itself is today.
+        ShowResetCross = !isToday || SortMode != EntrySortMode.None;
 
         EnergyLine = goals.EnergyKj > 0
             ? $"{totals.Kj:N0} / {goals.EnergyKj:N0} kJ"
@@ -298,16 +301,36 @@ public partial class EntryPage : ContentPage, IQueryAttributable
 
         Paint(_energyBar, EnergyBar, _totals.Kj, _goals.EnergyKj);
         Paint(_proteinBar, ProteinBar, _totals.Protein, _goals.ProteinG);
-
-        // The selected bar keeps its colour and the other one fades, so the ordering
-        // in force is visible without adding another control to the heading.
-        EnergyBarTap.Opacity = SortMode == EntrySortMode.Protein ? 0.35 : 1.0;
-        ProteinBarTap.Opacity = SortMode == EntrySortMode.Energy ? 0.35 : 1.0;
     }
 
     private void BuildMealSections(List<FoodLogEntry> entries, bool isToday)
     {
         MealSections.Clear();
+
+        // A selected bar collapses the three meal cards into one list ordered by that
+        // metric, so the biggest contributors across the whole day are at the top.
+        if (SortMode != EntrySortMode.None)
+        {
+            var merged = new MealSection
+            {
+                Meal = MealCategory.Breakfast,
+                Title = SortMode == EntrySortMode.Energy ? "Energy (kj)" : "Protein (g)",
+                TotalsLine = string.Empty,
+                CanAddFood = false
+            };
+
+            var all = LogRow.BuildGrouped(entries, !isToday, _liveFoodIds);
+
+            var ordered = SortMode == EntrySortMode.Energy
+                ? all.OrderByDescending(r => r.Kj)
+                : all.OrderByDescending(r => r.Protein);
+
+            foreach (var row in ordered)
+                merged.Rows.Add(row);
+
+            MealSections.Add(merged);
+            return;
+        }
 
         var order = new[] { MealCategory.Breakfast, MealCategory.Lunch, MealCategory.Dinner };
 
@@ -328,16 +351,7 @@ public partial class EntryPage : ContentPage, IQueryAttributable
                 CanAddFood = isToday
             };
 
-            var rows = LogRow.BuildGrouped(mealEntries, !isToday, _liveFoodIds);
-
-            // A selected bar orders the rows by that metric, highest first. Ties keep
-            // the order they were logged in, so the list does not shuffle between taps.
-            if (SortMode == EntrySortMode.Energy)
-                rows = rows.OrderByDescending(r => r.Kj).ToList();
-            else if (SortMode == EntrySortMode.Protein)
-                rows = rows.OrderByDescending(r => r.Protein).ToList();
-
-            foreach (var row in rows)
+            foreach (var row in LogRow.BuildGrouped(mealEntries, !isToday, _liveFoodIds))
                 section.Rows.Add(row);
 
             MealSections.Add(section);
@@ -391,6 +405,21 @@ public partial class EntryPage : ContentPage, IQueryAttributable
     private async void OnPrevDayTapped(object sender, TappedEventArgs e) => await GoToDayAsync(-1);
 
     private async void OnNextDayTapped(object sender, TappedEventArgs e) => await GoToDayAsync(1);
+
+    // The chevrons get the same press feedback as the tab bar, sized to the tap circle.
+    private void OnChevronPressed(object sender, PointerEventArgs e)
+    {
+        if (sender is Border { Content: Grid { Children: var children } })
+            foreach (var child in children)
+                if (child is Border halo) halo.Opacity = 1;
+    }
+
+    private void OnChevronReleased(object sender, PointerEventArgs e)
+    {
+        if (sender is Border { Content: Grid { Children: var children } })
+            foreach (var child in children)
+                if (child is Border halo) halo.Opacity = 0;
+    }
 
     private async void OnSwipePreviousDay(object sender, SwipedEventArgs e) => await GoToDayAsync(-1);
 
@@ -519,6 +548,9 @@ public partial class EntryPage : ContentPage, IQueryAttributable
     {
         if (sender is not BindableObject { BindingContext: MealSection section })
             return;
+
+        // The merged sort view has no single meal to add to.
+        if (SortMode != EntrySortMode.None) return;
 
         InsertContext.Set(section.Meal);
         await Shell.Current.GoToAsync("//library");

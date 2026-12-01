@@ -1,7 +1,7 @@
 ================================================================================
 QCFOOD TRACKER - HANDOFF
 Drag this file into a new chat to start work with full context.
-Last updated: 2026-12-01 (Rev136)
+Last updated: 2026-12-01 (Rev137)
 ================================================================================
 
 READ THIS FIRST
@@ -167,13 +167,16 @@ Settings. That produced a false bug report that cost a session. Use am start.
   Entry       Grid header, kJ and protein bars, meal sections, grouped rows
               with count badge, detached ingredients greyed, day nav and
               swipe, calendar with blur, edit sheet, toast
-  Entry head  Rebuilt 2026-12-01 to the Rev135 mockup. Title and date open
-              the calendar. Chevrons are Paths (not glyphs) inside a soft
-              radial halo, and the next one is always drawn, so future dates
-              are reachable. A reset cross appears whenever the view date is
-              not today. Both bars are tappable and sort every meal's rows by
-              energy or protein, highest first; the bar not in force dims to
-              0.35. The cross clears a sort first, then returns to today.
+  Entry head  Rebuilt 2026-12-01 to the owner's exchange/entrypage-edit.svg.
+              Every offset is dp = (svg_px - 102.9) / 3, verified by screenshot
+              diff to within 3 px. Title and date open the calendar. Chevrons
+              are Paths (not glyphs) inside a soft radial halo, and the next one
+              is always drawn, so future dates are reachable. A reset cross
+              appears whenever the view date is not today or a sort is active.
+              Both bars are tappable and merge every meal into one list ordered
+              by energy or protein, highest first, titled Energy (kj) or
+              Protein (g); both bars stay live so they can be switched freely.
+              The cross clears a sort first, then returns to today.
   Per-line    A plus on any row of a past day copies that entry to today
   Library     Ingredients and Recipes toggle, label chips, search, add sheet,
               ingredient form with four metric table, label manager, recipe
@@ -427,6 +430,34 @@ Scripts are named RevNNN and count upward, never reused. Backups go to
               LESSON: a GraphicsView is not a tap target. Wrap it in a Border
               with a real height and put the TapGestureRecognizer on the
               Border.
+  Rev137      Header rebuilt from the owner SVG and verified by screenshot diff.
+              - Every offset is exchange/entrypage-edit.svg divided by the 3x
+                density after subtracting the 102.9 px status bar the mockup
+                draws, so dp = (svg_px - 102.9) / 3. The header Grid is 89.07
+                dp tall, which is the extra space the owner asked for.
+              - Font sizes are re-solved, not copied. The mockup declares
+                ArialMT and Arial-BoldMT; Open Sans is narrower per unit of
+                height, so each string is matched on its ink width. Every
+                header Label carries FontAutoScalingEnabled="False" because the
+                device runs font_scale 1.15.
+              - The x glyph needs FontFamily="OpenSansRegular" spelled out, or
+                MAUI falls back to a wider face and it measures 70x70 px
+                instead of 37x37.
+              - The bars are GraphicsViews with InputTransparent="True". Without
+                it the GraphicsView swallows the press and the sort never fires;
+                the tap only landed on the Border's padding. This was the bug
+                that made the merged sort look broken.
+              - BuildMealSections returns one merged section when a sort is
+                active, titled "Energy (kj)" or "Protein (g)", CanAddFood false.
+                The bar not in force no longer dims, so both stay switchable.
+              - The chevron halo measures #E4E7EA against the tab bar's #E0E0E0
+                press, so it reads as the same effect, slightly lighter.
+              Verified on RFCX80L46YA: every header anchor within 3 px of the
+              stripped SVG render at 1080x2340, and by tap: energy sort merges
+              to one card descending, protein switches it, the cross clears back
+              to the day the sort started from and stays visible when that day
+              is not today, the next chevron reaches future dates, and the halo
+              appears on press.
 ================================================================================
 END
 ================================================================================
