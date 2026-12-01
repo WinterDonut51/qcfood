@@ -522,11 +522,11 @@ public partial class EntryPage : ContentPage, IQueryAttributable
         var unit = row.Entries[0].MeasuredInMl ? "ml" : "g";
 
         var options = row.Entries
-            .Select(x => $"{x.Timestamp:h:mm tt} Â· {x.ConsumedGrams:0} {unit} Â· {x.CalculatedKj:N0} kJ")
+            .Select(x => $"{x.Timestamp:h:mm tt} · {x.ConsumedGrams:0} {unit} · {x.CalculatedKj:N0} kJ")
             .ToArray();
 
         var pick = await DisplayActionSheet(
-            $"{row.Name} Â· {row.Entries.Count} entries",
+            $"{row.Name} · {row.Entries.Count} entries",
             "Cancel",
             "Delete all",
             options);
