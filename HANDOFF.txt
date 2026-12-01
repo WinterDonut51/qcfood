@@ -322,10 +322,10 @@ Pairs sit in a Grid with ColumnSpacing 16.
   3. Voice: Android SpeechRecognizer, or record and upload to Gemini?
   4. API key in Profile, or on the Assistant screen?
   5. One button height for the whole app, or keep primary 50 and ghost 44?
-  6. A past day now has two pluses. The card-level one adds to that day; the
-     row-level one copies to today, which is its documented purpose. Should the
-     row plus copy to the viewed day instead, or stay as a copy-to-today
-     shortcut?
+  6. CLOSED 2026-12-02. The owner does not see an ambiguity between the card
+     plus and the row plus and wants no change. Do not raise it again.
+
+
 
 
 11. TRAPS THAT HAVE ACTUALLY BITTEN
@@ -579,10 +579,10 @@ Scripts are named RevNNN and count upward, never reused. Backups go to
                 today. InsertContext now carries the day the add started from,
                 so adding from 30 November writes to 30 November and Entry
                 returns there rather than jumping to today.
-              Open question for the owner: a past day now has two pluses. The
-              card-level one adds to that day; the row-level one copies to
-              today, which is its documented purpose. They may want the row
-              plus to copy to the viewed day instead.
+              Closed 2026-12-02: the owner considers both pluses complete and
+              wants no change, so this is not an open question.
+
+
   Rev139      A grouped row shows the total weight of everything in it, not one
               entry's weight. The grouping key also stopped including the rounded
               grams, so a 70 g slice and a 65 g slice now merge into one 135 g
