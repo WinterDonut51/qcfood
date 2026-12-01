@@ -785,12 +785,13 @@ public partial class LibraryPage : ContentPage, IQueryAttributable
         try
         {
             var meal = InsertContext.Meal ?? _settings.MealFor(DateTime.Now);
+            var when = InsertContext.Date;
             var name = _openRecipe.Name;
             var total = NutritionTotals.Zero;
 
             foreach (var (food, grams) in _openIngredients)
             {
-                var entry = await _log.LogFoodAsync(food, grams, 1, false, meal);
+                var entry = await _log.LogFoodAsync(food, grams, 1, false, meal, when);
                 total += new NutritionTotals(
                     entry.CalculatedKj, entry.CalculatedProtein, entry.CalculatedFat, entry.CalculatedCarbs);
             }
@@ -851,6 +852,9 @@ public partial class LibraryPage : ContentPage, IQueryAttributable
 
     private async void ReturnToEntry(MealCategory meal, string summary)
     {
+        // Adding to a past day has to come back to that day, not to today.
+        if (InsertContext.Date is { } day) DateContext.Set(day);
+
         InsertContext.Clear();
 
         await Shell.Current.GoToAsync("//entry");
@@ -1025,7 +1029,7 @@ public partial class LibraryPage : ContentPage, IQueryAttributable
 
             var copy = _copyRequest;
 
-            var entry = await _log.LogFoodAsync(_logFood, total, servings, _logCooked, meal);
+            var entry = await _log.LogFoodAsync(_logFood, total, servings, _logCooked, meal, InsertContext.Date);
 
             var name = _logFood.DisplayName;
 

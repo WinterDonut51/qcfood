@@ -383,7 +383,7 @@ public partial class EntryPage : ContentPage, IQueryAttributable
                 TotalsLine = mealEntries.Count == 0
                     ? string.Empty
                     : $"{kj:N0} kJ / {protein:N0} g protein",
-                CanAddFood = isToday
+                CanAddFood = true
             };
 
             foreach (var row in LogRow.BuildGrouped(mealEntries, !isToday, _liveFoodIds))
@@ -587,7 +587,7 @@ public partial class EntryPage : ContentPage, IQueryAttributable
         // The merged sort view has no single meal to add to.
         if (SortMode != EntrySortMode.None) return;
 
-        InsertContext.Set(section.Meal);
+        InsertContext.Set(section.Meal, _viewDate);
         await Shell.Current.GoToAsync("//library");
     }
 

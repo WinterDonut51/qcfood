@@ -11,12 +11,26 @@ public static class InsertContext
 {
     public static MealCategory? Meal { get; private set; }
 
+    /// <summary>
+    /// The day the add was started from. Null means today. A past day's plus
+    /// button logs to that day, not to now.
+    /// </summary>
+    public static DateTime? Date { get; private set; }
+
     /// <summary>Message for Entry to show once, after a single-entry add.</summary>
     private static string? _pendingToast;
 
-    public static void Set(MealCategory meal) => Meal = meal;
+    public static void Set(MealCategory meal, DateTime? date = null)
+    {
+        Meal = meal;
+        Date = date?.Date;
+    }
 
-    public static void Clear() => Meal = null;
+    public static void Clear()
+    {
+        Meal = null;
+        Date = null;
+    }
 
     public static void SetToast(string message) => _pendingToast = message;
 
