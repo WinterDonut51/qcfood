@@ -1,6 +1,6 @@
 @echo off
 setlocal
-title QCFood Phone Screen
+title QCFood Scrcpy
 
 rem Double-click this file in WINDOWS EXPLORER to mirror the phone.
 rem Double-clicking inside VS Code only opens it in the editor - VS Code

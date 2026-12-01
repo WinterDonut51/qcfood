@@ -95,7 +95,7 @@ InsertContext and DateContext carry state across tab switches.
   Scrcpy/         screen.ps1, the phone mirror
   Start-Phone-Screen.cmd
                   Double-click in Windows Explorer to mirror the phone.
-  .vscode/        tasks.json holds the Phone Screen task. Ctrl+Shift+B.
+  .vscode/        tasks.json holds the Scrcpy task. Ctrl+Shift+B.
   tools/phone-button/
                   A tiny local extension. Two status bar buttons: Scrcpy
                   mirrors the phone through Scrcpy/screen.ps1, Emulator

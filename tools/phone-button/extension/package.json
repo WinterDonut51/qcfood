@@ -11,7 +11,7 @@
     "commands": [
       {
         "command": "qcfood.phoneScreen",
-        "title": "Phone Screen: Start scrcpy"
+        "title": "Scrcpy: Start phone mirror"
       },
       {
         "command": "qcfood.startSim",

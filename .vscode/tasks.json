@@ -2,7 +2,7 @@
   "version": "2.0.0",
   "tasks": [
     {
-      "label": "Phone Screen (scrcpy)",
+      "label": "Scrcpy (phone mirror)",
       "detail": "Mirror the connected phone in a scrcpy window",
       "type": "shell",
       "command": "powershell",
