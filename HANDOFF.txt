@@ -88,7 +88,8 @@ InsertContext and DateContext carry state across tab switches.
   docs/           The five documents listed at the top
   tools/          smoke.ps1, measure.ps1, screen.ps1, install-fonts.ps1
   Start-Phone-Screen.cmd
-                  Double-click to mirror the phone. Runs tools/screen.ps1.
+                  Double-click in Windows Explorer to mirror the phone.
+  .vscode/        tasks.json holds the Phone Screen task. Ctrl+Shift+B.
   images/         SVG mockups. entrypage.svg is the Entry page.
   Convert_Page_SVG.txt
                   How to rebuild a page as an SVG mockup. Read it first.
