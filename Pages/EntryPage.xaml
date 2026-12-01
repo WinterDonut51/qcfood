@@ -145,7 +145,7 @@
         <Label x:Name="ToastLabel" TextColor="White" FontSize="13" />
       </Border>
     </Grid>
-    <Grid x:Name="EditOverlay" IsVisible="False" BackgroundColor="Transparent">
+    <Grid x:Name="EditOverlay" IsVisible="False" BackgroundColor="{StaticResource QC_Scrim}">
       <Border x:Name="EditPanel" VerticalOptions="Center" Margin="14,0,14,0" MaximumHeightRequest="640" BackgroundColor="{StaticResource QC_White}" Stroke="{StaticResource QC_CardBorder}" StrokeThickness="1" StrokeShape="RoundRectangle 22" Padding="16,10,16,10">
         <ScrollView>
           <VerticalStackLayout Spacing="8">
@@ -196,8 +196,8 @@
         </ScrollView>
       </Border>
     </Grid>
-    <Grid x:Name="CalendarOverlay" IsVisible="False" BackgroundColor="Transparent">
-      <Border VerticalOptions="Center" HorizontalOptions="Fill" Margin="18,0" BackgroundColor="{StaticResource QC_White}" Stroke="{StaticResource QC_CardBorder}" StrokeThickness="1" StrokeShape="RoundRectangle 18" Padding="16,12,16,12">
+    <Grid x:Name="CalendarOverlay" IsVisible="False" BackgroundColor="{StaticResource QC_Scrim}">
+      <Border x:Name="CalendarPanel" VerticalOptions="Center" HorizontalOptions="Fill" Margin="18,0" BackgroundColor="{StaticResource QC_White}" Stroke="{StaticResource QC_CardBorder}" StrokeThickness="1" StrokeShape="RoundRectangle 18" Padding="16,12,16,12">
         <VerticalStackLayout Spacing="8">
           <Grid ColumnDefinitions="40,*,40">
             <Border WidthRequest="40" HeightRequest="40" BackgroundColor="Transparent" StrokeThickness="0" Padding="0">

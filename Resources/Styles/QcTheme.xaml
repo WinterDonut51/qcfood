@@ -18,6 +18,8 @@
     <Color x:Key="QC_AccentSoft">#E7F1FB</Color>
     <Color x:Key="QC_Track">#EAEFF5</Color>
     <Color x:Key="QC_Danger">#D32F2F</Color>
+    <!-- Dark wash behind a floating sheet, so the card reads as lifted off the page. -->
+    <Color x:Key="QC_Scrim">#40000000</Color>
 
     <!-- Typography -->
     <Style x:Key="QC_H1" TargetType="Label">

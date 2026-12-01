@@ -155,9 +155,10 @@
 
         <!-- Dark wash so the card reads as a sheet over the page -->
         <Grid x:Name="CalendarOverlay" IsVisible="False"
-              BackgroundColor="#33000000">
+              BackgroundColor="{StaticResource QC_Scrim}">
 
-            <Border VerticalOptions="Center"
+            <Border x:Name="CalendarPanel"
+                    VerticalOptions="Center"
                     HorizontalOptions="Fill"
                     Margin="18,0"
                     BackgroundColor="{StaticResource QC_White}"

@@ -1,5 +1,6 @@
 using System.Collections.ObjectModel;
 using System.Globalization;
+using QCFood.Controls;
 using QCFood.Data;
 using QCFood.Models;
 using QCFood.Services;
@@ -175,11 +176,11 @@ public partial class LibraryPage : ContentPage, IQueryAttributable
 
     private void OverlaySweep()
     {
-        LabelOverlay.IsVisible = false;
-        RecipeOverlay.IsVisible = false;
-        FormOverlay.IsVisible = false;
-        LogOverlay.IsVisible = false;
-        SearchOverlay.IsVisible = false;
+        SheetOverlay.HideNow(LabelOverlay, PageContent);
+        SheetOverlay.HideNow(RecipeOverlay, PageContent);
+        SheetOverlay.HideNow(FormOverlay, PageContent);
+        SheetOverlay.HideNow(LogOverlay, PageContent);
+        SheetOverlay.HideNow(SearchOverlay, PageContent);
     }
     protected override bool OnBackButtonPressed()
     {
@@ -337,7 +338,9 @@ public partial class LibraryPage : ContentPage, IQueryAttributable
         QuickSearch.Text = string.Empty;
         SearchGroups.Clear();
 
+        SearchOverlay.Opacity = 0;
         SearchOverlay.IsVisible = true;
+        _ = SearchOverlay.FadeToAsync(1, 170, Easing.CubicOut);
 
         Dispatcher.DispatchDelayed(TimeSpan.FromMilliseconds(150), () => QuickSearch.Focus());
     }
@@ -345,6 +348,7 @@ public partial class LibraryPage : ContentPage, IQueryAttributable
     private void CloseSearch()
     {
         SearchOverlay.IsVisible = false;
+        SearchOverlay.Opacity = 1;
         QuickSearch.Unfocus();
     }
 
@@ -691,8 +695,7 @@ public partial class LibraryPage : ContentPage, IQueryAttributable
         RecipeTitle.GestureRecognizers.Add(editTap);
 
         RecipeOverlay.IsVisible = true;
-        RecipePanel.TranslationY = 700;
-        await RecipePanel.TranslateTo(0, 0, 200, Easing.CubicOut);
+        await SheetOverlay.ShowAsync(RecipeOverlay, PageContent, RecipePanel, 700);
     }
 
     private void BuildIngredientTiles()
@@ -768,8 +771,7 @@ public partial class LibraryPage : ContentPage, IQueryAttributable
 
     private async Task CloseRecipeAsync()
     {
-        await RecipePanel.TranslateTo(0, 700, 160, Easing.CubicIn);
-        RecipeOverlay.IsVisible = false;
+        await SheetOverlay.HideAsync(RecipeOverlay, PageContent, RecipePanel, 700);
         _openRecipe = null;
         _openIngredients.Clear();
     }
@@ -918,8 +920,7 @@ public partial class LibraryPage : ContentPage, IQueryAttributable
         LogAmend();
 
         LogOverlay.IsVisible = true;
-        LogPanel.TranslationY = 700;
-        await LogPanel.TranslateTo(0, 0, 200, Easing.CubicOut);
+        await SheetOverlay.ShowAsync(LogOverlay, PageContent, LogPanel, 700);
     }
 
     private void LogAmend()
@@ -930,8 +931,7 @@ public partial class LibraryPage : ContentPage, IQueryAttributable
 
     private async Task CloseLogSheetAsync()
     {
-        await LogPanel.TranslateTo(0, 700, 160, Easing.CubicIn);
-        LogOverlay.IsVisible = false;
+        await SheetOverlay.HideAsync(LogOverlay, PageContent, LogPanel, 700);
         _logFood = null;
         _copyRequest = null;
     }
@@ -1295,14 +1295,12 @@ public partial class LibraryPage : ContentPage, IQueryAttributable
         _ = LoadFormLabelChipsAsync(food?.Id ?? 0);
 
         FormOverlay.IsVisible = true;
-        FormPanel.TranslationY = 720;
-        _ = FormPanel.TranslateTo(0, 0, 200, Easing.CubicOut);
+        _ = SheetOverlay.ShowAsync(FormOverlay, PageContent, FormPanel, 720);
     }
 
     private async Task CloseFormAsync()
     {
-        await FormPanel.TranslateTo(0, 720, 160, Easing.CubicIn);
-        FormOverlay.IsVisible = false;
+        await SheetOverlay.HideAsync(FormOverlay, PageContent, FormPanel, 720);
         _formFood = null;
     }
 
@@ -1524,14 +1522,12 @@ public partial class LibraryPage : ContentPage, IQueryAttributable
         BuildLabelRows();
 
         LabelOverlay.IsVisible = true;
-        LabelPanel.TranslationY = 620;
-        _ = LabelPanel.TranslateTo(0, 0, 200, Easing.CubicOut);
+        _ = SheetOverlay.ShowAsync(LabelOverlay, PageContent, LabelPanel, 620);
     }
 
     private async Task CloseLabelManagerAsync()
     {
-        await LabelPanel.TranslateTo(0, 620, 160, Easing.CubicIn);
-        LabelOverlay.IsVisible = false;
+        await SheetOverlay.HideAsync(LabelOverlay, PageContent, LabelPanel, 620);
 
         _categories = await _library.GetCategoriesAsync();
         BuildFilters();
@@ -1787,6 +1783,6 @@ public partial class LibraryPage : ContentPage, IQueryAttributable
     /// <summary>Closes the add-ingredient sheet without logging anything.</summary>
     private void OnLogCancelClicked(object sender, EventArgs e)
     {
-        LogOverlay.IsVisible = false;
+        _ = SheetOverlay.HideAsync(LogOverlay, PageContent, LogPanel, 700);
     }
 }

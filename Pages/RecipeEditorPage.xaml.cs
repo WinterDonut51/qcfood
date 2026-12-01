@@ -210,10 +210,17 @@ public partial class RecipeEditorPage : ContentPage
     {
         PickerSearch.Text = string.Empty;
         RenderPicker(null);
+
+        PickerOverlay.Opacity = 0;
         PickerOverlay.IsVisible = true;
+        _ = PickerOverlay.FadeToAsync(1, 170, Easing.CubicOut);
     }
 
-    private void OnPickerDone(object sender, EventArgs e) => PickerOverlay.IsVisible = false;
+    private void OnPickerDone(object sender, EventArgs e)
+    {
+        PickerOverlay.IsVisible = false;
+        PickerOverlay.Opacity = 1;
+    }
 
     private void OnPickerSearchChanged(object sender, TextChangedEventArgs e) =>
         RenderPicker(e.NewTextValue);

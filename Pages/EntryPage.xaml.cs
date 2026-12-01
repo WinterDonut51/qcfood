@@ -176,8 +176,7 @@ public partial class EntryPage : ContentPage, IQueryAttributable
     {
         if (CalendarOverlay.IsVisible)
         {
-            CalendarOverlay.IsVisible = false;
-            Unblur();
+            SheetOverlay.HideNow(CalendarOverlay, PageContent);
             return true;
         }
 
@@ -252,12 +251,6 @@ public partial class EntryPage : ContentPage, IQueryAttributable
         _dayCache.Remove(day.Date);
         _goalCache.Remove(day.Date);
     }
-
-    // ===================== Blur =====================
-
-    private void Blur() => BlurBackdrop.Set(PageContent, true);
-
-    private void Unblur() => BlurBackdrop.Set(PageContent, false);
 
     // ===================== Render =====================
 
@@ -479,8 +472,7 @@ public partial class EntryPage : ContentPage, IQueryAttributable
         _calendarMonth = new DateTime(_viewDate.Year, _viewDate.Month, 1);
 
         // Card first, then fill it: opening should feel instant.
-        CalendarOverlay.IsVisible = true;
-        Blur();
+        _ = SheetOverlay.ShowAsync(CalendarOverlay, PageContent, CalendarPanel, 40);
 
         await RenderCalendarAsync();
     }
@@ -499,14 +491,12 @@ public partial class EntryPage : ContentPage, IQueryAttributable
 
     private void OnCalendarCloseClicked(object sender, EventArgs e)
     {
-        CalendarOverlay.IsVisible = false;
-        Unblur();
+        _ = SheetOverlay.HideAsync(CalendarOverlay, PageContent, CalendarPanel, 40);
     }
 
     private async void OnCalendarTodayClicked(object sender, EventArgs e)
     {
-        CalendarOverlay.IsVisible = false;
-        Unblur();
+        SheetOverlay.HideNow(CalendarOverlay, PageContent);
 
         if (_viewDate.Date == DateTime.Today) return;
 
@@ -531,8 +521,7 @@ public partial class EntryPage : ContentPage, IQueryAttributable
 
     private async void OnCalendarDayPicked(DateTime date)
     {
-        CalendarOverlay.IsVisible = false;
-        Unblur();
+        SheetOverlay.HideNow(CalendarOverlay, PageContent);
 
         _viewDate = date.Date;
         await RefreshAsync();
@@ -736,18 +725,14 @@ public partial class EntryPage : ContentPage, IQueryAttributable
         ApplyEditSegments();
 
         EditOverlay.IsVisible = true;
-        Blur();
-        EditPanel.TranslationY = 760;
-        await EditPanel.TranslateTo(0, 0, 200, Easing.CubicOut);
+        await SheetOverlay.ShowAsync(EditOverlay, PageContent, EditPanel, 760);
 
         RecalcEdit();
     }
 
     private async Task CloseEditSheetAsync()
     {
-        await EditPanel.TranslateTo(0, 760, 160, Easing.CubicIn);
-        EditOverlay.IsVisible = false;
-        Unblur();
+        await SheetOverlay.HideAsync(EditOverlay, PageContent, EditPanel, 760);
         _editEntry = null;
         _editFood = null;
     }

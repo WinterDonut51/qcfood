@@ -158,8 +158,7 @@ public partial class HistoryPage : ContentPage, IQueryAttributable
     {
         if (CalendarOverlay.IsVisible)
         {
-            CalendarOverlay.IsVisible = false;
-            Unblur();
+            SheetOverlay.HideNow(CalendarOverlay, PageContent);
             return true;
         }
 
@@ -178,10 +177,6 @@ public partial class HistoryPage : ContentPage, IQueryAttributable
         _ = Shell.Current.GoToAsync("//entry");
         return true;
     }
-
-    private void Blur() => BlurBackdrop.Set(PageContent, true);
-
-    private void Unblur() => BlurBackdrop.Set(PageContent, false);
 
     private void OnPageScrolled(object sender, ScrolledEventArgs e)
     {
@@ -653,8 +648,7 @@ public partial class HistoryPage : ContentPage, IQueryAttributable
     {
         _calendarMonth = new DateTime(_rangeStart.Year, _rangeStart.Month, 1);
 
-        CalendarOverlay.IsVisible = true;
-        Blur();
+        _ = SheetOverlay.ShowAsync(CalendarOverlay, PageContent, CalendarPanel, 40);
 
         if (_builtMonth == _calendarMonth && _builtVersion == DataStore.Version)
         {
@@ -706,14 +700,12 @@ public partial class HistoryPage : ContentPage, IQueryAttributable
 
     private void OnCalendarCloseClicked(object sender, EventArgs e)
     {
-        CalendarOverlay.IsVisible = false;
-        Unblur();
+        _ = SheetOverlay.HideAsync(CalendarOverlay, PageContent, CalendarPanel, 40);
     }
 
     private async void OnCalendarTodayClicked(object sender, EventArgs e)
     {
-        CalendarOverlay.IsVisible = false;
-        Unblur();
+        SheetOverlay.HideNow(CalendarOverlay, PageContent);
 
         ClearSelection();
         _rangeStart = DateTime.Today.AddDays(-6);
@@ -726,8 +718,7 @@ public partial class HistoryPage : ContentPage, IQueryAttributable
 
     private void OnCalendarDayPicked(DateTime date)
     {
-        CalendarOverlay.IsVisible = false;
-        Unblur();
+        SheetOverlay.HideNow(CalendarOverlay, PageContent);
 
         ClearSelection();
 
