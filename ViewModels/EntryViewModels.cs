@@ -183,7 +183,7 @@ public sealed class LogRow
         foreach (var entry in entries)
         {
             var key = string.Create(System.Globalization.CultureInfo.InvariantCulture,
-                $"{entry.SnapshotName}|{Math.Round(entry.ConsumedGrams, 1)}|{entry.IsCooked}|{entry.MeasuredInMl}|{entry.FoodItemId}");
+                $"{entry.SnapshotName}|{entry.IsCooked}|{entry.MeasuredInMl}|{entry.FoodItemId}");
 
             if (index.TryGetValue(key, out var at))
             {
@@ -213,9 +213,13 @@ public sealed class LogRow
             var perServing = first.ConsumedGrams / servings;
             var unit = first.MeasuredInMl ? "ml" : "g";
 
-            var amount = servings > 1
-                ? $"{perServing:0} {unit} × {servings:0.##} = {first.ConsumedGrams:0} {unit}"
-                : $"{first.ConsumedGrams:0} {unit}";
+            // The row shows the total for every entry it groups, so bread logged
+            // four times at 70 g reads 280 g rather than one serving's weight.
+            var totalGrams = items.Sum(x => x.ConsumedGrams);
+
+            var amount = count == 1 && servings > 1
+                ? $"{perServing:0} {unit} × {servings:0.##} = {totalGrams:0} {unit}"
+                : $"{totalGrams:0} {unit}";
 
             var detail = string.IsNullOrWhiteSpace(brand) ? amount : $"{brand} · {amount}";
 
