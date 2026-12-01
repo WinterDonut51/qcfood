@@ -1,0 +1,204 @@
+================================================================================
+CONVERT A PAGE TO SVG - THE PROCEDURE
+================================================================================
+
+Purpose. Rebuild a screen of this app as a pixel-accurate, editable SVG mockup
+for Adobe Illustrator. This is the method that produced images/entrypage.svg.
+Follow it in order. Do not improvise.
+
+
+--------------------------------------------------------------------------------
+STEP 0 - ASK THE OWNER FOR A SCREEN GRAB
+--------------------------------------------------------------------------------
+
+Do not start until the owner has given you a screenshot of the exact page and
+state you are mocking up. Ask for all three:
+
+  1. Which page.      Entry, Library, History, Profile, or a sheet.
+  2. Which state.     Today or a past date. Which meal expanded. Which sheet
+                      open. Which toggle position.
+  3. The screenshot.  A full-screen capture. Not a crop, not a photo.
+
+Why the owner and not adb. The owner can put the app in any state in seconds.
+Driving it over adb to reach the same state costs minutes and often fails -
+sheets, scroll positions and date pickers are awkward to hit blind. Ask.
+
+If you do capture it yourself, remember: adb exec-out screencap -p > file
+produces an unreadable PNG. Use adb shell screencap -p /sdcard/x.png then
+adb pull.
+
+Record the screenshot's exact pixel dimensions. They become the SVG canvas.
+
+
+--------------------------------------------------------------------------------
+STEP 1 - FONT IDENTIFICATION - 0 MINUTES, IT IS ALREADY KNOWN
+--------------------------------------------------------------------------------
+
+The typeface is Open Sans. Never Roboto. Never a guess.
+
+  MauiProgram.cs line 14         registers OpenSans-Regular.ttf as OpenSansRegular
+  Resources/Styles/Styles.xaml   sets FontFamily="OpenSansRegular" on every
+                                 implicit style (lines 28, 72, 93, 115, 159,
+                                 193, 231, 258, 340)
+  Resources/Styles/QcTheme.xaml  sets no FontFamily, so it inherits
+
+In the SVG use: font-family="Open Sans, Segoe UI, Arial, sans-serif"
+
+
+--------------------------------------------------------------------------------
+STEP 2 - BOLD - 0 MINUTES, IT IS SYNTHESISED
+--------------------------------------------------------------------------------
+
+MAUI does NOT use OpenSans-Semibold.ttf for FontAttributes="Bold". It emboldens
+the Regular outline. So bold text in the mockup must be Regular with a
+synthetic-bold width, not the Semibold face.
+
+Reference ink metrics at font-size 100, synthetic bold:
+
+  String      L     W     T     B
+  Yesterday  -3   465   -78    25
+  Breakfast   8   434   -78     2
+  Lunch       8   270   -78     2
+  Dinner      8   310   -75     2
+  Entry       8   238   -73    25
+  100         7   161   -74     2
+
+To place a bold string:
+
+  size = realInkW / refW * 100
+  x    = realInkL - refL * size / 100
+  y    = realInkT - refT * size / 100
+
+TRAP. Do not install OpenSans-Semibold.ttf on Windows. It creates a second
+family, "Open Sans SemiBold", and font matching then resolves font-weight 700
+to that face instead of synthesising. Bold text renders about 3 percent wide
+and the mockup stops matching. Install Regular only. tools/install-fonts.ps1
+does this correctly and removes Semibold if it finds it.
+
+
+--------------------------------------------------------------------------------
+STEP 3 - GEOMETRY - ABOUT 5 MINUTES, AND IT IS EXACT
+--------------------------------------------------------------------------------
+
+Read the XAML. Do not measure the screenshot for geometry.
+
+  px = dp x 3
+
+Density is 480, so 3 px per dip. font_scale does NOT affect geometry, only
+text. Verified on this device:
+
+  card margin 16 dp      -> 48 px    (measured 49.5)
+  card radius 16 dp      -> 48 px    (measured 48)
+  card padding 14 dp     -> 42 px    (measured 42)
+  progress bar 6 dp      -> 18 px    (measured 18)
+  copy circle 22 dp      -> 66 dia   (measured r=33)
+
+Take margins, padding, corner radii, heights, widths and stroke thickness
+straight from the XAML and multiply by 3. Colours come from QcTheme.xaml.
+
+
+--------------------------------------------------------------------------------
+STEP 4 - FONT SIZES - ABOUT 2 MINUTES
+--------------------------------------------------------------------------------
+
+  font-size(px) = dp x 3 x font_scale
+
+Get font_scale first:
+
+  adb shell settings get system font_scale
+
+It is 1.15 on this device. If you mock up on another device, re-read it - the
+whole table shifts.
+
+Then derive every size from the XAML style. Measured accuracy:
+
+  QC_Body     14 dp -> 48.30 predicted, 48.84 to 49.62 actual   +1.1 to +2.7%
+  QC_Caption  12 dp -> 41.40 predicted, 40.75 to 41.32 actual   -1.6 to -0.2%
+  QC_H2       16 dp -> 55.20 predicted, 53.87 to 54.07 actual   -2.4 to -2.0%
+
+Good enough to skip measurement for Body and Caption. H2 is about 1.3 px out.
+
+MEASURE THESE, THE FORMULA DOES NOT WORK:
+
+  1. Any string with a HeightRequest or MaxLines constraint. MAUI shrinks the
+     font to fit. The Entry day title is 21 dp but solves to 66.88 px, not the
+     predicted 72.45 - 7.7 percent out - because it carries HeightRequest="30"
+     inside a 36 dp row. This is the only such string on the Entry page.
+
+  2. Tab bar labels. Entry, Library, History and Profile come from
+     AppShell.xaml ShellContent Title and are rendered by the platform at its
+     own size. They solved to 38.29, 39.01, 39.37 and 39.37 px - all different,
+     none predictable.
+
+
+--------------------------------------------------------------------------------
+STEP 5 - BUILD AND VERIFY - ABOUT 25 MINUTES
+--------------------------------------------------------------------------------
+
+Capture once. Measure everything from that single capture. Do not re-capture
+per element.
+
+Write the SVG with:
+
+  - root width, height and viewBox equal to the screenshot pixel dimensions
+  - named <g id="..."> groups so Illustrator shows layers
+  - inline fill, stroke and opacity only
+  - no CSS, no foreignObject, no <image>, no animation, no filter
+  - every <text> with explicit font-family, font-size and font-weight
+  - pure ASCII
+
+Then verify, in this order:
+
+  1. Anchor check. Pick every text string and every icon. Compare the ink
+     bounding box in the SVG against the ink bounding box in the screenshot.
+     Anything more than 2 px out is a bug. The Entry page has 26 anchors.
+
+  2. Structural check. Root dimensions match the capture. No element outside
+     0 <= x <= width or 0 <= y <= height. No forbidden elements. Every text
+     element has explicit font attributes. No 1x dp sizes left unscaled.
+
+  3. Whole-image diff, only if something looks wrong. Mean channel difference
+     under 2 of 255, and under 2 percent of pixels differing by more than 60,
+     is a pass - the remainder is anti-aliasing.
+
+Delete the temporary PNG and XML dumps when verification passes.
+
+
+--------------------------------------------------------------------------------
+TRAPS
+--------------------------------------------------------------------------------
+
+PowerShell variables and hash keys are case-insensitive. $w silently
+overwrites $W. This produced a false report of 70 out-of-bounds elements once.
+Use $CANW, $CANH, $rw, $rh.
+
+GetPixel is far too slow for a 1080x2340 image. Use LockBits plus
+Marshal.Copy into a byte array and index y*stride + x*3.
+
+Never draw red guide lines on an image you are about to measure. Pure red has
+luminance 85, below the 128 ink threshold, so the guides count as ink.
+
+Chrome caches font resolution per profile. When testing whether a font
+resolves correctly, always pass a fresh --user-data-dir.
+
+_scratch/ is git-ignored but the SDK compiles every .cs file it finds there.
+Keep only screenshots, logs and scripts in it.
+
+
+--------------------------------------------------------------------------------
+TIME
+--------------------------------------------------------------------------------
+
+  Step 0  owner's screenshot      as long as it takes them
+  Step 1  font identification     0
+  Step 2  bold handling           0
+  Step 3  geometry                5 min
+  Step 4  font sizes              2 min
+  Step 5  build and verify       25 min
+  --------------------------------------
+  total                          about 35 minutes
+
+The first mockup took several hours. The difference is not speed of work, it is
+that steps 1 and 2 are now known answers instead of dead ends.
+
+================================================================================

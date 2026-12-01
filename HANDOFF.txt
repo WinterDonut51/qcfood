@@ -86,7 +86,10 @@ InsertContext and DateContext carry state across tab switches.
   Resources/      Styles (QcTheme, Styles, Colors), Images, AppIcon, Splash
   Platforms/      Android only. MainActivity, MainApplication, manifest.
   docs/           The five documents listed at the top
-  tools/          smoke.ps1, measure.ps1, screen.ps1
+  tools/          smoke.ps1, measure.ps1, screen.ps1, install-fonts.ps1
+  images/         SVG mockups. entrypage.svg is the Entry page.
+  Convert_Page_SVG.txt
+                  How to rebuild a page as an SVG mockup. Read it first.
 
 This is the standard MAUI shape. Do not restructure it. Moving folders churns
 every namespace for no gain.
@@ -280,6 +283,9 @@ Pairs sit in a Grid with ColumnSpacing 16.
      device.
   5. Commit with a RevNNN prefix and push. Confirm with git show HEAD:<path>.
   6. Append to docs/JOURNAL.md what you did and what you learned.
+  7. If the owner asks for an SVG mockup of a page, read
+     Convert_Page_SVG.txt first. It tells you to ask him for a screen
+     grab of the exact page and state before you start.
 
 Scripts are named RevNNN and count upward, never reused. Backups go to
 %USERPROFILE%\qcfood-backup\RevNNN\.
@@ -297,6 +303,9 @@ Scripts are named RevNNN and count upward, never reused. Backups go to
               switch, then removal of both. The app now sets no orientation
               and follows the phone setting, which is what the owner wanted
               all along.
+  2026-12-01  SVG method written up. Convert_Page_SVG.txt records the font,
+              bold, geometry and font-size findings. tools/install-fonts.ps1
+              installs Open Sans Regular only. images/entrypage.svg added.
   2026-12-01  Cleanup. Deleted 23 one-off scripts, docs/snapshot, entry-ref.png,
               _scratch and 9 unused image assets. Added this file.
 
