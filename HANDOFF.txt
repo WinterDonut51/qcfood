@@ -323,6 +323,12 @@ Scripts are named RevNNN and count upward, never reused. Backups go to
               estimating, Step 5 says to reuse the previous mockup, and a
               new Step 6 makes verification objective. 26 anchors, worst
               delta 2 px, mean channel difference 1.34.
+  Rev131      Grouped-entry action sheet showed A-circumflex-middle-dot instead
+              of a middle dot. Three strings in OpenGroupedPickerAsync held
+              C3 82 C2 B7 - the UTF-8 encoding of U+00C2 U+00B7 - because
+              the file had been round-tripped through Windows-1252. Fixed
+              in place to C2 B7. Every other file in the repo was checked
+              and is correct.
 
 ================================================================================
 END
