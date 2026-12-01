@@ -20,7 +20,6 @@ public sealed class AppSettings
     private const string KeyAiModel = "qc_ai_model";
     private const string KeyAssistantIdle = "qc_assistant_idle_minutes";
     private const string KeyNudges = "qc_nudges_enabled";
-    private const string KeyIconStyle = "qc_icon_style";
 
     private const string SecureAiKey = "qc_ai_api_key";
 
@@ -54,17 +53,6 @@ public sealed class AppSettings
     public bool HasProteinTarget => ProteinTargetG > 0;
     public bool HasFatTarget => FatTargetG > 0;
     public bool HasCarbsTarget => CarbsTargetG > 0;
-
-    // ---------- Appearance ----------
-
-    /// <summary>1 to 5. Chooses which pencil icon the library uses.</summary>
-    public int IconStyle
-    {
-        get => Preferences.Default.Get(KeyIconStyle, 1);
-        set => Preferences.Default.Set(KeyIconStyle, Math.Clamp(value, 1, 5));
-    }
-
-    public string PencilIcon => "pencil.png";
 
     // ---------- Calendar ----------
 
