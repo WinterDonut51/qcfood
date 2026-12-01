@@ -663,6 +663,14 @@ Scripts are named RevNNN and count upward, never reused. Backups go to
               which missed the point: they are independent and both used.
               Both are restored to source and to the installed copy.
 
+  Rev152      Cleanup pass. 96 obsolete MAUI calls modernised, 105 warnings to 6.
+              Five uncalled LibraryService methods deleted. 14 unused resource
+              keys removed. New Resources/Styles/QcPalette.cs replaces nine hex
+              colours duplicated across four files. LibraryPage split into four
+              partials by concern: core, LogSheet, Form, Labels. _scratch deleted,
+              251 files and 11.3 MB. Verified on emulator-5554: all tabs, the log
+              sheet, the ingredient form and the label manager.
+
 ================================================================================
 END
 ================================================================================
