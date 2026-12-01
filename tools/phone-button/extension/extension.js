@@ -29,12 +29,31 @@ async function emulatorRunning() {
 }
 
 function activate(context) {
-  const emulator = vscode.window.createStatusBarItem(vscode.StatusBarAlignment.Left, 100);
+  const scrcpy = vscode.window.createStatusBarItem(vscode.StatusBarAlignment.Left, 100);
+  scrcpy.text = '$(device-mobile) Scrcpy';
+  scrcpy.tooltip = 'Mirror the phone with scrcpy';
+  scrcpy.command = 'qcfood.phoneScreen';
+  scrcpy.show();
+  context.subscriptions.push(scrcpy);
+
+  const emulator = vscode.window.createStatusBarItem(vscode.StatusBarAlignment.Left, 99);
   emulator.text = '$(device-mobile) Emulator';
   emulator.tooltip = 'Start the ' + AVD + ' emulator with Quick Boot';
   emulator.command = 'qcfood.startSim';
   emulator.show();
   context.subscriptions.push(emulator);
+
+  context.subscriptions.push(vscode.commands.registerCommand('qcfood.phoneScreen', () => {
+    const folders = vscode.workspace.workspaceFolders;
+    if (!folders || !folders.length) {
+      vscode.window.showErrorMessage('Open the QCFood folder first.');
+      return;
+    }
+    const script = path.join(folders[0].uri.fsPath, 'tools', 'screen.ps1');
+    const term = vscode.window.createTerminal({ name: 'Phone Screen' });
+    term.show();
+    term.sendText('powershell -NoProfile -ExecutionPolicy Bypass -File "' + script + '"');
+  }));
 
   context.subscriptions.push(vscode.commands.registerCommand('qcfood.startSim', async () => {
     const exe = emulatorExe();

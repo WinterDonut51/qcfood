@@ -12,7 +12,7 @@ Launch command:
 emulator -avd Galaxy_S24_Sim -gpu host
 ```
 
-Or click the **Emulator** status bar button, which runs the same
+Or click the **Emulator** status bar button (next to **Scrcpy**), which runs the same
 command after checking acceleration and whether the emulator is already up.
 
 Quick Boot is guaranteed by these `config.ini` settings (already applied):

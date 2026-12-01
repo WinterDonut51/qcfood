@@ -1,7 +1,7 @@
 {
   "name": "qcfood-phone-button",
-  "displayName": "QCFood Emulator Button",
-  "description": "Status bar button that starts the Galaxy_S24_Sim emulator with Quick Boot.",
+  "displayName": "QCFood Scrcpy and Emulator Buttons",
+  "description": "Status bar buttons that mirror the phone with scrcpy and start the Galaxy_S24_Sim emulator.",
   "publisher": "local",
   "version": "1.0.0",
   "engines": { "vscode": "^1.85.0" },
@@ -9,6 +9,10 @@
   "activationEvents": [ "onStartupFinished" ],
   "contributes": {
     "commands": [
+      {
+        "command": "qcfood.phoneScreen",
+        "title": "Phone Screen: Start scrcpy"
+      },
       {
         "command": "qcfood.startSim",
         "title": "Emulator: Start Galaxy_S24_Sim emulator"
