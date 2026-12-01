@@ -18,7 +18,7 @@ function activate(context) {
     const script = path.join(folders[0].uri.fsPath, 'tools', 'screen.ps1');
     const term = vscode.window.createTerminal({ name: 'Phone Screen' });
     term.show();
-    term.sendText('powershell -NoProfile -ExecutionPolicy Bypass -File "' + script + '" -MaxSize 1000');
+    term.sendText('powershell -NoProfile -ExecutionPolicy Bypass -File "' + script + '"');
   });
   context.subscriptions.push(cmd);
 }
