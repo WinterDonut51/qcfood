@@ -1,0 +1,204 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" version="1.1" width="1080" height="2340" viewBox="0 0 1080 2340">
+  <title>QCFood Entry page - Sunday (29 November)</title>
+  <desc>Vector mockup of com.qcfood.tracker on a Samsung SM-S921B at 1080x2340 (density 480, font scale 1.15). Colours from Resources/Styles/QcTheme.xaml; geometry measured from a live screenshot and UI Automator dump. Typeface is Open Sans, the app default. Detached rows are italic at 0.75 opacity, matching LogRow.RowOpacity.</desc>
+
+  <!-- ============ background ============ -->
+  <g id="background">
+    <rect id="page-background" x="0" y="0" width="1080" height="2340" fill="#F4F7FA"/>
+  </g>
+
+  <!-- ============ status bar ============ -->
+  <g id="status-bar">
+    <text id="status-clock" x="47.33" y="70.75" font-family="Open Sans, Segoe UI, Arial, sans-serif" font-size="40.76" font-weight="500" fill="#15202B">1:30</text>
+    <g id="status-wifi" transform="translate(3,3)">
+      <path d="M 857 49 A 21.06 21.06 0 0 1 894 49" fill="none" stroke="#494A4B" stroke-width="5" stroke-linecap="round"/>
+      <path d="M 862 54 A 14.97 14.97 0 0 1 889 54" fill="none" stroke="#494A4B" stroke-width="5" stroke-linecap="round"/>
+      <path d="M 867 58 A 9.32 9.32 0 0 1 884 58" fill="none" stroke="#494A4B" stroke-width="5" stroke-linecap="round"/>
+      <circle cx="875.5" cy="65" r="3" fill="#494A4B"/>
+      <rect x="886.5" y="58" width="3" height="7" fill="#AFB1B3"/>
+      <polygon points="884,65 892,65 888,70" fill="#AFB1B3"/>
+      <rect x="896" y="59" width="3" height="7" fill="#AFB1B3"/>
+      <polygon points="893,59 902,59 897.5,55" fill="#AFB1B3"/>
+    </g>
+    <g id="status-signal">
+      <rect x="913" y="62" width="4" height="9" rx="1" fill="#494A4B"/>
+      <rect x="921" y="54" width="4" height="17" rx="1" fill="#494A4B"/>
+      <rect x="930" y="46" width="4" height="25" rx="1" fill="#AFB1B3"/>
+      <rect x="938" y="38" width="4" height="33" rx="1" fill="#AFB1B3"/>
+    </g>
+    <g id="status-battery">
+      <rect x="958" y="36" width="63" height="37" rx="14" fill="#494A4B"/>
+      <text x="965" y="65.14" font-family="Open Sans, Segoe UI, Arial, sans-serif" font-size="28.57" font-weight="700" fill="#FFFFFF">100</text>
+    </g>
+  </g>
+
+  <!-- ============ header ============ -->
+  <g id="header">
+    <text id="day-title" x="49.32" y="190.50" font-family="Open Sans, Segoe UI, Arial, sans-serif" font-size="66.88" font-weight="700" fill="#15202B">Sunday</text>
+    <text id="energy-line" x="723.97" y="146.93" font-family="Open Sans, Segoe UI, Arial, sans-serif" font-size="40.70" font-weight="400" fill="#5C6B7A">7,755 / 13,470 kJ</text>
+    <text id="protein-line" x="674.34" y="240.12" font-family="Open Sans, Segoe UI, Arial, sans-serif" font-size="40.70" font-weight="400" fill="#5C6B7A">120 / 200 g protein</text>
+  </g>
+
+  <!-- ============ date selector ============ -->
+  <g id="date-selector">
+    <path id="prev-day-chevron" d="M 80 271 L 66 288 L 80 305" fill="none" stroke="#0072CE" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+    <text id="date-line" x="169.95" y="286.16" font-family="Open Sans, Segoe UI, Arial, sans-serif" font-size="41.00" font-weight="400" fill="#5C6B7A">29 November</text>
+    <path id="next-day-chevron" d="M 519 271 L 533 288 L 519 305" fill="none" stroke="#0072CE" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+
+  <!-- ============ progress bars ============ -->
+  <g id="progress-bars">
+    <rect id="energy-bar-track" x="582" y="169" width="447" height="18" rx="9" fill="#C3CDD8"/>
+    <rect id="energy-bar-fill" x="582" y="169" width="257" height="18" rx="9" fill="#12B76A"/>
+    <rect id="protein-bar-track" x="582" y="262" width="447" height="18" rx="9" fill="#C3CDD8"/>
+    <rect id="protein-bar-fill" x="582" y="262" width="269" height="18" rx="9" fill="#12B76A"/>
+  </g>
+
+  <!-- ============ main content ============ -->
+  <g id="main-content">
+    <g id="card-breakfast">
+      <rect id="card-breakfast-bg" x="50.5" y="351.5" width="978" height="1599" rx="48" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="2.5"/>
+      <text id="breakfast-title" x="94.72" y="451.73" font-family="Open Sans, Segoe UI, Arial, sans-serif" font-size="53.50" font-weight="700" fill="#15202B">Breakfast</text>
+      <text id="breakfast-totals" x="574.55" y="447.08" font-family="Open Sans, Segoe UI, Arial, sans-serif" font-size="40.90" font-weight="400" fill="#5C6B7A">6,341 kJ / 94 g protein</text>
+
+      <g id="breakfast-row-1" opacity="0.75">
+        <text id="breakfast-row-1-name" x="114.65" y="557.13" font-family="Open Sans, Segoe UI, Arial, sans-serif" font-size="48.85" font-weight="400" font-style="italic" fill="#9AA6B2">Chicken Breast Fillets</text>
+        <text id="breakfast-row-1-detail" x="114.54" y="619.16" font-family="Open Sans, Segoe UI, Arial, sans-serif" font-size="41.00" font-weight="400" fill="#B9C3CD">Coles &#183; 70 ml</text>
+        <text id="breakfast-row-1-kj" x="851.56" y="587.13" font-family="Open Sans, Segoe UI, Arial, sans-serif" font-size="48.85" font-weight="400" fill="#9AA6B2">340 kJ</text>
+      </g>
+
+      <g id="breakfast-row-2" opacity="0.75">
+        <text id="breakfast-row-2-name" x="114.60" y="715.13" font-family="Open Sans, Segoe UI, Arial, sans-serif" font-size="48.85" font-weight="400" font-style="italic" fill="#9AA6B2">milk</text>
+        <text id="breakfast-row-2-detail" x="114.31" y="777.16" font-family="Open Sans, Segoe UI, Arial, sans-serif" font-size="41.00" font-weight="400" fill="#B9C3CD">140 ml</text>
+        <rect id="breakfast-row-2-count-bg" x="716" y="705.5" width="74" height="42" rx="8" fill="#E7F1FB"/>
+        <text id="breakfast-row-2-count" x="734.30" y="739.13" font-family="Open Sans, Segoe UI, Arial, sans-serif" font-size="33.96" font-weight="700" fill="#0072CE">&#215;2</text>
+        <text id="breakfast-row-2-kj" x="811.60" y="745.13" font-family="Open Sans, Segoe UI, Arial, sans-serif" font-size="48.85" font-weight="400" fill="#9AA6B2">1,400 kJ</text>
+      </g>
+
+      <g id="breakfast-row-3" opacity="0.75">
+        <text id="breakfast-row-3-name" x="114.65" y="873.13" font-family="Open Sans, Segoe UI, Arial, sans-serif" font-size="48.85" font-weight="400" font-style="italic" fill="#9AA6B2">Chicken Breast Fillets</text>
+        <text id="breakfast-row-3-detail" x="114.54" y="935.16" font-family="Open Sans, Segoe UI, Arial, sans-serif" font-size="41.00" font-weight="400" fill="#B9C3CD">Coles &#183; 50 ml</text>
+        <text id="breakfast-row-3-kj" x="851.56" y="903.13" font-family="Open Sans, Segoe UI, Arial, sans-serif" font-size="48.85" font-weight="400" fill="#9AA6B2">243 kJ</text>
+      </g>
+
+      <g id="breakfast-row-4" opacity="0.75">
+        <text id="breakfast-row-4-name" x="114.12" y="1031.13" font-family="Open Sans, Segoe UI, Arial, sans-serif" font-size="48.85" font-weight="400" font-style="italic" fill="#9AA6B2">Milk</text>
+        <text id="breakfast-row-4-brand" x="110.54" y="1086.16" font-family="Segoe UI Emoji, Noto Color Emoji, sans-serif" font-size="41.00" font-weight="400" fill="#B9C3CD">&#128004;</text>
+        <text id="breakfast-row-4-detail" x="172.72" y="1093.16" font-family="Open Sans, Segoe UI, Arial, sans-serif" font-size="41.00" font-weight="400" fill="#B9C3CD">&#183; 140 ml</text>
+        <text id="breakfast-row-4-kj" x="851.56" y="1061.13" font-family="Open Sans, Segoe UI, Arial, sans-serif" font-size="48.85" font-weight="400" fill="#9AA6B2">700 kJ</text>
+      </g>
+
+      <g id="breakfast-row-5" opacity="0.75">
+        <text id="breakfast-row-5-name" x="114.65" y="1188.13" font-family="Open Sans, Segoe UI, Arial, sans-serif" font-size="48.85" font-weight="400" font-style="italic" fill="#9AA6B2">Chicken Breast Fillets</text>
+        <text id="breakfast-row-5-detail" x="114.54" y="1250.16" font-family="Open Sans, Segoe UI, Arial, sans-serif" font-size="41.00" font-weight="400" fill="#B9C3CD">Coles &#183; 1 ml</text>
+        <text id="breakfast-row-5-kj" x="907.02" y="1218.13" font-family="Open Sans, Segoe UI, Arial, sans-serif" font-size="48.85" font-weight="400" fill="#9AA6B2">4 kJ</text>
+      </g>
+
+      <g id="breakfast-row-6" opacity="0.75">
+        <text id="breakfast-row-6-name" x="114.72" y="1346.15" font-family="Open Sans, Segoe UI, Arial, sans-serif" font-size="48.85" font-weight="400" font-style="italic" fill="#9AA6B2">Weet-Bix</text>
+        <text id="breakfast-row-6-detail" x="113.95" y="1408.34" font-family="Open Sans, Segoe UI, Arial, sans-serif" font-size="41.00" font-weight="400" fill="#B9C3CD">Sanitarium &#183; 60 g</text>
+        <text id="breakfast-row-6-kj" x="851.56" y="1376.13" font-family="Open Sans, Segoe UI, Arial, sans-serif" font-size="48.85" font-weight="400" fill="#9AA6B2">924 kJ</text>
+      </g>
+
+      <g id="breakfast-row-7" opacity="0.75">
+        <text id="breakfast-row-7-name" x="114.65" y="1504.13" font-family="Open Sans, Segoe UI, Arial, sans-serif" font-size="48.85" font-weight="400" font-style="italic" fill="#9AA6B2">Greek Yoghurt Natural</text>
+        <text id="breakfast-row-7-detail" x="114.54" y="1566.16" font-family="Open Sans, Segoe UI, Arial, sans-serif" font-size="41.00" font-weight="400" fill="#B9C3CD">Chobani &#183; 170 g</text>
+        <text id="breakfast-row-7-kj" x="851.56" y="1534.13" font-family="Open Sans, Segoe UI, Arial, sans-serif" font-size="48.85" font-weight="400" fill="#9AA6B2">714 kJ</text>
+      </g>
+
+      <g id="breakfast-row-8">
+        <circle id="breakfast-row-8-copy" cx="125.5" cy="1672.5" r="33" fill="#E7F1FB"/>
+        <g id="breakfast-row-8-plus">
+          <rect x="124" y="1662" width="5" height="25" rx="2.5" fill="#0072CE"/>
+          <rect x="114" y="1672" width="25" height="5" rx="2.5" fill="#0072CE"/>
+        </g>
+        <text id="breakfast-row-8-name" x="180.56" y="1662.13" font-family="Open Sans, Segoe UI, Arial, sans-serif" font-size="48.85" font-weight="400" fill="#15202B">Stonebaked White Sourd...</text>
+        <text id="breakfast-row-8-detail" x="180.54" y="1723.16" font-family="Open Sans, Segoe UI, Arial, sans-serif" font-size="41.00" font-weight="400" fill="#5C6B7A">Coles Bakery &#183; 70 g</text>
+        <text id="breakfast-row-8-kj" x="850.56" y="1692.13" font-family="Open Sans, Segoe UI, Arial, sans-serif" font-size="48.85" font-weight="400" fill="#15202B">721 kJ</text>
+      </g>
+
+      <g id="breakfast-row-9">
+        <circle id="breakfast-row-9-copy" cx="125.5" cy="1829.5" r="33" fill="#E7F1FB"/>
+        <g id="breakfast-row-9-plus">
+          <rect x="124" y="1819" width="5" height="25" rx="2.5" fill="#0072CE"/>
+          <rect x="114" y="1829" width="25" height="5" rx="2.5" fill="#0072CE"/>
+        </g>
+        <text id="breakfast-row-9-name" x="180.12" y="1819.13" font-family="Open Sans, Segoe UI, Arial, sans-serif" font-size="48.85" font-weight="400" fill="#15202B">Hass Avocados</text>
+        <text id="breakfast-row-9-detail" x="180.54" y="1881.16" font-family="Open Sans, Segoe UI, Arial, sans-serif" font-size="41.00" font-weight="400" fill="#5C6B7A">Coles &#183; 185 g</text>
+        <text id="breakfast-row-9-kj" x="811.60" y="1851.13" font-family="Open Sans, Segoe UI, Arial, sans-serif" font-size="48.85" font-weight="400" fill="#15202B">1,295 kJ</text>
+      </g>
+    </g>
+
+    <g id="card-next">
+      <rect id="card-next-bg" x="50.5" y="1986.5" width="978" height="353.5" rx="48" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="2.5"/>
+    </g>
+  </g>
+
+  <!-- ============ floating action button ============ -->
+  <g id="buttons">
+    <circle id="fab" cx="938.5" cy="1892.5" r="87" fill="#C3CDD8"/>
+    <g id="fab-mic">
+      <rect x="930" y="1866" width="18" height="23" rx="9" fill="#FFFFFF"/>
+      <path d="M 921 1889 A 17.5 17.5 0 0 0 957 1889" fill="none" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round"/>
+      <rect x="936" y="1911" width="6" height="10" rx="3" fill="#FFFFFF"/>
+    </g>
+  </g>
+
+  <!-- ============ bottom navigation ============ -->
+  <g id="bottom-nav">
+    <rect id="tab-bar-bg" x="0" y="2028" width="1080" height="168" fill="#FFFFFF"/>
+
+    <g id="tab-entry">
+      <g id="tab-entry-icon">
+        <rect x="131" y="2056" width="7" height="48" rx="3.5" fill="#0072CE"/>
+        <rect x="110" y="2077" width="49" height="7" rx="3.5" fill="#0072CE"/>
+      </g>
+      <text id="tab-entry-label" x="76.27" y="2165.05" font-family="Open Sans, Segoe UI, Arial, sans-serif" font-size="46.64" font-weight="700" fill="#0072CE">Entry</text>
+    </g>
+
+    <g id="tab-library">
+      <g id="tab-library-icon">
+        <circle cx="399.5" cy="2082.5" r="19.5" fill="none" stroke="#5C6B7A" stroke-width="6"/>
+        <line x1="414" y1="2097" x2="430" y2="2113" stroke="#5C6B7A" stroke-width="7" stroke-linecap="round"/>
+      </g>
+      <text id="tab-library-label" x="342.17" y="2164.10" font-family="Open Sans, Segoe UI, Arial, sans-serif" font-size="38.29" font-weight="400" fill="#5C6B7A">Library</text>
+    </g>
+
+    <g id="tab-history">
+      <g id="tab-history-icon">
+        <rect x="651" y="2088" width="11" height="24" rx="2" fill="#5C6B7A"/>
+        <rect x="670" y="2073" width="10" height="39" rx="2" fill="#A5AEB6"/>
+        <rect x="688" y="2082" width="11" height="30" rx="2" fill="#5C6B7A"/>
+      </g>
+      <text id="tab-history-label" x="610.10" y="2165.87" font-family="Open Sans, Segoe UI, Arial, sans-serif" font-size="39.01" font-weight="400" fill="#5C6B7A">History</text>
+    </g>
+
+    <g id="tab-profile">
+      <g id="tab-profile-icon">
+        <circle cx="944.5" cy="2075.5" r="8" fill="none" stroke="#5C6B7A" stroke-width="6"/>
+        <path d="M 923 2114 A 21.5 21.5 0 0 1 966 2114" fill="none" stroke="#5C6B7A" stroke-width="6" stroke-linecap="round"/>
+      </g>
+      <text id="tab-profile-label" x="885.06" y="2165.31" font-family="Open Sans, Segoe UI, Arial, sans-serif" font-size="39.37" font-weight="400" fill="#5C6B7A">Profile</text>
+    </g>
+  </g>
+
+  <!-- ============ system navigation bar ============ -->
+  <g id="system-nav">
+    <rect id="system-nav-bg" x="0" y="2196" width="1080" height="144" fill="#333333"/>
+    <g id="system-nav-buttons">
+      <g id="system-nav-recents">
+        <rect x="215" y="2244" width="8" height="52" rx="4" fill="#707070"/>
+        <rect x="235" y="2244" width="8" height="52" rx="4" fill="#707070"/>
+        <rect x="255" y="2244" width="8" height="52" rx="4" fill="#707070"/>
+      </g>
+      <g id="system-nav-home">
+        <rect x="516" y="2245" width="50" height="50" rx="16" fill="none" stroke="#707070" stroke-width="4"/>
+      </g>
+      <g id="system-nav-back">
+        <path d="M 860 2244.5 L 828.5 2269.5 L 860 2294.5" fill="none" stroke="#707070" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+      </g>
+    </g>
+  </g>
+
+</svg>
