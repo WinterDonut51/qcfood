@@ -1,5 +1,6 @@
 using QCFood.Models;
 using QCFood.Services;
+using QCFood.Resources.Styles;
 
 namespace QCFood.Controls;
 
@@ -17,11 +18,11 @@ namespace QCFood.Controls;
 /// </summary>
 public static class CalendarBuilder
 {
-    private static readonly Color Ink = Color.FromArgb("#15202B");
+    private static readonly Color Ink = QcPalette.Ink;
     private static readonly Color MutedInk = Color.FromArgb("#9AA7B4");
-    private static readonly Color Accent = Color.FromArgb("#0072CE");
-    private static readonly Color Good = Color.FromArgb("#12B76A");
-    private static readonly Color Over = Color.FromArgb("#D32F2F");
+    private static readonly Color Accent = QcPalette.Accent;
+    private static readonly Color Good = QcPalette.Good;
+    private static readonly Color Over = QcPalette.Danger;
     private static readonly Color GoodFill = Color.FromArgb("#DFF5E8");
     private static readonly Color OverFill = Color.FromArgb("#FBE4E4");
     private static readonly Color WeekBand = Color.FromArgb("#ECEFF4");

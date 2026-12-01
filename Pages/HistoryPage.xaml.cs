@@ -199,14 +199,14 @@ public partial class HistoryPage : ContentPage, IQueryAttributable
 
         try
         {
-            await PageContent.FadeTo(0, 130, Easing.CubicIn);
+            await PageContent.FadeToAsync(0, 130, Easing.CubicIn);
 
             ClearSelection();
             _rangeStart = DateTime.Today.AddDays(-6);
             SetOffset(0);
             ApplyWindow();
 
-            await PageContent.FadeTo(1, 170, Easing.CubicOut);
+            await PageContent.FadeToAsync(1, 170, Easing.CubicOut);
         }
         finally
         {

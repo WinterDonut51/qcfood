@@ -58,7 +58,7 @@ public partial class RecipeEditorPage : ContentPage
         }
         catch (Exception ex)
         {
-            await DisplayAlert("Could not load", ex.ToString(), "OK");
+            await DisplayAlertAsync("Could not load", ex.ToString(), "OK");
         }
     }
 
@@ -307,7 +307,7 @@ public partial class RecipeEditorPage : ContentPage
     {
         if (_lines.Any(l => l.Food.Id == food.Id))
         {
-            await DisplayAlert("Already added", $"{food.Name} is already in this recipe.", "OK");
+            await DisplayAlertAsync("Already added", $"{food.Name} is already in this recipe.", "OK");
             return;
         }
 
@@ -336,13 +336,13 @@ public partial class RecipeEditorPage : ContentPage
 
         if (string.IsNullOrWhiteSpace(name))
         {
-            await DisplayAlert("Name required", "Give the recipe a name.", "OK");
+            await DisplayAlertAsync("Name required", "Give the recipe a name.", "OK");
             return;
         }
 
         if (_lines.Count == 0)
         {
-            await DisplayAlert("No ingredients", "Add at least one ingredient.", "OK");
+            await DisplayAlertAsync("No ingredients", "Add at least one ingredient.", "OK");
             return;
         }
 
@@ -360,7 +360,7 @@ public partial class RecipeEditorPage : ContentPage
         }
         catch (Exception ex)
         {
-            await DisplayAlert("Could not save", ex.Message, "OK");
+            await DisplayAlertAsync("Could not save", ex.Message, "OK");
         }
     }
 
@@ -368,7 +368,7 @@ public partial class RecipeEditorPage : ContentPage
     {
         if (_recipe is null) return;
 
-        var confirmed = await DisplayAlert(
+        var confirmed = await DisplayAlertAsync(
             "Delete recipe?",
             $"Remove \"{_recipe.Name}\". The ingredients stay in your library.",
             "Delete", "Cancel");
@@ -382,7 +382,7 @@ public partial class RecipeEditorPage : ContentPage
         }
         catch (Exception ex)
         {
-            await DisplayAlert("Could not delete", ex.Message, "OK");
+            await DisplayAlertAsync("Could not delete", ex.Message, "OK");
         }
     }
 

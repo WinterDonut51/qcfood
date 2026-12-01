@@ -160,7 +160,7 @@ protected override bool OnBackButtonPressed()
 
     private async void OnRemoveDemoClicked(object sender, EventArgs e)
     {
-        var confirmed = await DisplayAlert(
+        var confirmed = await DisplayAlertAsync(
             "Remove sample data?",
             "Deletes the seeded sample entries and sample goals. Your own logs are untouched.",
             "Remove", "Cancel");
@@ -172,13 +172,13 @@ protected override bool OnBackButtonPressed()
             var entries = await _log.DeleteDemoEntriesAsync();
             var goals = await _targets.DeleteDemoTargetsAsync();
 
-            await DisplayAlert("Removed",
+            await DisplayAlertAsync("Removed",
                 $"{entries} sample entr{(entries == 1 ? "y" : "ies")} and " +
                 $"{goals} sample goal{(goals == 1 ? "" : "s")} deleted.", "OK");
         }
         catch (Exception ex)
         {
-            await DisplayAlert("Could not remove", ex.Message, "OK");
+            await DisplayAlertAsync("Could not remove", ex.Message, "OK");
         }
     }
 }

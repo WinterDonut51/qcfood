@@ -6,6 +6,7 @@ using QCFood.Data;
 using QCFood.Models;
 using QCFood.Services;
 using QCFood.ViewModels;
+using QCFood.Resources.Styles;
 
 namespace QCFood.Pages;
 
@@ -19,8 +20,8 @@ public enum EntrySortMode
 
 public partial class EntryPage : ContentPage, IQueryAttributable
 {
-    private static readonly Color BarGreen = Color.FromArgb("#12B76A");
-    private static readonly Color BarRed = Color.FromArgb("#D32F2F");
+    private static readonly Color BarGreen = QcPalette.Good;
+    private static readonly Color BarRed = QcPalette.Danger;
 
     private string? _pendingSheet;
 
@@ -116,7 +117,7 @@ public partial class EntryPage : ContentPage, IQueryAttributable
         {
             await Microsoft.Maui.ApplicationModel.DataTransfer.Clipboard.Default.SetTextAsync(lastCrash);
             var preview = lastCrash.Length > 600 ? lastCrash.Substring(0, 600) + " ..." : lastCrash;
-            await DisplayAlert("Last crash - full text on clipboard", preview, "OK");
+            await DisplayAlertAsync("Last crash - full text on clipboard", preview, "OK");
         }
 
         var pending = DateContext.Take();
@@ -140,7 +141,7 @@ public partial class EntryPage : ContentPage, IQueryAttributable
         }
         catch (Exception ex)
         {
-            await DisplayAlert("Database error", ex.ToString(), "OK");
+            await DisplayAlertAsync("Database error", ex.ToString(), "OK");
         }
     }
 
@@ -297,8 +298,8 @@ public partial class EntryPage : ContentPage, IQueryAttributable
 
         var hasKey = await _settings.HasAiKeyAsync();
         Fab.BackgroundColor = hasKey
-            ? Color.FromArgb("#0072CE")
-            : Color.FromArgb("#C3CDD8");
+            ? QcPalette.Accent
+            : QcPalette.Disabled;
 
         OnPropertyChanged(nameof(DayTitle));
         OnPropertyChanged(nameof(DayTitleFontSize));
@@ -547,7 +548,7 @@ public partial class EntryPage : ContentPage, IQueryAttributable
 
             if (entry.FoodItemId is not { } foodId)
             {
-                await DisplayAlert("Cannot copy", "That entry is not linked to an ingredient, so it cannot be adjusted.", "OK");
+                await DisplayAlertAsync("Cannot copy", "That entry is not linked to an ingredient, so it cannot be adjusted.", "OK");
                 return;
             }
 
@@ -564,7 +565,7 @@ public partial class EntryPage : ContentPage, IQueryAttributable
         }
         catch (Exception ex)
         {
-            await DisplayAlert("Could not copy", ex.Message, "OK");
+            await DisplayAlertAsync("Could not copy", ex.Message, "OK");
         }
     }
 
@@ -582,7 +583,7 @@ public partial class EntryPage : ContentPage, IQueryAttributable
 
     private async void OnFabTapped(object sender, TappedEventArgs e)
     {
-        await DisplayAlert(
+        await DisplayAlertAsync(
             "Assistant",
             "Hands-free voice logging ships with the Assistant delivery, along with AI key setup.",
             "OK");
@@ -640,7 +641,7 @@ public partial class EntryPage : ContentPage, IQueryAttributable
             .Select(x => $"{x.Timestamp:h:mm tt} · {x.ConsumedGrams:0} {unit} · {x.CalculatedKj:N0} kJ")
             .ToArray();
 
-        var pick = await DisplayActionSheet(
+        var pick = await DisplayActionSheetAsync(
             $"{row.Name} · {row.Entries.Count} entries",
             "Cancel",
             "Delete all",
@@ -650,7 +651,7 @@ public partial class EntryPage : ContentPage, IQueryAttributable
 
         if (pick == "Delete all")
         {
-            var confirmed = await DisplayAlert(
+            var confirmed = await DisplayAlertAsync(
                 "Delete all of these?",
                 $"Removes {row.Entries.Count} entries of {row.Name} from this day.",
                 "Delete", "Cancel");
@@ -667,7 +668,7 @@ public partial class EntryPage : ContentPage, IQueryAttributable
             }
             catch (Exception ex)
             {
-                await DisplayAlert("Could not delete", ex.Message, "OK");
+                await DisplayAlertAsync("Could not delete", ex.Message, "OK");
             }
 
             return;
@@ -824,7 +825,7 @@ public partial class EntryPage : ContentPage, IQueryAttributable
 
         if (total <= 0)
         {
-            await DisplayAlert("Check the amount", "Enter an amount above zero.", "OK");
+            await DisplayAlertAsync("Check the amount", "Enter an amount above zero.", "OK");
             return;
         }
 
@@ -852,7 +853,7 @@ public partial class EntryPage : ContentPage, IQueryAttributable
         }
         catch (Exception ex)
         {
-            await DisplayAlert("Could not save", ex.Message, "OK");
+            await DisplayAlertAsync("Could not save", ex.Message, "OK");
         }
     }
 
@@ -874,7 +875,7 @@ public partial class EntryPage : ContentPage, IQueryAttributable
         }
         catch (Exception ex)
         {
-            await DisplayAlert("Could not delete", ex.Message, "OK");
+            await DisplayAlertAsync("Could not delete", ex.Message, "OK");
         }
     }
 }

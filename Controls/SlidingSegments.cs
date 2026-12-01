@@ -1,13 +1,14 @@
 using Microsoft.Maui.Controls.Shapes;
+using QCFood.Resources.Styles;
 
 namespace QCFood.Controls;
 
 public sealed class SlidingSegments : ContentView
 {
-    private static readonly Color Accent = Color.FromArgb("#0072CE");
+    private static readonly Color Accent = QcPalette.Accent;
     private static readonly Color Track = Color.FromArgb("#B7C4D2");
-    private static readonly Color Ink = Color.FromArgb("#15202B");
-    private static readonly Color Muted = Color.FromArgb("#5C6B7A");
+    private static readonly Color Ink = QcPalette.Ink;
+    private static readonly Color Muted = QcPalette.Muted;
 
     private const double SegmentHeight = 32;
     private const double Pad = 3;
@@ -130,7 +131,7 @@ public sealed class SlidingSegments : ContentView
 
         if (animate && _thumb.TranslationX != target)
         {
-            _ = _thumb.TranslateTo(target, 0, 150, Easing.CubicOut);
+            _ = _thumb.TranslateToAsync(target, 0, 150, Easing.CubicOut);
         }
         else
         {

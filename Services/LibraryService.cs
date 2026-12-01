@@ -28,13 +28,6 @@ public sealed class LibraryService
         return ordered;
     }
 
-    public async Task<Category?> GetBagCategoryAsync()
-    {
-        var all = await GetCategoriesAsync();
-
-        return all.FirstOrDefault(c => c.IsSystem);
-    }
-
     public async Task SaveCategoryAsync(Category category)
     {
         category.Name = category.Name.Trim();
@@ -74,12 +67,6 @@ public sealed class LibraryService
         DataStore.Invalidate();
     }
 
-    public async Task<int> CountFoodsInCategoryAsync(int categoryId)
-    {
-        return await Db.ExecuteScalarAsync<int>(
-            "SELECT COUNT(*) FROM FoodCategoryMap WHERE CategoryId = ?", categoryId);
-    }
-
     /// <summary>Label usage in a single grouped read, not one COUNT per label.</summary>
     public async Task<Dictionary<int, int>> GetCategoryUsageAsync()
     {
@@ -103,11 +90,6 @@ public sealed class LibraryService
     }
 
     // ---------------- Ingredients ----------------
-
-    public async Task<int> GetFoodCountAsync()
-    {
-        return await Db.Table<FoodItem>().CountAsync();
-    }
 
     public async Task<List<FoodItem>> GetAllFoodsAsync()
     {
@@ -147,23 +129,6 @@ public sealed class LibraryService
     public async Task<List<FoodCategoryMap>> GetAllCategoryMapsAsync()
     {
         return await Db.Table<FoodCategoryMap>().ToListAsync();
-    }
-
-    public async Task<List<FoodItem>> GetFoodsInCategoryAsync(int categoryId)
-    {
-        return await Db.QueryAsync<FoodItem>(
-            @"SELECT f.* FROM FoodItem f
-              INNER JOIN FoodCategoryMap m ON m.FoodItemId = f.Id
-              WHERE m.CategoryId = ?
-              ORDER BY f.Name COLLATE NOCASE", categoryId);
-    }
-
-    public async Task<List<FoodItem>> GetUncategorisedFoodsAsync()
-    {
-        return await Db.QueryAsync<FoodItem>(
-            @"SELECT f.* FROM FoodItem f
-              WHERE NOT EXISTS (SELECT 1 FROM FoodCategoryMap m WHERE m.FoodItemId = f.Id)
-              ORDER BY f.Name COLLATE NOCASE");
     }
 
     public async Task<FoodItem?> GetFoodAsync(int id)

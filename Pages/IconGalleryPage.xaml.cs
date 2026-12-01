@@ -2,19 +2,20 @@ using System.Collections.Generic;
 using Microsoft.Maui.Controls.Shapes;
 using Microsoft.Maui.Layouts;
 using QCFood.Charts;
+using QCFood.Resources.Styles;
 
 namespace QCFood.Pages;
 
 public partial class IconGalleryPage : ContentPage
 {
-    private static readonly Color Accent = Color.FromArgb("#0072CE");
-    private static readonly Color AccentSoft = Color.FromArgb("#E7F1FB");
+    private static readonly Color Accent = QcPalette.Accent;
+    private static readonly Color AccentSoft = QcPalette.Tint;
     private static readonly Color Plain = Color.FromArgb("#FFFFFF");
-    private static readonly Color Edge = Color.FromArgb("#E2E8F0");
-    private static readonly Color Ink = Color.FromArgb("#15202B");
-    private static readonly Color Muted = Color.FromArgb("#5C6B7A");
-    private static readonly Color Danger = Color.FromArgb("#D32F2F");
-    private static readonly Color Track = Color.FromArgb("#EAEFF5");
+    private static readonly Color Edge = QcPalette.Stroke;
+    private static readonly Color Ink = QcPalette.Ink;
+    private static readonly Color Muted = QcPalette.Muted;
+    private static readonly Color Danger = QcPalette.Danger;
+    private static readonly Color Track = QcPalette.Track;
 
     private static readonly (string No, string File, string Size, string Where, bool Tab)[] Icons =
     {
@@ -85,7 +86,7 @@ public partial class IconGalleryPage : ContentPage
         BuildManagerChips();
     }
 
-    private static string Clip(string name) =>
+    private static string Shorten(string name) =>
         string.IsNullOrEmpty(name) ? name
         : name.Length <= 8 ? name
         : name.Substring(0, 8) + "\u2026";
@@ -103,7 +104,7 @@ public partial class IconGalleryPage : ContentPage
     {
         var label = new Label
         {
-            Text = Clip(text),
+            Text = Shorten(text),
             FontSize = 12,
             MaxLines = 1,
             TextColor = selected ? Plain : Ink
@@ -237,12 +238,12 @@ public partial class IconGalleryPage : ContentPage
 
     private void BuildCharts()
     {
-        BarA.Drawable = new ProgressBarDrawable { Fraction = 0.62, Fill = Color.FromArgb("#12B76A") };
-        BarB.Drawable = new ProgressBarDrawable { Fraction = 0.09, Fill = Color.FromArgb("#12B76A") };
+        BarA.Drawable = new ProgressBarDrawable { Fraction = 0.62, Fill = QcPalette.Good };
+        BarB.Drawable = new ProgressBarDrawable { Fraction = 0.09, Fill = QcPalette.Good };
 
         WeekChart.Drawable = new WeekBarChartDrawable
         {
-            BarColor = Color.FromArgb("#0072CE"),
+            BarColor = QcPalette.Accent,
             Unit = "kJ",
             Values = new double[] { 9200, 11800, 10400, 13200, 8100, 12600, 3012 },
             Targets = new double[] { 13000, 13000, 13000, 13000, 13000, 13500, 13470 },
@@ -391,8 +392,8 @@ public partial class IconGalleryPage : ContentPage
         var tap = new TapGestureRecognizer();
         tap.Tapped += async (_, _) =>
         {
-            await circle.ScaleTo(0.92, 80, Easing.CubicIn);
-            await circle.ScaleTo(1.0, 260, Easing.SpringOut);
+            await circle.ScaleToAsync(0.92, 80, Easing.CubicIn);
+            await circle.ScaleToAsync(1.0, 260, Easing.SpringOut);
         };
         circle.GestureRecognizers.Add(tap);
 
@@ -475,12 +476,12 @@ public partial class IconGalleryPage : ContentPage
 
     private void OnFxSqueezeDown(object sender, EventArgs e)
     {
-        if (sender is VisualElement v) _ = v.ScaleTo(0.92, 80, Easing.CubicIn);
+        if (sender is VisualElement v) _ = v.ScaleToAsync(0.92, 80, Easing.CubicIn);
     }
 
     private void OnFxSqueezeUp(object sender, EventArgs e)
     {
-        if (sender is VisualElement v) _ = v.ScaleTo(1.0, 260, Easing.SpringOut);
+        if (sender is VisualElement v) _ = v.ScaleToAsync(1.0, 260, Easing.SpringOut);
     }
 
     private async void OnBackTapped(object sender, TappedEventArgs e)
