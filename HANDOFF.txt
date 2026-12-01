@@ -315,6 +315,14 @@ Scripts are named RevNNN and count upward, never reused. Backups go to
               installs Open Sans Regular only. images/entrypage.svg added.
   2026-12-01  Cleanup. Deleted 23 one-off scripts, docs/snapshot, entry-ref.png,
               _scratch and 9 unused image assets. Added this file.
+  Rev129      images/entrypage-02.svg built by following Convert_Page_SVG.txt
+              end to end. entrypage.svg renamed to entrypage-01.svg. The
+              procedure was then rewritten from what the build taught: two
+              Chrome harnesses (font metrics, render-and-diff) replace
+              eyeballing, Step 4 solves every string exactly instead of
+              estimating, Step 5 says to reuse the previous mockup, and a
+              new Step 6 makes verification objective. 26 anchors, worst
+              delta 2 px, mean channel difference 1.34.
 
 ================================================================================
 END

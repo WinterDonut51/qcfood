@@ -3,8 +3,12 @@ CONVERT A PAGE TO SVG - THE PROCEDURE
 ================================================================================
 
 Purpose. Rebuild a screen of this app as a pixel-accurate, editable SVG mockup
-for Adobe Illustrator. This is the method that produced images/entrypage.svg.
-Follow it in order. Do not improvise.
+for Adobe Illustrator. This is the method that produced images/entrypage-01.svg
+and images/entrypage-02.svg. Follow it in order. Do not improvise.
+
+The method is now measured, not eyeballed. Two small harnesses do the work:
+one renders candidate strings to get font metrics, one renders the finished
+SVG so it can be diffed against the screenshot. Both are in the TOOLS section.
 
 
 --------------------------------------------------------------------------------
@@ -28,6 +32,12 @@ produces an unreadable PNG. Use adb shell screencap -p /sdcard/x.png then
 adb pull.
 
 Record the screenshot's exact pixel dimensions. They become the SVG canvas.
+
+TRAP. Capture the screenshot and the UI Automator dump together, in the same
+minute. The device clock rolls over and the app re-renders. On the -02 build a
+capture showed "Today / 1 December" while a dump taken moments later showed
+"Sunday / 29 November". Always re-capture both, then confirm they agree before
+measuring anything.
 
 
 --------------------------------------------------------------------------------
@@ -96,9 +106,19 @@ text. Verified on this device:
 Take margins, padding, corner radii, heights, widths and stroke thickness
 straight from the XAML and multiply by 3. Colours come from QcTheme.xaml.
 
+Card border. QC_Card is StrokeThickness 1, which is 3 px. The stroke is
+centred on the rect edge, so a card whose outer edge sits at x=49.5 is drawn
+as x="50.5" stroke-width="2.5" or x="51" stroke-width="3". Either passes the
+anchor check. Do not use stroke-width 1 - that is the dp value, not the px.
+
+Card height is content-driven. Do not compute it from row counts. Scan the
+screenshot down the card's centre column for the #E2E8F0 border and take the
+bottom edge from there. On the -02 build the breakfast card is 1599 px tall
+for nine rows, not the 494 px that two rows gave on -01.
+
 
 --------------------------------------------------------------------------------
-STEP 4 - FONT SIZES - ABOUT 2 MINUTES
+STEP 4 - FONT SIZES - ABOUT 5 MINUTES, MEASURED NOT GUESSED
 --------------------------------------------------------------------------------
 
   font-size(px) = dp x 3 x font_scale
@@ -110,13 +130,22 @@ Get font_scale first:
 It is 1.15 on this device. If you mock up on another device, re-read it - the
 whole table shifts.
 
-Then derive every size from the XAML style. Measured accuracy:
+The formula is a starting estimate only. Measured accuracy:
 
   QC_Body     14 dp -> 48.30 predicted, 48.84 to 49.62 actual   +1.1 to +2.7%
   QC_Caption  12 dp -> 41.40 predicted, 40.75 to 41.32 actual   -1.6 to -0.2%
   QC_H2       16 dp -> 55.20 predicted, 53.87 to 54.07 actual   -2.4 to -2.0%
 
-Good enough to skip measurement for Body and Caption. H2 is about 1.3 px out.
+Then solve each string exactly with the metrics harness (TOOLS, harness 1):
+
+  size = realInkW / refW * 100
+  x    = realInkL - refL * size / 100
+  y    = realInkT - refT * size / 100
+
+where realInk* is the ink bounding box measured in the screenshot and ref* is
+the same string rendered at font-size 100. This is exact for every string,
+including the ones the formula cannot reach. It takes one Chrome render for
+all strings on the page.
 
 MEASURE THESE, THE FORMULA DOES NOT WORK:
 
@@ -127,16 +156,28 @@ MEASURE THESE, THE FORMULA DOES NOT WORK:
 
   2. Tab bar labels. Entry, Library, History and Profile come from
      AppShell.xaml ShellContent Title and are rendered by the platform at its
-     own size. They solved to 38.29, 39.01, 39.37 and 39.37 px - all different,
-     none predictable.
+     own size. They solved to 46.64, 38.29, 39.01 and 39.37 px - all
+     different, none predictable.
+
+Beware the ink box of a string with a descender. "Greek Yoghurt Natural" has
+a g and a y, so its ink box is 49 px tall against 37 px for "Chicken Breast
+Fillets" at the same size. Solve on width, never on height.
 
 
 --------------------------------------------------------------------------------
-STEP 5 - BUILD AND VERIFY - ABOUT 25 MINUTES
+STEP 5 - BUILD - ABOUT 10 MINUTES
 --------------------------------------------------------------------------------
 
 Capture once. Measure everything from that single capture. Do not re-capture
 per element.
+
+Reuse the previous mockup. Read the last images/entrypage-NN.svg in full
+before writing the next one. Most constants - status bar, tab bar, system
+nav, FAB, card geometry - do not change between states. On the -02 build this
+saved roughly 10 minutes of the 35.
+
+Number the files. images/entrypage-01.svg, -02, -03. Never overwrite a
+delivered mockup; the owner keeps them for comparison.
 
 Write the SVG with:
 
@@ -147,21 +188,99 @@ Write the SVG with:
   - every <text> with explicit font-family, font-size and font-weight
   - pure ASCII
 
-Then verify, in this order:
+State-dependent styling. Read the view model, do not guess. On the Entry page
+LogRow in ViewModels/EntryViewModels.cs decides how a row looks:
+
+  IsDetached  ->  NameFontAttributes = Italic
+                  NameColor  #9AA6B2
+                  DetailColor #B9C3CD
+                  RowOpacity 0.75
+  otherwise   ->  NameColor  #15202B
+                  DetailColor #5C6B7A
+                  RowOpacity 1.0
+
+Put opacity on the row <g>, not on each text element, so the whole row dims
+together the way the Border does.
+
+Emoji. A brand emoji in a detail line needs its own <text> element, because
+its font-family differs from Open Sans. Write it as a numeric character
+reference so the file stays ASCII:
+
+  <text id="breakfast-row-4-brand" x="110.54" y="1086.16"
+        font-family="Segoe UI Emoji, Noto Color Emoji, sans-serif"
+        font-size="41.00" font-weight="400" fill="#B9C3CD">&#128004;</text>
+
+Then place the following text element at the x where the emoji ends. The
+emoji is the only element in the file that depends on a system font, so note
+it in the <desc>.
+
+
+--------------------------------------------------------------------------------
+STEP 6 - VERIFY - ABOUT 10 MINUTES, AND IT IS OBJECTIVE
+--------------------------------------------------------------------------------
+
+Render the SVG with harness 2 and compare it to the screenshot. Do not judge
+by eye.
 
   1. Anchor check. Pick every text string and every icon. Compare the ink
-     bounding box in the SVG against the ink bounding box in the screenshot.
-     Anything more than 2 px out is a bug. The Entry page has 26 anchors.
+     bounding box in the render against the ink bounding box in the
+     screenshot. Anything more than 2 px out is a bug. The Entry page has 26
+     anchors. Report the worst delta.
 
   2. Structural check. Root dimensions match the capture. No element outside
      0 <= x <= width or 0 <= y <= height. No forbidden elements. Every text
      element has explicit font attributes. No 1x dp sizes left unscaled.
 
-  3. Whole-image diff, only if something looks wrong. Mean channel difference
-     under 2 of 255, and under 2 percent of pixels differing by more than 60,
-     is a pass - the remainder is anti-aliasing.
+  3. Whole-image diff. Mean channel difference under 2 of 255, and under 2
+     percent of pixels differing by more than 60, is a pass - the remainder is
+     anti-aliasing.
+
+The -02 build scored: 26 anchors, worst delta 2 px, mean channel difference
+1.34, 0.71 percent of pixels over 60. That is a pass.
 
 Delete the temporary PNG and XML dumps when verification passes.
+
+
+--------------------------------------------------------------------------------
+TOOLS
+--------------------------------------------------------------------------------
+
+Both harnesses are PowerShell plus headless Chrome. Chrome is at
+C:\Program Files (x86)\Google\Chrome\Application\chrome.exe. Always pass a
+fresh --user-data-dir, because Chrome caches font resolution per profile.
+
+HARNESS 1 - FONT METRICS
+
+Build a tall SVG, one string per 200 px row, all at font-size 100:
+
+  <svg width="1400" height="200*N" viewBox="0 0 1400 200*N">
+    <rect width="1400" height="200*N" fill="#FFFFFF"/>
+    <text x="100" y="150+i*200" font-family="Open Sans" font-size="100"
+          font-weight="400" font-style="normal" fill="#000000">STRING</text>
+  </svg>
+
+Render it, then for each row band measure the ink box with a luminance
+threshold of 128. Report L, W, T, B relative to (100, baseline). Feed those
+into the solve in Step 4.
+
+Sanity check: "Breakfast" at weight 700 must come back W=434. If it does not,
+the font is wrong or Semibold is installed.
+
+HARNESS 2 - RENDER AND DIFF
+
+  chrome --headless --disable-gpu --hide-scrollbars
+         --force-device-scale-factor=1
+         --user-data-dir=<fresh>
+         --screenshot=<out.png>
+         --window-size=<canvasW>,<canvasH>
+         file:///<path to svg>
+
+--force-device-scale-factor=1 is not optional. Without it Chrome renders at
+the display scale and every measurement is wrong.
+
+Then load both PNGs with System.Drawing and compare pixel by pixel. For the
+anchor check, run the same ink-box function over both images with the same
+search window and subtract.
 
 
 --------------------------------------------------------------------------------
@@ -172,8 +291,10 @@ PowerShell variables and hash keys are case-insensitive. $w silently
 overwrites $W. This produced a false report of 70 out-of-bounds elements once.
 Use $CANW, $CANH, $rw, $rh.
 
-GetPixel is far too slow for a 1080x2340 image. Use LockBits plus
-Marshal.Copy into a byte array and index y*stride + x*3.
+GetPixel is slow but adequate. A full 1080x2340 diff is 2.5 million calls and
+takes a couple of minutes. That is fine for one verification pass. If you need
+it faster, use LockBits plus Marshal.Copy into a byte array and index
+y*stride + x*3.
 
 Never draw red guide lines on an image you are about to measure. Pure red has
 luminance 85, below the 128 ink threshold, so the guides count as ink.
@@ -182,7 +303,14 @@ Chrome caches font resolution per profile. When testing whether a font
 resolves correctly, always pass a fresh --user-data-dir.
 
 _scratch/ is git-ignored but the SDK compiles every .cs file it finds there.
-Keep only screenshots, logs and scripts in it.
+Keep only screenshots, logs and scripts in it. Delete them when done.
+
+git cat-file blob via a > redirect corrupts bytes. Use
+Start-Process -RedirectStandardOutput.
+
+Line endings are per-file. HANDOFF.txt and Convert_Page_SVG.txt are ASCII with
+CRLF. Write with [System.IO.File]::WriteAllText and an explicit encoding, then
+verify: count bytes over 127, count CRLF, count bare LF.
 
 
 --------------------------------------------------------------------------------
@@ -193,12 +321,14 @@ TIME
   Step 1  font identification     0
   Step 2  bold handling           0
   Step 3  geometry                5 min
-  Step 4  font sizes              2 min
-  Step 5  build and verify       25 min
+  Step 4  font sizes              5 min
+  Step 5  build                  10 min
+  Step 6  verify                 10 min
   --------------------------------------
-  total                          about 35 minutes
+  total                          about 30 minutes
 
-The first mockup took several hours. The difference is not speed of work, it is
-that steps 1 and 2 are now known answers instead of dead ends.
+The first mockup took several hours. The -01 build took about 35 minutes. The
+-02 build took about 25, because the harnesses replaced eyeballing and the
+previous mockup supplied the constants that do not change.
 
 ================================================================================
