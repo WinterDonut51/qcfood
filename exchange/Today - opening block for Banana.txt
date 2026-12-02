@@ -1,0 +1,23 @@
+Generate an image. Do not reply with text or links, only the image.
+Match the attached QCFood "Today" screen for layout and the attached Instagram
+screenshots for buttons and text weight. Do NOT use blue as the main colour.
+Colours: pure white page #FFFFFF. Primary colour violet #6D4AFF for main buttons,
+selected chips, the active tab and links. Soft grey #EFEFEF for secondary buttons,
+chips and the search field. Hairline borders #E6E6E6. Text #1C1C1E, secondary text
+#737373. Use the Instagram logo gradient (#FEDA75, #FA7E1E, #D62976, #962FBF, #4F5BD5)
+only on the round "+" Create button and on progress rings, nowhere else.
+Nutrient colours: Energy orange #FA7E1E, Protein pink #D62976, Fat amber #E8A317,
+Carbs indigo #4F5BD5. Over target red #E5484D.
+Typography: Open Sans. Page titles semi-bold, not heavy. Section and card titles
+semi-bold. All other text regular weight. Never extra-bold. At most one semi-bold
+item per row.
+Buttons, Instagram style: primary = solid violet #6D4AFF with white semi-bold text and
+10 dp rounded corners. Secondary = soft grey #EFEFEF, no outline, dark text.
+Icon buttons = small soft grey squares.
+Cards white with 16 dp corners and a 1 px #E6E6E6 border. Bottom sheets white with
+24 dp top corners, title on the left, round grey "x" on the right, small uppercase grey
+section labels, page behind dimmed.
+One Android phone screen, portrait 9:19.5, with the status bar and a 5-tab bottom bar
+with small labels: Today, Library, a round gradient "+" Create, History, Profile. The
+active tab icon is violet on a pale lilac #F0EBFF rounded patch.
+No logo, no banana, no mascot, no food photos, no device frame.

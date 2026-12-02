@@ -52,7 +52,7 @@ Everything below is ON HOLD. Do not start any of it unprompted:
   AI integration, API key screen, Assistant and FAB, Recipe workflow,
   Barcode, Voice, ZIP backup, Ingredient picture, BLE scale.
 Long-press is DROPPED, so CommunityToolkit.Maui is not needed.
-Current work: confirm the app's path using MasterSheet.html.
+Current work: the redesign in PLAN.txt (repo root). Start at its step 0.
 
 5. THE FIVE RULES THAT HAVE COST THE MOST TIME
 ----------------------------------------------
