@@ -70,7 +70,7 @@ Adb "shell am start -n $Package/crc6432c305f17d1b41a3.MainActivity"
 Start-Sleep -Seconds $Wait
 
 $tabs = @(
-    @{ Name='Entry';    Expect='Breakfast|Lunch|Dinner|Today|Yesterday' }
+    @{ Name='Today';    Expect='Breakfast|Lunch|Dinner|Nutrient Summary' }
     @{ Name='Library';  Expect='Ingredients|Recipes' }
     @{ Name='History';  Expect='kJ|Latest|protein|Protein' }
     @{ Name='Profile';  Expect='Target|Energy|Protein' }

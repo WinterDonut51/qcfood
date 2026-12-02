@@ -65,12 +65,12 @@ public partial class LibraryPage
     private void PaintFormUnitChips()
     {
         FormUnitGSeg.BackgroundColor = _formUsesMl ? Color.FromArgb("#FFFFFF") : QcPalette.Accent;
-        FormUnitGSeg.Stroke = _formUsesMl ? Color.FromArgb("#E2E8F0") : QcPalette.Accent;
-        FormUnitGLabel.TextColor = _formUsesMl ? Color.FromArgb("#15202B") : Colors.White;
+        FormUnitGSeg.Stroke = _formUsesMl ? Color.FromArgb("#E6E6E6") : QcPalette.Accent;
+        FormUnitGLabel.TextColor = _formUsesMl ? Color.FromArgb("#1C1C1E") : Colors.White;
 
         FormUnitMlSeg.BackgroundColor = _formUsesMl ? QcPalette.Accent : Color.FromArgb("#FFFFFF");
-        FormUnitMlSeg.Stroke = _formUsesMl ? QcPalette.Accent : Color.FromArgb("#E2E8F0");
-        FormUnitMlLabel.TextColor = _formUsesMl ? Colors.White : Color.FromArgb("#15202B");
+        FormUnitMlSeg.Stroke = _formUsesMl ? QcPalette.Accent : Color.FromArgb("#E6E6E6");
+        FormUnitMlLabel.TextColor = _formUsesMl ? Colors.White : Color.FromArgb("#1C1C1E");
     }
 
     private async Task LoadFormLabelChipsAsync(int foodItemId)
@@ -110,7 +110,7 @@ public partial class LibraryPage
                 StrokeShape = new Microsoft.Maui.Controls.Shapes.RoundRectangle { CornerRadius = 15 },
                 Padding = new Thickness(0),
                 Margin = new Thickness(0, 0, 4, 4),
-                BackgroundColor = Color.FromArgb("#E7F1FB"),
+                BackgroundColor = Color.FromArgb("#F0EBFF"),
                 Stroke = QcPalette.Accent,
                 Content = new Image
                 {
@@ -151,12 +151,12 @@ public partial class LibraryPage
             Padding = new Thickness(11, 6),
             Margin = new Thickness(0, 0, 4, 4),
             BackgroundColor = selected ? QcPalette.Accent : Color.FromArgb("#FFFFFF"),
-            Stroke = selected ? QcPalette.Accent : Color.FromArgb("#E2E8F0"),
+            Stroke = selected ? QcPalette.Accent : Color.FromArgb("#E6E6E6"),
             Content = new Label
             {
                 Text = category.Name,
                 FontSize = 12,
-                TextColor = selected ? Colors.White : Color.FromArgb("#15202B")
+                TextColor = selected ? Colors.White : Color.FromArgb("#1C1C1E")
             }
         };
 

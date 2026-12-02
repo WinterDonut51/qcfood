@@ -7,15 +7,15 @@ namespace QCFood.Resources.Styles;
 /// </summary>
 public static class QcPalette
 {
-    public const string AccentHex = "#0072CE";
-    public const string InkHex = "#15202B";
-    public const string MutedHex = "#5C6B7A";
-    public const string StrokeHex = "#E2E8F0";
-    public const string TintHex = "#E7F1FB";
+    public const string AccentHex = "#6D4AFF";
+    public const string InkHex = "#1C1C1E";
+    public const string MutedHex = "#737373";
+    public const string StrokeHex = "#E6E6E6";
+    public const string TintHex = "#F0EBFF";
     public const string GoodHex = "#12B76A";
-    public const string DangerHex = "#D32F2F";
+    public const string DangerHex = "#E5484D";
     public const string DisabledHex = "#C3CDD8";
-    public const string TrackHex = "#EAEFF5";
+    public const string TrackHex = "#EFEFEF";
 
     public static readonly Color Accent = Color.FromArgb(AccentHex);
     public static readonly Color Ink = Color.FromArgb(InkHex);

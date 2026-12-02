@@ -77,12 +77,12 @@ public partial class LibraryPage
     private void PaintUnitChips()
     {
         UnitGSeg.BackgroundColor = _logUsesMl ? Color.FromArgb("#FFFFFF") : QcPalette.Accent;
-        UnitGSeg.Stroke = _logUsesMl ? Color.FromArgb("#E2E8F0") : QcPalette.Accent;
-        UnitGLabel.TextColor = _logUsesMl ? Color.FromArgb("#15202B") : Colors.White;
+        UnitGSeg.Stroke = _logUsesMl ? Color.FromArgb("#E6E6E6") : QcPalette.Accent;
+        UnitGLabel.TextColor = _logUsesMl ? Color.FromArgb("#1C1C1E") : Colors.White;
 
         UnitMlSeg.BackgroundColor = _logUsesMl ? QcPalette.Accent : Color.FromArgb("#FFFFFF");
-        UnitMlSeg.Stroke = _logUsesMl ? QcPalette.Accent : Color.FromArgb("#E2E8F0");
-        UnitMlLabel.TextColor = _logUsesMl ? Colors.White : Color.FromArgb("#15202B");
+        UnitMlSeg.Stroke = _logUsesMl ? QcPalette.Accent : Color.FromArgb("#E6E6E6");
+        UnitMlLabel.TextColor = _logUsesMl ? Colors.White : Color.FromArgb("#1C1C1E");
     }
 
     private void ApplyLogSegmentState()
@@ -204,7 +204,7 @@ public partial class LibraryPage
             Text = "Per serving",
             FontSize = 11,
             FontAttributes = FontAttributes.Bold,
-            TextColor = Color.FromArgb("#5C6B7A"),
+            TextColor = Color.FromArgb("#737373"),
             HorizontalTextAlignment = TextAlignment.Center
         };
 
@@ -216,7 +216,7 @@ public partial class LibraryPage
             Text = "Per 100",
             FontSize = 11,
             FontAttributes = FontAttributes.Bold,
-            TextColor = Color.FromArgb("#5C6B7A"),
+            TextColor = Color.FromArgb("#737373"),
             HorizontalTextAlignment = TextAlignment.Center
         };
 
@@ -233,7 +233,7 @@ public partial class LibraryPage
             {
                 Text = metric.Label,
                 FontSize = 12,
-                TextColor = Color.FromArgb("#15202B"),
+                TextColor = Color.FromArgb("#1C1C1E"),
                 VerticalOptions = LayoutOptions.Center,
                 Margin = new Thickness(0, 4, 6, 4)
             };
@@ -248,7 +248,7 @@ public partial class LibraryPage
                 FontSize = 13,
                 HorizontalTextAlignment = TextAlignment.End,
                 BackgroundColor = Colors.Transparent,
-                TextColor = Color.FromArgb("#15202B"),
+                TextColor = Color.FromArgb("#1C1C1E"),
                 HeightRequest = 34
             };
 
@@ -262,7 +262,7 @@ public partial class LibraryPage
                 FontSize = 13,
                 HorizontalTextAlignment = TextAlignment.End,
                 BackgroundColor = Colors.Transparent,
-                TextColor = Color.FromArgb("#15202B"),
+                TextColor = Color.FromArgb("#1C1C1E"),
                 HeightRequest = 34
             };
 
@@ -275,7 +275,7 @@ public partial class LibraryPage
                 var divider = new BoxView
                 {
                     HeightRequest = 1,
-                    Color = Color.FromArgb("#EDF1F5"),
+                    Color = Color.FromArgb("#EFEFEF"),
                     VerticalOptions = LayoutOptions.Start
                 };
 

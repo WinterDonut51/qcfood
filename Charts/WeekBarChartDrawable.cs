@@ -16,10 +16,10 @@ public sealed class WeekBarChartDrawable : IDrawable
 {
     private static readonly Color AxisInk = Color.FromArgb("#94A1B0");
     private static readonly Color AverageInk = Color.FromArgb("#A9B6C4");
-    private static readonly Color TargetInk = Color.FromArgb("#D32F2F");
+    private static readonly Color TargetInk = Color.FromArgb("#E5484D");
     private static readonly Color EmptyInk = Color.FromArgb("#EDF2F8");
     private static readonly Color BaselineInk = Color.FromArgb("#CDD8E3");
-    private static readonly Color BubbleInk = Color.FromArgb("#15202B");
+    private static readonly Color BubbleInk = Color.FromArgb("#1C1C1E");
 
     public double[] Values { get; set; } = new double[7];
     public double[] Targets { get; set; } = new double[7];
@@ -38,7 +38,7 @@ public sealed class WeekBarChartDrawable : IDrawable
 
     public double Offset { get; set; }
 
-    public Color BarColor { get; set; } = Color.FromArgb("#0072CE");
+    public Color BarColor { get; set; } = Color.FromArgb("#6D4AFF");
     public Color BubbleFill { get; set; } = Color.FromArgb("#F5F7FA");
     public Color BubbleEdge { get; set; } = Color.FromArgb("#E1E7EE");
     public string Unit { get; set; } = string.Empty;

@@ -13,7 +13,7 @@
        Shell.TabBarUnselectedColor="{StaticResource QC_TextSecondary}">
 
     <TabBar>
-        <ShellContent Title="Entry"
+        <ShellContent Title="Today"
                       Route="entry"
                       Icon="tab_entry.png"
                       ContentTemplate="{DataTemplate pages:EntryPage}" />

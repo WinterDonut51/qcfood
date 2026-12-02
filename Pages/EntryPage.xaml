@@ -19,129 +19,188 @@
             height than the Arial the mockup declares, so each string is matched on
             its ink width. FontAutoScalingEnabled is off so the geometry is exact.
           -->
-          <Grid HeightRequest="89.07">
-            <Label x:Name="DayTitleLabel" Text="{Binding DayTitle}" FontSize="{Binding DayTitleFontSize}" FontAttributes="Bold" FontAutoScalingEnabled="False" MaxLines="1" LineBreakMode="NoWrap" HorizontalTextAlignment="Start" VerticalTextAlignment="Center" HorizontalOptions="Start" VerticalOptions="Start" WidthRequest="126" HeightRequest="35" Margin="16.93,13.27,0,0" TextColor="{StaticResource QC_TextPrimary}">
-              <Label.GestureRecognizers>
-                <TapGestureRecognizer Tapped="OnOpenCalendar" />
-              </Label.GestureRecognizers>
-            </Label>
-
-            <Border x:Name="ResetCrossTap" IsVisible="{Binding ShowResetCross}" WidthRequest="37.2" HeightRequest="37.2" Margin="145,13.07,0,0" HorizontalOptions="Start" VerticalOptions="Start" BackgroundColor="Transparent" StrokeThickness="0" Padding="0">
-              <Border.GestureRecognizers>
-                <TapGestureRecognizer Tapped="OnResetCrossTapped" />
-              </Border.GestureRecognizers>
-              <Border WidthRequest="36" HeightRequest="36" BackgroundColor="Transparent" StrokeThickness="0" StrokeShape="RoundRectangle 18" Padding="0" HorizontalOptions="Center" VerticalOptions="Center">
-                <Image Source="reset_cross.png" WidthRequest="36" HeightRequest="36" Aspect="AspectFit" />
+          <VerticalStackLayout Spacing="0">
+          <!-- Today header, after the owner's exchange/Today.png (Rev161). -->
+          <VerticalStackLayout Padding="16,14,16,6" Spacing="12">
+            <Grid ColumnDefinitions="*,Auto,Auto,Auto" ColumnSpacing="4">
+              <VerticalStackLayout Spacing="0" VerticalOptions="Center">
+                <Label x:Name="TodayTitle" AutomationId="D1.1" Text="{Binding DayTitle}" FontFamily="OpenSansSemibold" FontSize="30" TextColor="{StaticResource QC_TextPrimary}" LineBreakMode="NoWrap">
+                  <Label.GestureRecognizers>
+                    <TapGestureRecognizer Tapped="OnOpenCalendar" />
+                  </Label.GestureRecognizers>
+                </Label>
+                <Label Text="{Binding DateLine}" Style="{StaticResource QC_Caption}" FontSize="13">
+                  <Label.GestureRecognizers>
+                    <TapGestureRecognizer Tapped="OnOpenCalendar" />
+                  </Label.GestureRecognizers>
+                </Label>
+              </VerticalStackLayout>
+              <Border Grid.Column="1" AutomationId="D1.4" Style="{StaticResource QC_IconButton}" VerticalOptions="Center">
+                <Border.GestureRecognizers>
+                  <TapGestureRecognizer Tapped="OnPrevDayTapped" />
+                </Border.GestureRecognizers>
+                <Path Data="M 15 6 L 9 12 L 15 18" Stroke="{StaticResource QC_TextPrimary}" StrokeThickness="2" StrokeLineCap="Round" StrokeLineJoin="Round" HorizontalOptions="Center" VerticalOptions="Center" />
               </Border>
-            </Border>
-
-            <Border x:Name="PrevDayTap" WidthRequest="37.2" HeightRequest="37.2" Margin="3.03,50.47,0,0" HorizontalOptions="Start" VerticalOptions="Start" BackgroundColor="Transparent" StrokeThickness="0" Padding="0">
+              <Border Grid.Column="2" AutomationId="D1.5" IsVisible="{Binding ShowResetCross}" Style="{StaticResource QC_IconButton}" VerticalOptions="Center">
+                <Border.GestureRecognizers>
+                  <TapGestureRecognizer Tapped="OnResetCrossTapped" />
+                </Border.GestureRecognizers>
+                <Path Data="M 7 7 L 17 17 M 17 7 L 7 17" Stroke="{StaticResource QC_TextPrimary}" StrokeThickness="2" StrokeLineCap="Round" HorizontalOptions="Center" VerticalOptions="Center" />
+              </Border>
+              <Border Grid.Column="3" AutomationId="D1.6" Style="{StaticResource QC_IconButton}" VerticalOptions="Center">
+                <Border.GestureRecognizers>
+                  <TapGestureRecognizer Tapped="OnNextDayTapped" />
+                </Border.GestureRecognizers>
+                <Path Data="M 9 6 L 15 12 L 9 18" Stroke="{StaticResource QC_TextPrimary}" StrokeThickness="2" StrokeLineCap="Round" StrokeLineJoin="Round" HorizontalOptions="Center" VerticalOptions="Center" />
+              </Border>
+            </Grid>
+            <!-- Search: opens the Library search, which finds ingredients and recipes. -->
+            <Border AutomationId="D1.search" BackgroundColor="{StaticResource QC_White}" Stroke="{StaticResource QC_Accent}" StrokeThickness="1.5" StrokeShape="RoundRectangle 12" Padding="14,0" HeightRequest="46">
               <Border.GestureRecognizers>
-                <TapGestureRecognizer Tapped="OnPrevDayTapped" />
-                <PointerGestureRecognizer PointerPressed="OnChevronPressed" PointerReleased="OnChevronReleased" PointerExited="OnChevronReleased" />
+                <TapGestureRecognizer Tapped="OnTodaySearchTapped" />
               </Border.GestureRecognizers>
-              <Grid>
-                <Border x:Name="PrevDayHalo" WidthRequest="37.2" HeightRequest="37.2" Background="{StaticResource ChevronHalo}" StrokeThickness="0" StrokeShape="RoundRectangle 18.6" Padding="0" Opacity="0" />
-                <Path Data="M 22.965,7.965 L 14.235,18.595 L 22.965,29.225" Stroke="{StaticResource QC_Accent}" StrokeThickness="3" StrokeLineJoin="Round" WidthRequest="37.2" HeightRequest="37.2" HorizontalOptions="Start" VerticalOptions="Start" />
-              </Grid>
+              <HorizontalStackLayout Spacing="10" VerticalOptions="Center">
+                <Path Data="M 10.5 4 A 6.5 6.5 0 1 0 10.5 17 A 6.5 6.5 0 1 0 10.5 4 Z M 15.5 15.5 L 20 20" Stroke="{StaticResource QC_TextSecondary}" StrokeThickness="2" StrokeLineCap="Round" VerticalOptions="Center" />
+                <Label Text="Search meals or recipes" FontSize="15" TextColor="{StaticResource QC_TextSecondary}" VerticalOptions="Center" />
+              </HorizontalStackLayout>
             </Border>
-
-            <Label x:Name="DateLineLabel" Text="{Binding DateLine}" Style="{StaticResource QC_Caption}" FontSize="16.42" FontAutoScalingEnabled="False" HorizontalTextAlignment="Start" VerticalTextAlignment="Center" LineBreakMode="TailTruncation" HorizontalOptions="Start" VerticalOptions="Start" WidthRequest="104" HeightRequest="20.2" Margin="40.93,57.57,0,0">
-              <Label.GestureRecognizers>
-                <SwipeGestureRecognizer Direction="Left" Swiped="OnSwipePreviousDay" />
-                <SwipeGestureRecognizer Direction="Right" Swiped="OnSwipeNextDay" />
-                <TapGestureRecognizer Tapped="OnOpenCalendar" />
-              </Label.GestureRecognizers>
-            </Label>
-
-            <Border x:Name="NextDayTap" WidthRequest="37.2" HeightRequest="37.2" Margin="145,50.47,0,0" HorizontalOptions="Start" VerticalOptions="Start" BackgroundColor="Transparent" StrokeThickness="0" Padding="0">
-              <Border.GestureRecognizers>
-                <TapGestureRecognizer Tapped="OnNextDayTapped" />
-                <PointerGestureRecognizer PointerPressed="OnChevronPressed" PointerReleased="OnChevronReleased" PointerExited="OnChevronReleased" />
-              </Border.GestureRecognizers>
-              <Grid>
-                <Border x:Name="NextDayHalo" WidthRequest="37.2" HeightRequest="37.2" Background="{StaticResource ChevronHalo}" StrokeThickness="0" StrokeShape="RoundRectangle 18.6" Padding="0" Opacity="0" />
-                <Path Data="M 14.235,7.965 L 22.965,18.595 L 14.235,29.225" Stroke="{StaticResource QC_Accent}" StrokeThickness="3" StrokeLineJoin="Round" WidthRequest="37.2" HeightRequest="37.2" HorizontalOptions="Start" VerticalOptions="Start" />
-              </Grid>
+            <!-- Meal chips: tap one to add food to that meal. The current meal is filled. -->
+            <HorizontalStackLayout x:Name="MealChipHost" AutomationId="D1.meals" Spacing="8" />
+            <!-- Nutrient summary card -->
+            <Border Style="{StaticResource QC_Card}" Padding="16,14">
+              <VerticalStackLayout Spacing="10">
+                <Label Text="Nutrient Summary" FontFamily="OpenSansSemibold" FontSize="17" TextColor="{StaticResource QC_TextPrimary}" />
+                <Grid x:Name="NutrientRows" AutomationId="D1.summary" ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="10" RowDefinitions="34,34,34,34" RowSpacing="4" />
+              </VerticalStackLayout>
             </Border>
-
-            <Label x:Name="EnergyLineLabel" Text="{Binding EnergyLine}" Style="{StaticResource QC_Caption}" FontSize="13.79" FontAutoScalingEnabled="False" HorizontalTextAlignment="End" VerticalTextAlignment="Center" MaxLines="1" LineBreakMode="TailTruncation" HorizontalOptions="Start" VerticalOptions="Start" WidthRequest="151" HeightRequest="16.7" Margin="192.67,18.1,0,0" />
-            <Border x:Name="EnergyBarTap" BackgroundColor="Transparent" StrokeThickness="0" Padding="0" WidthRequest="166.13" HeightRequest="30.57" Margin="184.17,24.07,0,0" HorizontalOptions="Start" VerticalOptions="Start">
-              <Border.GestureRecognizers>
-                <TapGestureRecognizer Tapped="OnEnergyBarTapped" />
-              </Border.GestureRecognizers>
-              <GraphicsView x:Name="EnergyBar" InputTransparent="True" WidthRequest="151" HeightRequest="8.67" HorizontalOptions="Start" VerticalOptions="Start" Margin="7.83,11.63,0,0" />
-            </Border>
-
-            <Label x:Name="ProteinLineLabel" Text="{Binding ProteinLine}" Style="{StaticResource QC_Caption}" FontSize="13.56" FontAutoScalingEnabled="False" HorizontalTextAlignment="End" VerticalTextAlignment="Center" MaxLines="1" LineBreakMode="TailTruncation" HorizontalOptions="Start" VerticalOptions="Start" WidthRequest="151" HeightRequest="16.4" Margin="192.67,50.77,0,0" />
-            <Border x:Name="ProteinBarTap" BackgroundColor="Transparent" StrokeThickness="0" Padding="0" WidthRequest="166.13" HeightRequest="30.57" Margin="184.17,57.4,0,0" HorizontalOptions="Start" VerticalOptions="Start">
-              <Border.GestureRecognizers>
-                <TapGestureRecognizer Tapped="OnProteinBarTapped" />
-              </Border.GestureRecognizers>
-              <GraphicsView x:Name="ProteinBar" InputTransparent="True" WidthRequest="151" HeightRequest="8.67" HorizontalOptions="Start" VerticalOptions="Start" Margin="7.83,11.63,0,0" />
-            </Border>
-          </Grid>
+          </VerticalStackLayout>
+            <!-- Old hand-placed header, kept hidden: named elements are never deleted. -->
+            <Grid x:Name="LegacyHeader" HeightRequest="89.07" IsVisible="False">
+              <Label x:Name="DayTitleLabel" Text="{Binding DayTitle}" FontSize="{Binding DayTitleFontSize}" FontAttributes="Bold" FontAutoScalingEnabled="False" MaxLines="1" LineBreakMode="NoWrap" HorizontalTextAlignment="Start" VerticalTextAlignment="Center" HorizontalOptions="Start" VerticalOptions="Start" WidthRequest="126" HeightRequest="35" Margin="16.93,13.27,0,0" TextColor="{StaticResource QC_TextPrimary}">
+                <Label.GestureRecognizers>
+                  <TapGestureRecognizer Tapped="OnOpenCalendar" />
+                </Label.GestureRecognizers>
+              </Label>
+  
+              <Border x:Name="ResetCrossTap" IsVisible="{Binding ShowResetCross}" WidthRequest="37.2" HeightRequest="37.2" Margin="145,13.07,0,0" HorizontalOptions="Start" VerticalOptions="Start" BackgroundColor="Transparent" StrokeThickness="0" Padding="0">
+                <Border.GestureRecognizers>
+                  <TapGestureRecognizer Tapped="OnResetCrossTapped" />
+                </Border.GestureRecognizers>
+                <Border WidthRequest="36" HeightRequest="36" BackgroundColor="Transparent" StrokeThickness="0" StrokeShape="RoundRectangle 18" Padding="0" HorizontalOptions="Center" VerticalOptions="Center">
+                  <Image Source="reset_cross.png" WidthRequest="36" HeightRequest="36" Aspect="AspectFit" />
+                </Border>
+              </Border>
+  
+              <Border x:Name="PrevDayTap" WidthRequest="37.2" HeightRequest="37.2" Margin="3.03,50.47,0,0" HorizontalOptions="Start" VerticalOptions="Start" BackgroundColor="Transparent" StrokeThickness="0" Padding="0">
+                <Border.GestureRecognizers>
+                  <TapGestureRecognizer Tapped="OnPrevDayTapped" />
+                  <PointerGestureRecognizer PointerPressed="OnChevronPressed" PointerReleased="OnChevronReleased" PointerExited="OnChevronReleased" />
+                </Border.GestureRecognizers>
+                <Grid>
+                  <Border x:Name="PrevDayHalo" WidthRequest="37.2" HeightRequest="37.2" Background="{StaticResource ChevronHalo}" StrokeThickness="0" StrokeShape="RoundRectangle 18.6" Padding="0" Opacity="0" />
+                  <Path Data="M 22.965,7.965 L 14.235,18.595 L 22.965,29.225" Stroke="{StaticResource QC_Accent}" StrokeThickness="3" StrokeLineJoin="Round" WidthRequest="37.2" HeightRequest="37.2" HorizontalOptions="Start" VerticalOptions="Start" />
+                </Grid>
+              </Border>
+  
+              <Label x:Name="DateLineLabel" Text="{Binding DateLine}" Style="{StaticResource QC_Caption}" FontSize="16.42" FontAutoScalingEnabled="False" HorizontalTextAlignment="Start" VerticalTextAlignment="Center" LineBreakMode="TailTruncation" HorizontalOptions="Start" VerticalOptions="Start" WidthRequest="104" HeightRequest="20.2" Margin="40.93,57.57,0,0">
+                <Label.GestureRecognizers>
+                  <SwipeGestureRecognizer Direction="Left" Swiped="OnSwipePreviousDay" />
+                  <SwipeGestureRecognizer Direction="Right" Swiped="OnSwipeNextDay" />
+                  <TapGestureRecognizer Tapped="OnOpenCalendar" />
+                </Label.GestureRecognizers>
+              </Label>
+  
+              <Border x:Name="NextDayTap" WidthRequest="37.2" HeightRequest="37.2" Margin="145,50.47,0,0" HorizontalOptions="Start" VerticalOptions="Start" BackgroundColor="Transparent" StrokeThickness="0" Padding="0">
+                <Border.GestureRecognizers>
+                  <TapGestureRecognizer Tapped="OnNextDayTapped" />
+                  <PointerGestureRecognizer PointerPressed="OnChevronPressed" PointerReleased="OnChevronReleased" PointerExited="OnChevronReleased" />
+                </Border.GestureRecognizers>
+                <Grid>
+                  <Border x:Name="NextDayHalo" WidthRequest="37.2" HeightRequest="37.2" Background="{StaticResource ChevronHalo}" StrokeThickness="0" StrokeShape="RoundRectangle 18.6" Padding="0" Opacity="0" />
+                  <Path Data="M 14.235,7.965 L 22.965,18.595 L 14.235,29.225" Stroke="{StaticResource QC_Accent}" StrokeThickness="3" StrokeLineJoin="Round" WidthRequest="37.2" HeightRequest="37.2" HorizontalOptions="Start" VerticalOptions="Start" />
+                </Grid>
+              </Border>
+  
+              <Label x:Name="EnergyLineLabel" Text="{Binding EnergyLine}" Style="{StaticResource QC_Caption}" FontSize="13.79" FontAutoScalingEnabled="False" HorizontalTextAlignment="End" VerticalTextAlignment="Center" MaxLines="1" LineBreakMode="TailTruncation" HorizontalOptions="Start" VerticalOptions="Start" WidthRequest="151" HeightRequest="16.7" Margin="192.67,18.1,0,0" />
+              <Border x:Name="EnergyBarTap" BackgroundColor="Transparent" StrokeThickness="0" Padding="0" WidthRequest="166.13" HeightRequest="30.57" Margin="184.17,24.07,0,0" HorizontalOptions="Start" VerticalOptions="Start">
+                <Border.GestureRecognizers>
+                  <TapGestureRecognizer Tapped="OnEnergyBarTapped" />
+                </Border.GestureRecognizers>
+                <GraphicsView x:Name="EnergyBar" IsVisible="False" InputTransparent="True" WidthRequest="151" HeightRequest="8.67" HorizontalOptions="Start" VerticalOptions="Start" Margin="7.83,11.63,0,0" />
+              </Border>
+  
+              <Label x:Name="ProteinLineLabel" Text="{Binding ProteinLine}" Style="{StaticResource QC_Caption}" FontSize="13.56" FontAutoScalingEnabled="False" HorizontalTextAlignment="End" VerticalTextAlignment="Center" MaxLines="1" LineBreakMode="TailTruncation" HorizontalOptions="Start" VerticalOptions="Start" WidthRequest="151" HeightRequest="16.4" Margin="192.67,50.77,0,0" />
+              <Border x:Name="ProteinBarTap" BackgroundColor="Transparent" StrokeThickness="0" Padding="0" WidthRequest="166.13" HeightRequest="30.57" Margin="184.17,57.4,0,0" HorizontalOptions="Start" VerticalOptions="Start">
+                <Border.GestureRecognizers>
+                  <TapGestureRecognizer Tapped="OnProteinBarTapped" />
+                </Border.GestureRecognizers>
+                <GraphicsView x:Name="ProteinBar" IsVisible="False" InputTransparent="True" WidthRequest="151" HeightRequest="8.67" HorizontalOptions="Start" VerticalOptions="Start" Margin="7.83,11.63,0,0" />
+              </Border>
+            </Grid>
+          </VerticalStackLayout>
         </CollectionView.Header>
         <CollectionView.ItemTemplate>
           <DataTemplate x:DataType="vm:MealSection">
-            <Border Style="{StaticResource QC_Card}" Padding="14" Margin="16,0,16,10">
-              <VerticalStackLayout Spacing="7">
-                <Border BackgroundColor="Transparent" StrokeThickness="0" Padding="7" Margin="-7,-7,-7,-7">
+            <!-- One meal, after Today.png: title + copy-yesterday chip, round add button, then rows. -->
+            <VerticalStackLayout Spacing="4" Padding="16,8,16,6">
+              <Grid ColumnDefinitions="Auto,Auto,*,Auto" ColumnSpacing="10">
+                <Label Text="{Binding Title}" FontFamily="OpenSansSemibold" FontSize="20" TextColor="{StaticResource QC_TextPrimary}" VerticalOptions="Center" />
+                <Border Grid.Column="1" IsVisible="{Binding CanCopyYesterday}" Style="{StaticResource QC_IconButton}" WidthRequest="32" HeightRequest="32" VerticalOptions="Center">
+                  <Border.GestureRecognizers>
+                    <TapGestureRecognizer Tapped="OnCopyYesterdayTapped" />
+                  </Border.GestureRecognizers>
+                  <Path Data="M 8 8 H 18 V 19 H 8 Z M 15 8 V 5 H 5 V 16 H 8" Stroke="{StaticResource QC_TextSecondary}" StrokeThickness="1.8" StrokeLineJoin="Round" HorizontalOptions="Center" VerticalOptions="Center" />
+                </Border>
+                <Label Grid.Column="2" Text="{Binding TotalsLine}" IsVisible="{Binding HasTotals}" Style="{StaticResource QC_Caption}" VerticalOptions="Center" HorizontalOptions="End" LineBreakMode="TailTruncation" />
+                <Border Grid.Column="3" IsVisible="{Binding CanAddFood}" Style="{StaticResource QC_IconButton}" WidthRequest="32" HeightRequest="32" StrokeShape="RoundRectangle 16" VerticalOptions="Center">
                   <Border.GestureRecognizers>
                     <TapGestureRecognizer Tapped="OnAddFoodTapped" />
                   </Border.GestureRecognizers>
-                  <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
-                    <HorizontalStackLayout Spacing="6" VerticalOptions="Center">
-                      <Label Text="{Binding Title}" Style="{StaticResource QC_H2}" VerticalOptions="Center" />
-                      <Border IsVisible="{Binding CanAddFood}" WidthRequest="22" HeightRequest="22" BackgroundColor="{StaticResource QC_AccentSoft}" StrokeThickness="0" StrokeShape="RoundRectangle 11" Padding="0" VerticalOptions="Center">
-                        <Label Text="+" FontSize="14" FontAttributes="Bold" TextColor="{StaticResource QC_Accent}" HorizontalOptions="Center" VerticalOptions="Center" />
-                      </Border>
-                    </HorizontalStackLayout>
-                    <Label Grid.Column="1" Text="{Binding TotalsLine}" IsVisible="{Binding HasTotals}" FontSize="12" TextColor="{StaticResource QC_TextSecondary}" VerticalOptions="Center" />
-                  </Grid>
+                  <Path Data="M 12 6 V 18 M 6 12 H 18" Stroke="{StaticResource QC_TextSecondary}" StrokeThickness="2" StrokeLineCap="Round" HorizontalOptions="Center" VerticalOptions="Center" />
                 </Border>
-                <VerticalStackLayout BindableLayout.ItemsSource="{Binding Rows}" Spacing="0">
-                  <BindableLayout.ItemTemplate>
-                    <DataTemplate x:DataType="vm:LogRow">
-                      <Border Padding="0,5" BackgroundColor="Transparent" StrokeThickness="0" Opacity="{Binding RowOpacity}">
-                        <Border.GestureRecognizers>
-                          <TapGestureRecognizer Tapped="OnLogRowTapped" />
-                        </Border.GestureRecognizers>
-                        <Grid ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="7">
-                          <Border IsVisible="{Binding CanCopy}" WidthRequest="22" HeightRequest="22" BackgroundColor="{StaticResource QC_AccentSoft}" StrokeThickness="0" StrokeShape="RoundRectangle 11" Padding="0" VerticalOptions="Center">
-                            <Border.GestureRecognizers>
-                              <TapGestureRecognizer Tapped="OnCopyRowTapped" />
-                            </Border.GestureRecognizers>
-                            <Label Text="+" FontSize="14" FontAttributes="Bold" TextColor="{StaticResource QC_Accent}" HorizontalOptions="Center" VerticalOptions="Center" />
-                          </Border>
-                          <VerticalStackLayout Grid.Column="1" Spacing="1">
-                            <Label Text="{Binding Name}" Style="{StaticResource QC_Body}" FontAttributes="{Binding NameFontAttributes}" TextColor="{Binding NameColor}" LineBreakMode="TailTruncation" />
-                            <Label Text="{Binding Detail}" Style="{StaticResource QC_Caption}" TextColor="{Binding DetailColor}" LineBreakMode="TailTruncation" />
-                          </VerticalStackLayout>
-                          <Border Grid.Column="2" IsVisible="{Binding HasCount}" BackgroundColor="{StaticResource QC_AccentSoft}" StrokeThickness="0" StrokeShape="RoundRectangle 8" Padding="6,2" VerticalOptions="Center">
-                            <Label Text="{Binding CountText}" FontSize="10" FontAttributes="Bold" TextColor="{StaticResource QC_Accent}" />
-                          </Border>
-                          <Label Grid.Column="3" Text="{Binding ValueText}" Style="{StaticResource QC_Body}" TextColor="{Binding NameColor}" VerticalOptions="Center" />
-                        </Grid>
-                      </Border>
-                    </DataTemplate>
-                  </BindableLayout.ItemTemplate>
-                </VerticalStackLayout>
+              </Grid>
+              <Label Text="Nothing logged" IsVisible="{Binding IsEmpty}" Style="{StaticResource QC_Caption}" Margin="0,2,0,4" />
+              <VerticalStackLayout BindableLayout.ItemsSource="{Binding Rows}" Spacing="0">
+                <BindableLayout.ItemTemplate>
+                  <DataTemplate x:DataType="vm:LogRow">
+                    <Border Padding="0,7" BackgroundColor="Transparent" StrokeThickness="0" Opacity="{Binding RowOpacity}">
+                      <Border.GestureRecognizers>
+                        <TapGestureRecognizer Tapped="OnLogRowTapped" />
+                      </Border.GestureRecognizers>
+                      <Grid ColumnDefinitions="Auto,*,Auto,Auto,Auto" ColumnSpacing="10">
+                        <controls:FoodIconView Size="26" Icon="{Binding Icon}" VerticalOptions="Center" />
+                        <VerticalStackLayout Grid.Column="1" Spacing="0" VerticalOptions="Center">
+                          <Label Text="{Binding Name}" FontSize="16" FontAttributes="{Binding NameFontAttributes}" TextColor="{Binding NameColor}" LineBreakMode="TailTruncation" />
+                          <Label Text="{Binding Detail}" Style="{StaticResource QC_Caption}" TextColor="{Binding DetailColor}" LineBreakMode="TailTruncation" />
+                        </VerticalStackLayout>
+                        <Border Grid.Column="2" IsVisible="{Binding HasCount}" BackgroundColor="{StaticResource QC_AccentSoft}" StrokeThickness="0" StrokeShape="RoundRectangle 8" Padding="6,2" VerticalOptions="Center">
+                          <Label Text="{Binding CountText}" FontSize="11" FontFamily="OpenSansSemibold" TextColor="{StaticResource QC_Accent}" />
+                        </Border>
+                        <Label Grid.Column="3" Text="{Binding ValueText}" FontSize="16" TextColor="{Binding NameColor}" VerticalOptions="Center" />
+                        <Label Grid.Column="4" Text="{Binding ActionText}" FontSize="16" TextColor="{StaticResource QC_Accent}" VerticalOptions="Center">
+                          <Label.GestureRecognizers>
+                            <TapGestureRecognizer Tapped="OnRowActionTapped" />
+                          </Label.GestureRecognizers>
+                        </Label>
+                      </Grid>
+                    </Border>
+                  </DataTemplate>
+                </BindableLayout.ItemTemplate>
               </VerticalStackLayout>
-            </Border>
+            </VerticalStackLayout>
           </DataTemplate>
         </CollectionView.ItemTemplate>
         <CollectionView.Footer>
           <BoxView HeightRequest="92" Color="{StaticResource QC_PageBackground}" />
         </CollectionView.Footer>
       </CollectionView>
-      <Border x:Name="Fab" WidthRequest="58" HeightRequest="58" StrokeThickness="0" StrokeShape="RoundRectangle 29" BackgroundColor="{StaticResource QC_Accent}" HorizontalOptions="End" VerticalOptions="End" Margin="0,0,18,16">
+      <Border x:Name="Fab" IsVisible="False" WidthRequest="58" HeightRequest="58" StrokeThickness="0" StrokeShape="RoundRectangle 29" BackgroundColor="{StaticResource QC_Accent}" HorizontalOptions="End" VerticalOptions="End" Margin="0,0,18,16">
         <Border.GestureRecognizers>
           <TapGestureRecognizer Tapped="OnFabTapped" />
         </Border.GestureRecognizers>
         <Image Source="fab_assistant.png" WidthRequest="24" HeightRequest="24" HorizontalOptions="Center" VerticalOptions="Center" />
       </Border>
-      <Border x:Name="ToastBar" IsVisible="False" VerticalOptions="End" Margin="16,0,16,86" BackgroundColor="#15202B" StrokeThickness="0" StrokeShape="RoundRectangle 12" Padding="14,10">
+      <Border x:Name="ToastBar" IsVisible="False" VerticalOptions="End" Margin="16,0,16,86" BackgroundColor="#1C1C1E" StrokeThickness="0" StrokeShape="RoundRectangle 12" Padding="14,10">
         <Label x:Name="ToastLabel" TextColor="White" FontSize="13" />
       </Border>
     </Grid>
@@ -158,11 +217,11 @@
             <Grid ColumnDefinitions="*,86" ColumnSpacing="10" RowDefinitions="Auto,Auto,Auto" RowSpacing="0">
               <Label x:Name="EditAmountLabel" Grid.Row="0" Grid.Column="0" Text="Amount per serving" FontSize="12" TextColor="{StaticResource QC_TextSecondary}" VerticalOptions="Center" LineBreakMode="NoWrap" Margin="0,2,0,2" />
               <Entry x:Name="EditGramsEntry" Grid.Row="0" Grid.Column="1" Keyboard="Numeric" FontSize="13" HorizontalTextAlignment="End" BackgroundColor="Transparent" TextColor="{StaticResource QC_TextPrimary}" HeightRequest="34" TextChanged="OnEditGramsChanged" />
-              <BoxView Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="2" HeightRequest="1" Color="#EDF1F5" VerticalOptions="Start" />
+              <BoxView Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="2" HeightRequest="1" Color="#EFEFEF" VerticalOptions="Start" />
               <Label Grid.Row="2" Grid.Column="0" Text="Servings" FontSize="12" TextColor="{StaticResource QC_TextSecondary}" VerticalOptions="Center" LineBreakMode="NoWrap" Margin="0,2,0,2" />
               <Entry x:Name="EditQtyEntry" Grid.Row="2" Grid.Column="1" Keyboard="Numeric" FontSize="13" HorizontalTextAlignment="End" BackgroundColor="Transparent" TextColor="{StaticResource QC_TextPrimary}" HeightRequest="34" TextChanged="OnEditGramsChanged" />
             </Grid>
-            <BoxView HeightRequest="1" Color="#EDF1F5" />
+            <BoxView HeightRequest="1" Color="#EFEFEF" />
             <Border x:Name="EditCookedGroup" IsVisible="False" BackgroundColor="Transparent" StrokeThickness="0" StrokeShape="RoundRectangle 12" Padding="0">
               <controls:SlidingSegments x:Name="EditCookedToggle" />
             </Border>

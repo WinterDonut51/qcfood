@@ -43,7 +43,7 @@ public partial class LibraryPage
                 Text = category.Name,
                 FontSize = 14,
                 FontAttributes = FontAttributes.Bold,
-                TextColor = Color.FromArgb("#15202B")
+                TextColor = Color.FromArgb("#1C1C1E")
             };
 
             var countLabel = new Label
@@ -52,7 +52,7 @@ public partial class LibraryPage
                     ? $"System fallback · {count} ingredient{(count == 1 ? "" : "s")}"
                     : $"{count} ingredient{(count == 1 ? "" : "s")}",
                 FontSize = 11,
-                TextColor = Color.FromArgb("#5C6B7A")
+                TextColor = Color.FromArgb("#737373")
             };
 
             var textStack = new VerticalStackLayout { Spacing = 1 };
@@ -73,7 +73,7 @@ public partial class LibraryPage
                 {
                     WidthRequest = 34,
                     HeightRequest = 34,
-                    BackgroundColor = Color.FromArgb("#E7F1FB"),
+                    BackgroundColor = Color.FromArgb("#F0EBFF"),
                     StrokeThickness = 0,
                     StrokeShape = new Microsoft.Maui.Controls.Shapes.RoundRectangle { CornerRadius = 17 },
                     Padding = 0,
@@ -111,7 +111,7 @@ public partial class LibraryPage
                             Text = "\u00D7",
                             FontSize = 20,
                             FontAttributes = FontAttributes.Bold,
-                            TextColor = Color.FromArgb("#D32F2F"),
+                            TextColor = Color.FromArgb("#E5484D"),
                             HorizontalOptions = LayoutOptions.Center,
                             VerticalOptions = LayoutOptions.Center
                         }
@@ -128,7 +128,7 @@ public partial class LibraryPage
             var row = new Border
             {
                 StrokeThickness = 1,
-                Stroke = Color.FromArgb("#E2E8F0"),
+                Stroke = Color.FromArgb("#E6E6E6"),
                 StrokeShape = new Microsoft.Maui.Controls.Shapes.RoundRectangle { CornerRadius = 12 },
                 Padding = new Thickness(11, 8),
                 Content = rowGrid
@@ -161,7 +161,7 @@ public partial class LibraryPage
             {
                 Name = name,
                 SortOrder = _categories.Count,
-                ColourHex = "#0072CE"
+                ColourHex = "#6D4AFF"
             });
 
             NewLabelEntry.Text = string.Empty;

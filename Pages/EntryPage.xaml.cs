@@ -128,6 +128,7 @@ public partial class EntryPage : ContentPage, IQueryAttributable
             await QcDatabase.Instance.InitializeAsync();
 
             _liveFoodIds = await _library.GetFoodIdSetAsync();
+            await LoadFoodsByIdAsync();
 
             QCFood.Controls.LayoutProbe.Capture(this);
             await PrefetchAsync();
@@ -309,6 +310,7 @@ public partial class EntryPage : ContentPage, IQueryAttributable
         OnPropertyChanged(nameof(ProteinLine));
 
         PaintBars();
+        PaintSummary();
     }
 
     private void PaintBars()
@@ -348,7 +350,7 @@ public partial class EntryPage : ContentPage, IQueryAttributable
             };
 
             var all = LogRow.BuildGrouped(entries, !isToday, _liveFoodIds,
-                showProtein: SortMode == EntrySortMode.Protein);
+                showProtein: SortMode == EntrySortMode.Protein, foods: _foodsById);
 
             var ordered = SortMode == EntrySortMode.Energy
                 ? all.OrderByDescending(r => r.Kj)
@@ -362,6 +364,11 @@ public partial class EntryPage : ContentPage, IQueryAttributable
         }
 
         var order = new[] { MealCategory.Breakfast, MealCategory.Lunch, MealCategory.Dinner };
+
+        // Yesterday's meals, so an empty meal can offer "copy yesterday's".
+        var yesterday = _dayCache.TryGetValue(_viewDate.Date.AddDays(-1), out var prev)
+            ? prev.Entries
+            : new List<FoodLogEntry>();
 
         foreach (var meal in order)
         {
@@ -377,10 +384,12 @@ public partial class EntryPage : ContentPage, IQueryAttributable
                 TotalsLine = mealEntries.Count == 0
                     ? string.Empty
                     : $"{kj:N0} kJ / {protein:N0} g protein",
-                CanAddFood = true
+                CanAddFood = true,
+                IsEmpty = mealEntries.Count == 0,
+                CanCopyYesterday = mealEntries.Count == 0 && yesterday.Any(x => x.MealCategory == meal)
             };
 
-            foreach (var row in LogRow.BuildGrouped(mealEntries, !isToday, _liveFoodIds))
+            foreach (var row in LogRow.BuildGrouped(mealEntries, !isToday, _liveFoodIds, foods: _foodsById))
                 section.Rows.Add(row);
 
             MealSections.Add(section);

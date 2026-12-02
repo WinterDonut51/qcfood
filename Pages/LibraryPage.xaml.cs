@@ -133,6 +133,11 @@ public partial class LibraryPage : ContentPage, IQueryAttributable
                 OpenLabelManager();
                 break;
 
+            case "search":   // from the Today search bar
+                SetMode(foodMode: true);
+                OnOpenSearch(this, null!);
+                break;
+
             case "recipe":
                 SetMode(foodMode: false);
                 if (_recipesCache.Count > 0) await OpenRecipeAsync(_recipesCache[0].Id);
@@ -475,7 +480,7 @@ public partial class LibraryPage : ContentPage, IQueryAttributable
             {
                 Text = food.Name,
                 FontSize = 14,
-                TextColor = Color.FromArgb("#15202B"),
+                TextColor = Color.FromArgb("#1C1C1E"),
                 LineBreakMode = LineBreakMode.TailTruncation
             };
 
@@ -483,7 +488,7 @@ public partial class LibraryPage : ContentPage, IQueryAttributable
             {
                 Text = subtitle,
                 FontSize = 12,
-                TextColor = Color.FromArgb("#5C6B7A"),
+                TextColor = Color.FromArgb("#737373"),
                 LineBreakMode = LineBreakMode.TailTruncation
             };
 
@@ -495,7 +500,7 @@ public partial class LibraryPage : ContentPage, IQueryAttributable
             {
                 Text = $"{kj:N0} kJ",
                 FontSize = 14,
-                TextColor = Color.FromArgb("#15202B"),
+                TextColor = Color.FromArgb("#1C1C1E"),
                 VerticalOptions = LayoutOptions.Center
             };
 
@@ -551,7 +556,7 @@ public partial class LibraryPage : ContentPage, IQueryAttributable
                 Text = recipe.Name,
                 FontSize = 14,
                 FontAttributes = FontAttributes.Bold,
-                TextColor = Color.FromArgb("#15202B"),
+                TextColor = Color.FromArgb("#1C1C1E"),
                 LineBreakMode = LineBreakMode.TailTruncation
             };
 
@@ -561,7 +566,7 @@ public partial class LibraryPage : ContentPage, IQueryAttributable
                     ? "No method recorded yet"
                     : recipe.Description,
                 FontSize = 12,
-                TextColor = Color.FromArgb("#5C6B7A"),
+                TextColor = Color.FromArgb("#737373"),
                 MaxLines = 2,
                 LineBreakMode = LineBreakMode.TailTruncation
             };
@@ -574,7 +579,7 @@ public partial class LibraryPage : ContentPage, IQueryAttributable
             {
                 Text = "\u203A",
                 FontSize = 18,
-                TextColor = Color.FromArgb("#5C6B7A"),
+                TextColor = Color.FromArgb("#737373"),
                 VerticalOptions = LayoutOptions.Center
             };
 
@@ -712,7 +717,7 @@ public partial class LibraryPage : ContentPage, IQueryAttributable
 
             stack.Children.Add(new Border
             {
-                BackgroundColor = Color.FromArgb("#E7F1FB"),
+                BackgroundColor = Color.FromArgb("#F0EBFF"),
                 StrokeThickness = 0,
                 StrokeShape = new Microsoft.Maui.Controls.Shapes.RoundRectangle { CornerRadius = 8 },
                 HeightRequest = 40,
@@ -740,14 +745,14 @@ public partial class LibraryPage : ContentPage, IQueryAttributable
             {
                 Text = $"{grams:0} {food.UnitLabel}",
                 FontSize = 8,
-                TextColor = Color.FromArgb("#5C6B7A"),
+                TextColor = Color.FromArgb("#737373"),
                 HorizontalTextAlignment = TextAlignment.Center
             });
 
             var tile = new Border
             {
                 BackgroundColor = Color.FromArgb("#FFFFFF"),
-                Stroke = Color.FromArgb("#E2E8F0"),
+                Stroke = Color.FromArgb("#E6E6E6"),
                 StrokeThickness = 1,
                 StrokeShape = new Microsoft.Maui.Controls.Shapes.RoundRectangle { CornerRadius = 12 },
                 Padding = new Thickness(5),

@@ -161,13 +161,19 @@ public sealed class LogRow
 
     public double RowOpacity => IsDetached ? 0.75 : 1.0;
 
+    /// <summary>The food's icon (chosen, or guessed from the name). Not shown for deleted foods.</summary>
+    public QCFood.Services.FoodIcon? Icon { get; init; }
+
+    /// <summary>The link at the end of the row: "Edit" today, "Copy" on a past day.</summary>
+    public string ActionText => IsDetached ? string.Empty : CanCopy ? "Copy" : "Edit";
+
     public IReadOnlyList<FoodLogEntry> Entries { get; init; } = Array.Empty<FoodLogEntry>();
 
     public int FirstEntryId => Entries.Count > 0 ? Entries[0].Id : 0;
 
     public static List<LogRow> BuildGrouped(
         IEnumerable<FoodLogEntry> entries, bool canCopy, HashSet<int> liveFoodIds,
-        bool showProtein = false)
+        bool showProtein = false, IReadOnlyDictionary<int, FoodItem>? foods = null)
     {
         var buckets = new List<List<FoodLogEntry>>();
         var index = new Dictionary<string, int>();
@@ -233,6 +239,10 @@ public sealed class LogRow
                 HasCount = count > 1,
                 CanCopy = canCopy && !detached,
                 IsDetached = detached,
+                Icon = detached ? null
+                    : foods is not null && first.FoodItemId is int fid && foods.TryGetValue(fid, out var food)
+                        ? QCFood.Services.FoodIcons.For(food)
+                        : QCFood.Services.FoodIcons.Guess(name, brand),
                 Entries = items
             });
         }
@@ -249,6 +259,12 @@ public sealed class MealSection
 
     public bool HasTotals => !string.IsNullOrWhiteSpace(TotalsLine);
     public bool CanAddFood { get; init; }
+
+    /// <summary>Shown beside the title when this meal is empty and yesterday's had food.</summary>
+    public bool CanCopyYesterday { get; init; }
+
+    /// <summary>True when the meal has no entries (shows "Nothing logged").</summary>
+    public bool IsEmpty { get; init; }
 
     public ObservableCollection<LogRow> Rows { get; } = new();
 }

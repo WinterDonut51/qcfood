@@ -125,7 +125,7 @@
             <Grid ColumnDefinitions="66,*" ColumnSpacing="8" RowDefinitions="Auto,Auto,Auto">
               <Label Grid.Row="0" Text="Amount" FontSize="12" TextColor="{StaticResource QC_TextSecondary}" VerticalOptions="Center" Margin="0,4,0,4" />
               <Entry Grid.Row="0" Grid.Column="1" Keyboard="Numeric" FontSize="13" BackgroundColor="Transparent" TextColor="{StaticResource QC_TextPrimary}" HeightRequest="34" />
-              <BoxView Grid.Row="1" Grid.ColumnSpan="2" HeightRequest="1" Color="#EDF1F5" VerticalOptions="Start" />
+              <BoxView Grid.Row="1" Grid.ColumnSpan="2" HeightRequest="1" Color="#EFEFEF" VerticalOptions="Start" />
               <Label Grid.Row="2" Text="Servings" FontSize="12" TextColor="{StaticResource QC_TextSecondary}" VerticalOptions="Center" Margin="0,4,0,4" />
               <Entry Grid.Row="2" Grid.Column="1" Keyboard="Numeric" FontSize="13" BackgroundColor="Transparent" TextColor="{StaticResource QC_TextPrimary}" HeightRequest="34" />
             </Grid>
@@ -175,13 +175,13 @@
               </Grid>
               <Grid WidthRequest="44" HeightRequest="44">
                 <shapes:Ellipse Fill="#FBE4E4" WidthRequest="32" HeightRequest="32" HorizontalOptions="Center" VerticalOptions="Center" />
-                <BoxView Color="#D32F2F" WidthRequest="26" HeightRequest="2.4" Rotation="45" HorizontalOptions="Center" VerticalOptions="Center" />
-                <BoxView Color="#D32F2F" WidthRequest="26" HeightRequest="2.4" Rotation="-45" HorizontalOptions="Center" VerticalOptions="Center" />
+                <BoxView Color="#E5484D" WidthRequest="26" HeightRequest="2.4" Rotation="45" HorizontalOptions="Center" VerticalOptions="Center" />
+                <BoxView Color="#E5484D" WidthRequest="26" HeightRequest="2.4" Rotation="-45" HorizontalOptions="Center" VerticalOptions="Center" />
                 <Label Text="12" FontSize="13" HorizontalTextAlignment="Center" VerticalTextAlignment="Center" />
               </Grid>
             </HorizontalStackLayout>
             <Label Text="502 &#216;32 under goal / 503 &#216;32 over goal, cross 26" Style="{StaticResource QC_Caption}" />
-            <Border BackgroundColor="#15202B" StrokeThickness="0" StrokeShape="RoundRectangle 12" Padding="14,10" Margin="0,6,0,0">
+            <Border BackgroundColor="#1C1C1E" StrokeThickness="0" StrokeShape="RoundRectangle 12" Padding="14,10" Margin="0,6,0,0">
               <Label Text="Added to Dinner &#183; 274 kJ" TextColor="White" FontSize="13" />
             </Border>
             <Label Text="504 full width &#215; auto, r12   Toast." Style="{StaticResource QC_Caption}" />

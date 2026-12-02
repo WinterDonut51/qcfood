@@ -31,11 +31,27 @@ public sealed class FoodIconView : GraphicsView
         set { WidthRequest = value; HeightRequest = value; }
     }
 
-    public FoodIcon? Icon => _drawable.Icon;
+    /// <summary>Bindable so a list template can set the icon; same as calling Show(icon).</summary>
+    public static readonly BindableProperty IconProperty = BindableProperty.Create(
+        nameof(Icon), typeof(FoodIcon), typeof(FoodIconView), null,
+        propertyChanged: (b, _, n) => ((FoodIconView)b).Paint(n as FoodIcon, ((FoodIconView)b).Filled));
+
+    public FoodIcon? Icon
+    {
+        get => (FoodIcon?)GetValue(IconProperty);
+        set => SetValue(IconProperty, value);
+    }
 
     public bool Filled => _drawable.Filled;
 
     public void Show(FoodIcon? icon, bool filled = false)
+    {
+        _drawable.Filled = filled;
+        if (ReferenceEquals(Icon, icon)) Paint(icon, filled);
+        else Icon = icon;   // the property handler paints
+    }
+
+    private void Paint(FoodIcon? icon, bool filled)
     {
         _drawable.Icon = icon;
         _drawable.Filled = filled;

@@ -4,19 +4,19 @@
                     xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml">
 
     <!-- ============================================================
-         QCFood palette - myAir-inspired: white cards, hairline
-         grey borders, medical blue accent.
+         QCFood palette (Rev161, PLAN.txt 1.1): white page, hairline
+         grey borders, violet accent #6D4AFF.
          ============================================================ -->
     <Color x:Key="QC_White">#FFFFFF</Color>
-    <Color x:Key="QC_PageBackground">#F4F7FA</Color>
+    <Color x:Key="QC_PageBackground">#FFFFFF</Color>
     <Color x:Key="QC_CardBackground">#FFFFFF</Color>
-    <Color x:Key="QC_CardBorder">#E2E8F0</Color>
-    <Color x:Key="QC_TextPrimary">#15202B</Color>
-    <Color x:Key="QC_TextSecondary">#5C6B7A</Color>
-    <Color x:Key="QC_Accent">#0072CE</Color>
-    <Color x:Key="QC_AccentSoft">#E7F1FB</Color>
-    <Color x:Key="QC_Track">#EAEFF5</Color>
-    <Color x:Key="QC_Danger">#D32F2F</Color>
+    <Color x:Key="QC_CardBorder">#E6E6E6</Color>
+    <Color x:Key="QC_TextPrimary">#1C1C1E</Color>
+    <Color x:Key="QC_TextSecondary">#737373</Color>
+    <Color x:Key="QC_Accent">#6D4AFF</Color>
+    <Color x:Key="QC_AccentSoft">#F0EBFF</Color>
+    <Color x:Key="QC_Track">#EFEFEF</Color>
+    <Color x:Key="QC_Danger">#E5484D</Color>
     <!-- Dark wash behind a floating sheet, so the card reads as lifted off the page. -->
     <Color x:Key="QC_Scrim">#40000000</Color>
 
@@ -50,6 +50,16 @@
         <Setter Property="StrokeThickness" Value="1" />
         <Setter Property="StrokeShape" Value="RoundRectangle 16" />
         <Setter Property="Padding" Value="16" />
+    </Style>
+
+    <!-- Small soft-grey rounded square holding one icon (prev/next day, copy, add). -->
+    <Style x:Key="QC_IconButton" TargetType="Border">
+        <Setter Property="WidthRequest" Value="38" />
+        <Setter Property="HeightRequest" Value="38" />
+        <Setter Property="BackgroundColor" Value="{StaticResource QC_Track}" />
+        <Setter Property="StrokeThickness" Value="0" />
+        <Setter Property="StrokeShape" Value="RoundRectangle 10" />
+        <Setter Property="Padding" Value="0" />
     </Style>
 
     <!-- Buttons -->

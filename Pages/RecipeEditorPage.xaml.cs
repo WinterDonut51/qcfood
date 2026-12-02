@@ -114,7 +114,7 @@ public partial class RecipeEditorPage : ContentPage
         {
             Text = food.Name,
             FontSize = 14,
-            TextColor = Color.FromArgb("#15202B"),
+            TextColor = Color.FromArgb("#1C1C1E"),
             LineBreakMode = LineBreakMode.TailTruncation,
             VerticalOptions = LayoutOptions.Center
         };
@@ -128,7 +128,7 @@ public partial class RecipeEditorPage : ContentPage
             HeightRequest = 32,
             HorizontalTextAlignment = TextAlignment.End,
             BackgroundColor = Colors.Transparent,
-            TextColor = Color.FromArgb("#15202B"),
+            TextColor = Color.FromArgb("#1C1C1E"),
             VerticalOptions = LayoutOptions.Center
         };
 
@@ -142,7 +142,7 @@ public partial class RecipeEditorPage : ContentPage
         {
             Text = food.UnitLabel,
             FontSize = 13,
-            TextColor = Color.FromArgb("#5C6B7A"),
+            TextColor = Color.FromArgb("#737373"),
             WidthRequest = 20,
             VerticalOptions = LayoutOptions.Center
         };
@@ -152,7 +152,7 @@ public partial class RecipeEditorPage : ContentPage
             Text = "\u00D7",
             FontSize = 16,
             WidthRequest = 24,
-            TextColor = Color.FromArgb("#D32F2F"),
+            TextColor = Color.FromArgb("#E5484D"),
             HorizontalTextAlignment = TextAlignment.Center,
             VerticalOptions = LayoutOptions.Center
         };
@@ -246,7 +246,7 @@ public partial class RecipeEditorPage : ContentPage
             {
                 Text = food.Name,
                 FontSize = 14,
-                TextColor = Color.FromArgb("#15202B"),
+                TextColor = Color.FromArgb("#1C1C1E"),
                 LineBreakMode = LineBreakMode.TailTruncation
             };
 
@@ -260,7 +260,7 @@ public partial class RecipeEditorPage : ContentPage
                     ? $"{serving:0} {food.UnitLabel}"
                     : $"{food.Brand} · {serving:0} {food.UnitLabel}",
                 FontSize = 12,
-                TextColor = Color.FromArgb("#5C6B7A"),
+                TextColor = Color.FromArgb("#737373"),
                 LineBreakMode = LineBreakMode.TailTruncation
             };
 
@@ -274,7 +274,7 @@ public partial class RecipeEditorPage : ContentPage
                 FontSize = 19,
                 FontAttributes = FontAttributes.Bold,
                 WidthRequest = 28,
-                TextColor = Color.FromArgb("#0072CE"),
+                TextColor = Color.FromArgb("#6D4AFF"),
                 HorizontalTextAlignment = TextAlignment.Center,
                 VerticalOptions = LayoutOptions.Center
             };

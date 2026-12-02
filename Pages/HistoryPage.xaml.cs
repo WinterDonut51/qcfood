@@ -26,7 +26,7 @@ public partial class HistoryPage : ContentPage, IQueryAttributable
     private readonly AppSettings _settings = AppSettings.Instance;
 
     private readonly WeekBarChartDrawable _energy =
-        new() { BarColor = Color.FromArgb("#0072CE"), Unit = "kJ" };
+        new() { BarColor = Color.FromArgb("#6D4AFF"), Unit = "kJ" };
 
     private readonly WeekBarChartDrawable _protein =
         new() { BarColor = Color.FromArgb("#12B76A"), Unit = "g" };
