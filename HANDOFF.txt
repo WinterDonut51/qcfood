@@ -1,732 +1,83 @@
 ================================================================================
 QCFOOD TRACKER - HANDOFF
-Drag this file into a new chat to start work with full context.
-Last updated: 2026-12-02 (Rev157)
+Drag this file into a new chat to start work. One page, on purpose.
+Last updated: 2026-12-02 (Rev158)
 ================================================================================
 
-READ THIS FIRST
+1. WHAT THIS IS
 ---------------
-This file is the entry point. It is self-contained, but eight documents in
-docs/ carry the detail and you should read them before touching code:
-
-  docs/SESSION-BRIEF.md    Working rules. Read before doing anything.
-  docs/VERIFY.md           Verification checklist. Complete it before claiming success.
-  docs/HANDOVER.md         Project state, binding decisions, open defects.
-  docs/SCOPE.md            What is done, what is next, what is on hold.
-  docs/JOURNAL.md          Why things are the way they are. Long. Search it.
-  docs/LOCATIONS.md        Every path, build and deploy commands, traps.
-  docs/LAYOUT-BASELINE.md  Measured page geometry, so a layout is not re-guessed.
-  docs/MANIFEST-CONTROLS.md Control and asset inventory. A 2026-11-30 snapshot;
-                           the audit script that made it is gone, so treat the
-                           figures as historical.
-
-If this file and the docs disagree, the docs win. If the docs and the code
-disagree, the code wins, and the doc is a bug to fix.
-
-
-1. THE OWNER
-------------
-Walter. He does not read code. Explain in plain language, not in identifiers.
-He is precise about what he wants and will correct you when you guess wrong.
-He has corrected this project's assistant more than once for over-building.
-
-His standing instructions, in his words:
-  "I always want the script alternative please"
-  "so you don't keep making the same mistake"
-  "Check your own work before submitting"
-
-Practical meaning:
-  - Prefer a script over a manual file edit.
-  - One action per step. Short answers. Minimise code blocks.
-  - Verify on the real device before claiming something works.
-  - When he describes standard platform behaviour, check whether the app
-    already does it before writing code. It often does.
-
-
-2. THE PROJECT
---------------
-  Stack        C# / .NET MAUI, net10.0-android only. No iOS, no Windows.
-  App id       com.qcfood.tracker, version 1.0 (1)
-  Repo         github.com/WinterDonut51/qcfood, branch main
-  Device       Samsung SM-S921B, Android 17 / API 37
-               1080x2340 px, density 480 = 3 px per dip = 360x780 dip
-  Data         sqlite-net-pcl, qcfood.db3, schema v7, 8 tables
-  Focus        protein and energy, in kilojoules
-
-What it is: a food tracker. Log what you ate, see energy and protein against
-daily targets, browse history as charts, keep a library of ingredients and
-recipes. An AI assistant is planned but not built.
-
-Palette is hard-coded in code-behind by choice:
-  accent #0072CE   ink #15202B     muted #5C6B7A   stroke #E2E8F0
-  tint   #E7F1FB   good #12B76A    danger #D32F2F  disabled #C3CDD8
-
-No dependency injection. Pages construct their own services. Static
-InsertContext and DateContext carry state across tab switches.
-
-
-3. FOLDER STRUCTURE
--------------------
-  App.xaml / App.xaml.cs        Application entry
-  AppShell.xaml / .cs           Tab bar and routes
-  MauiProgram.cs                MAUI host builder
-  QCFood.csproj                 Project file
-  QCFood.slnx                   Solution
-
-  Pages/          7 pages, XAML plus code-behind
-                    EntryPage        today's log, the main screen
-                    LibraryPage      ingredients and recipes, largest file
-                    HistoryPage      charts and calendar
-                    ProfilePage      targets, meal windows, gallery link
-                    RecipeEditorPage recipe ingredient picker
-                    AssistantPage    placeholder, not wired
-                    IconGalleryPage  every control and icon, for reference
-  Services/       AppSettings, CrashLog, DataStore, InsertContext,
-                  LibraryService, LogService, RecipeService, TargetService
-  Models/         FoodItem, FoodLogEntry, FoodModels, Nutrition
-  Controls/       CalendarBuilder, LayoutProbe, SheetOverlay, SlidingSegments
-  Data/           QcDatabase.cs, schema and migrations
-  Charts/         ProgressBarDrawable, WeekBarChartDrawable
-  ViewModels/     EntryViewModels.cs
-  Resources/      Styles (QcTheme, Styles, Colors), Images, AppIcon, Splash
-  Platforms/      Android only. MainActivity, MainApplication, manifest.
-  docs/           The eight documents listed at the top
-  tools/          smoke.ps1, the whole deploy loop in one command; measure.ps1,
-                  geometry capture and diff; install-fonts.ps1
-  Scrcpy/         screen.ps1, the phone mirror; watch.ps1, which starts
-                  the mirror when the phone is plugged in and closes it when
-                  unplugged. Runs at logon from a Startup shortcut and on
-                  folder open from the Scrcpy (auto on plug) task.
-  Start-Phone-Screen.cmd
-                  Double-click in Windows Explorer to mirror the phone.
-  .vscode/        tasks.json holds the Scrcpy task (Ctrl+Shift+B) and the
-                  Scrcpy (auto on plug) task, which runs watch.ps1 on folder
-                  open.
-  tools/phone-button/
-                  A tiny local extension. Two status bar buttons: Scrcpy
-                  mirrors the phone through Scrcpy/screen.ps1, Emulator
-                  starts Galaxy_S24_Sim with Quick Boot. Both retained by
-                  the owner. DONE, no further work. Source only. Installed
-                  by copying to
-                  %USERPROFILE%\.vscode\extensions\local.qcfood-phone-button-1.0.0
-  images/         Entry page mockups. entrypage-01.svg and entrypage-02.svg.
-                  entrypage-03.svg was built in Rev135 and deleted in Rev137, so
-                  two files remain, both current.
-  exchange/       Files the owner hands over. entrypage-edit.svg is the header
-                  mockup from Rev135; Cross.svg is a held asset, not a task.
-  Convert_Page_SVG.txt
-                  How to rebuild a page as an SVG mockup. Read it first.
-
-This is the standard MAUI shape. Do not restructure it. Moving folders churns
-every namespace for no gain.
-
-
-4. BUILD AND DEPLOY - THE BIGGEST TIME SINK
--------------------------------------------
-A Debug build does NOT embed assemblies. MAUI fast-deploys them separately, so
-adb install -r leaves the phone running OLD code while reporting Success. This
-has wasted whole sessions.
-
-Always build with:
-
-  dotnet build QCFood.csproj -c Debug -f net10.0-android -p:EmbedAssembliesIntoApk=true
-
-About 70 to 110 seconds. The APK is about 82 MB. A five second build did
-nothing.
-
-Then:
-
-  adb install -r bin\Debug\net10.0-android\com.qcfood.tracker-Signed.apk
-  adb shell am force-stop com.qcfood.tracker
-  adb shell am start -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -n com.qcfood.tracker/crc6432c305f17d1b41a3.MainActivity
-
-tools\smoke.ps1 does all three in one command: build, install, launch, then walk
-all four tabs and report new crash entries. -NoBuild reuses the last APK.
-
-adb lives at C:\Program Files (x86)\Android\android-sdk\platform-tools\adb.exe
-Call it as an executable. Through cmd /c the quotes are lost.
-
-NEVER use `adb shell monkey` to launch the app. It sets the phone's
-accelerometer_rotation to 1 for any package it launches, including Samsung
-Settings. That produced a false bug report that cost a session. Use am start.
-
-THERE IS ALSO AN EMULATOR. The AVD Galaxy_S24_Sim is the same 1080x2340 at
-density 480 as the phone, so a layout that fits one fits the other. It runs
-Android 15, not 17. The signed APK already carries x86_64 as well as
-arm64-v8a, so the same file installs on both; no separate build is needed.
-Just pass -s emulator-5554 to every adb call. Check which devices are up
-with adb devices: the phone is RFCX80L46YA, and a wireless pair may show as
-adb-RFCX80L46YA-... . Always name the target explicitly, or an install lands
-on whichever device adb picks.
-
-
-5. RULES THAT BIND
-------------------
-  - ASCII only in every file you write. Use XML entities for symbols:
-    &#215; multiply, &#216; diameter, &#183; middle dot,
-    &#8249; left chevron, &#8250; right chevron.
-    PowerShell Get-Content and Set-Content default to Windows-1252 and have
-    double-encoded this project before. Always pass a UTF8Encoding object to
-    WriteAllText.
-
-  - Never delete a named XAML element. Code-behind references it and the build
-    breaks with CS0103. Set it transparent or invisible instead.
-
-  - Record the sha before editing. Commit, push, then confirm with
-    git show HEAD:<path>. An exit code of 0 is not evidence.
-
-  - Never touch the phone database. Never add a NuGet package without asking.
-
-  - Never remove the two VS Code status bar buttons, Scrcpy and Emulator.
-    The owner requires both permanently, for cleanup, simplification or
-    refactor alike. See HANDOVER section 3.
-
-  - Never read C:\Users\Walter\Desktop\App-QCFood\. It holds live API keys.
-
-  - The edit tool can silently convert a file to CRLF. The repo blobs are
-    mixed. Check with a byte scan and convert back with
-    New-Object System.Text.UTF8Encoding($false).
-
-  - The docs in docs/ are UTF-16LE with CRLF, not UTF-8. Read and write them
-    with New-Object System.Text.UnicodeEncoding($false, $true) or you will
-    rewrite the whole file.
-
-  - _scratch/ is git-ignored. The SDK compiles every .cs it finds there, which
-    produced 76 CS0111 errors once. Keep only screenshots and logs in it.
-
-
-6. WHAT IS DONE
----------------
-  Data        Schema v7, 8 tables, 9 seeded Coles products, 6 labels with Bag
-              protected, 24 demo days
-  Entry       Grid header, kJ and protein bars, meal sections, grouped rows
-              with count badge, detached ingredients greyed, day nav and
-              swipe, calendar, edit sheet, toast
-  Entry head  Rebuilt 2026-12-01 to the owner's exchange/entrypage-edit.svg.
-              Every offset is dp = (svg_px - 102.9) / 3, verified by screenshot
-              diff to within 3 px. Title and date open the calendar. Chevrons
-              are Paths (not glyphs) inside a soft radial halo, and the next one
-              is always drawn, so future dates are reachable. A reset cross
-              appears whenever the view date is not today or a sort is active.
-              Both bars are tappable and merge every meal into one list ordered
-              by energy or protein, highest first, titled Energy (kj) or
-              Protein (g); both bars stay live so they can be switched freely.
-              The cross clears a sort first, then returns to today. It is an
-              Image of Resources/Images/reset_cross.svg since Rev145; see the
-              trap about svg <text> below.
-              The day title reads Today, Yesterday, Tomorrow, then the weekday.
-              It shrinks to fit rather than truncating, because the Label is
-              126 dp wide and Wednesday needs 146.7 at 27 dp.
-  Day add     Every meal card on every day carries the plus, not just today.
-              InsertContext carries the day the add started from, so adding
-              from 30 November writes to 30 November and Entry returns there.
-  Per-line    A plus on any row of a past day copies that entry to today
-  Library     Ingredients and Recipes toggle, label chips, search, add sheet,
-              ingredient form with four metric table, label manager, recipe
-              detail, log whole recipe
-  History     Four charts, 1:1 drag with half slot snap, continuous seven
-              days, calendar, month cache
-  Profile     Daily targets, week start, meal windows, remove demo data,
-              link to the icon gallery
-  Recipes     Create, edit, delete, ingredient picker
-  Gallery     Every control and icon with a number, size and where-used line.
-              Tapping a sample navigates to the page and opens the sheet that
-              holds the control.
-  Sheets      Every floating sheet shares one look since Rev143: the page
-              behind is tinted with QC_Scrim #40000000 and the sheet fades in
-              over 170 ms. Controls/SheetOverlay.cs holds ShowAsync, HideAsync
-              and HideNow. It covers the Entry and History calendars, the Entry
-              edit sheet, and the Library log, form, label and recipe sheets.
-              The recipe-editor ingredient picker fades too. The Library search
-              overlay stays opaque on purpose: it is a full-screen search with
-              a keyboard, not a card over a page.
-              Rev144 removed the blur. Do not reintroduce it: the owner asked
-              for the tint only. BlurBackdrop.cs is deleted.
-  Rotation    Follows the phone auto-rotate setting. The app sets no
-              orientation at all. This is correct and deliberate.
-
-
-7. CONTROL NUMBERING
---------------------
-Every control carries a three digit number, used in the gallery and in
-conversation with the owner.
-
-  001-024   Buttons, one number per page a control is used on
-  101-105   Segmented and unit toggles
-  201-202   Label chips
-  301-310   Round icon buttons, chevrons, tiles
-  401-406   Fields
-  501-506   Metrics, calendar marks, toast, drawables
-  601-606   Image assets
-
-Retired numbers are reused rather than overlapped. 009 and 010 are now the
-History calendar pair. 105 was merged into 104.
-
-308 is now a Path, not a glyph. The Entry day chevrons were rebuilt on
-2026-12-01 as "M 8.7,1.5 L 1.5,10.65 L 8.7,19.8" at stroke 3 inside a 38 dp
-circle, because a 30 pt chevron character rendered 19x22 px against the
-mockup's 34x68. The gallery still draws the old glyph and needs updating.
-
-The Entry reset cross is 601 reset_cross.svg, the first Image asset in the
-numbering. It replaced a Border plus a Label with the &#215; glyph in Rev145.
-See the svg <text> trap below for why the owner's file could not be used
-directly.
-
-Real button geometry, corrected 2026-12-01:
-  QC_ButtonPrimary   50 high, radius 14, font 15, bold
-  QC_ButtonGhost     44 high, radius 12, font 13
-Only buttons that set HeightRequest="38" locally are 38 high. The owner has
-not chosen one height, so the styles were left alone.
-
-Buttons are half width (WidthRequest 148) and right aligned since 2026-12-01.
-Pairs sit in a Grid with ColumnSpacing 16.
-
-
-8. OPEN DEFECTS
----------------
-  1. AI integration, on hold by the owner 2026-12-02. AppSettings.SetAiKeyAsync
-     has no caller, so HasAiKeyAsync is always false, the FAB stays #C3CDD8 and
-     AssistantPage leads to a Profile with no key field.
-
-  2. Recipe workflow, on hold by the owner 2026-12-02. LogFoodAsync does take an
-     isModifiedRecipe flag and writes FoodLogEntry.IsModifiedRecipe, but there
-     is no recipe id and nothing reads the flag back, so Make Recipe still
-     writes one row per ingredient and the parked "modified from saved recipe"
-     banner has nothing to compare against.
-
-  3. FIXED Rev146. IconStyle and PencilIcon had no picker and no caller and are
-     deleted. LibraryPage hard-codes pencil.png, which is what it always did.
-
-  4. FIXED Rev147. The gallery draws 308 as the shipped Paths in their 37.2
-     halo and 505 as the 151 x 8.67 bar inside its 166 x 30.57 tap Border, and
-     the image list runs 601 reset_cross to 607 the FAB. SearchBar, Editor and
-     the chart drawables were never missing; that note was itself wrong.
-
-  5. NOT dead code, corrected 2026-12-02. Services/DataStore.cs is the versioned
-     read cache, 34 call sites across the Library, Log, Target and Recipe
-     services. Deleting it would break every tab. The genuinely dead code went
-     in Rev155: nine zero-reference handlers and the leftover settings.
-
-  6. FIXED Rev148. FoodItem.Barcode and FoodItem.IsEatingOutOneOff are deleted
-     from the model. Barcode integration is on hold with no code.
-
-  7. CLOSED Rev146, not reproducing. Measured on emulator-5554: 61,440 byte
-     database, 8,272 byte log, 32,768 byte shared. No checkpoint needed.
-
-  8. SheetOverlay leaves the overlay Opacity at 0 during the fade and resets it
-     to 1 on hide. If anything ever calls HideNow while a ShowAsync is still
-     running, the sheet can be left invisible but with Opacity 1. Nothing hits
-     this today - every close is either awaited or a fresh HideNow - but a
-     re-entrant path would.
-
-
-9. ON HOLD
-----------
-  AI integration                   On hold. No provider or model chosen
-  API key screen and test ping     Blocked by the above
-  Assistant and FAB activation     Blocked by the above
-  Barcode integration              Not started, no code in the repo
-  Voice logging                    Not started
-  ZIP backup and restore           Not started
-  Ingredient picture               A picture attached while adding, not
-                                   thumbnail picking
-  BLE kitchen scale                Not started, hardware dependent
-
-
-10. OPEN QUESTIONS FOR THE OWNER
---------------------------------
-  1. CommunityToolkit.Maui allowed? MAUI has no built-in long-press, and
-     hand-rolling it inside a BindableLayout of forty rows is fragile.
-  2. AI provider and default model: not discussed.
-  3. Voice: Android SpeechRecognizer, or record and upload to Gemini?
-  4. API key in Profile, or on the Assistant screen?
-  5. One button height for the whole app, or keep primary 50 and ghost 44?
-  6. CLOSED 2026-12-02. The owner does not see an ambiguity between the card
-     plus and the row plus and wants no change. Do not raise it again.
-
-
-
-
-11. TRAPS THAT HAVE ACTUALLY BITTEN
------------------------------------
-  - Debug build without EmbedAssembliesIntoApk ships no code. adb still says
-    Success. You are testing the old app.
-  - adb shell monkey flips the phone's auto-rotate setting. Use am start.
-  - adb exec-out screencap -p > file run from PowerShell produces an
-    unreadable PNG, because PowerShell's > re-encodes the stream. Run the same
-    redirect through cmd.exe and it is fine - that is what is used now. The
-    older workaround, adb shell screencap -p /sdcard/x.png then adb pull, also
-    still works.
-  - A TapGestureRecognizer on a layout wrapping a Button never fires. The
-    Button swallows the tap. Attach the gesture to the Button itself.
-  - A GraphicsView is not a tap target. A 6 dp bar cannot be hit. Wrap it in
-    a Border with a real height and put the TapGestureRecognizer on the
-    Border.
-  - GradientStop has no Opacity property in MAUI. Setting one throws
-    XamlParseException at load and the app dies on that page. Bake the alpha
-    into the Color instead (#1215202B).
-  - A text chevron glyph is much smaller than its font-size suggests. A 30 pt
-    chevron rendered 19x22 px. Use a Path when the size matters.
-  - Naive <Border counting is fooled by <Border.GestureRecognizers>. Trace
-    nesting depth line by line instead.
-  - The edit tool converts files to CRLF. The repo blobs are mixed. Check the
-    original with git cat-file blob, not git show, which translates newlines.
-    Redirecting that to a file with PowerShell's > writes UTF-16 and corrupts
-    the bytes you are trying to inspect. Use cmd /c "git cat-file blob ... >
-    file" instead.
-  - The docs are UTF-16LE. Writing them as UTF-8 rewrites the whole file.
-    HANDOFF.txt, Convert_Page_SVG.txt and the source files are UTF-8, but
-    EntryPage.xaml and HANDOFF.txt are CRLF while EntryPage.xaml.cs and
-    InsertContext.cs are LF. Check each file, do not assume.
-  - docs/JOURNAL.md starts with eight UTF-16 BOMs (FF FE, eight times) and
-    LOCATIONS.md with two, not one, and the journal's later entries are LF while
-    its older ones are CRLF. Decode either with a BOM-aware reader and the extra
-    BOMs become characters; write it back and the head of the file changes.
-    Append with [System.Text.Encoding]::Unicode and leave the head alone.
-  - Illustrator writes PostScript font names (ArialMT, Arial-BoldMT,
-    OpenSans-Regular). Chrome matches family names only, so every Chromium
-    preview - VS Code, Cline, headless Chrome - falls back to Times New Roman.
-    Fix it in the SVG with a fallback list, family name first:
-    font-family:'Open Sans','ArialMT'. Illustrator preserves that on
-    re-export; a plain rename does not survive.
-  - @font-face with src:local() does NOT work inside an SVG in Chrome. It
-    works in HTML, so it looks like a fix. Direct font-family does work.
-  - Chrome's font-weight:700 is lighter than Android's FontAttributes="Bold"
-    on a regular face. 367 px against the phone's 374 px for "Yesterday".
-    Synthesise with stroke-width 2 instead.
-  - A GraphicsView with a transparent background swallows the tap even when
-    wrapped in a tappable Border. Set InputTransparent="True" on the
-    GraphicsView or the tap only lands on the Border's padding.
-  - With auto-rotate ON, Android is USER_ROTATION_FREE and ignores
-    user_rotation. Simulating landscape via settings only works with
-    auto-rotate OFF.
-  - The GitHub contents API can serve a cached copy even with a ref pinned to
-    a sha. Use git show HEAD:<path> for certainty.
-  - MAUI's resizetizer crashes on any svg that contains a <text> element.
-    Build fails with MAUIR0001 and MissingMethodException on
-    HarfBuzzSharp.Font.SetVariations, a version clash inside Svg.Skia. Redraw
-    the text as paths or lines. This is why exchange/Cross.svg could not be
-    used as supplied in Rev145.
-  - An svg in Resources/Images is rendered at the Image's WidthRequest, not at
-    the viewBox. A 102-unit viewBox in a 36dp Image is 108 px on this phone, so
-    one svg unit is 1.0588 px. Divide every coordinate by that or the artwork
-    comes out the wrong size.
-  - Measuring artwork from a screenshot: a scan window that reaches the
-    surrounding ring or border reports the ring's bounding box, not the shape
-    inside it. Restrict the scan to a radius, or exclude pixels outside the
-    container, before trusting a width. This produced arms twice the correct
-    length in Rev145.
-  - On the phone, adb exec-out screencap -p redirected to a file can be read
-    if the redirect runs through cmd.exe. It is PowerShell's own > that
-    corrupts it. Run it as: & $env:ComSpec /c '... > file'.
-  - VS Code extensions load once at startup. Editing an installed extension's
-    files does nothing until Reload Window.
-  - The phone sleeps and the app is unloaded without a crash. If pidof comes
-    back empty and crash.log has nothing new, the screen was off, not a
-    defect. Check dumpsys power mWakefulness before suspecting code.
-
-
-12. HOW TO START A SESSION
+A food tracker for Android. Log what you ate, see kJ and protein against daily
+targets, browse history, keep a library of ingredients and recipes.
+C# / .NET MAUI, net10.0-android only. App id com.qcfood.tracker.
+Repo github.com/WinterDonut51/qcfood, branch main.
+
+The owner is Walter. He does not read code and is new to coding. Speak plainly,
+one action per step, short answers, do the work yourself, verify on the phone.
+His words: "I always want the script alternative please", "Check your own work
+before submitting".
+
+2. SEE THE WHOLE APP FIRST
 --------------------------
-  1. Read docs/SESSION-BRIEF.md, docs/VERIFY.md, then docs/HANDOVER.md
-     section 5 (defects).
-  2. Run git log --oneline -5 and git status to see where things stand.
-  3. Ask the owner what he wants to work on. Do not pick for him.
-  4. Before editing, record the sha. After editing run tools\smoke.ps1, which
-     does the full build in section 4, installs, launches and walks the tabs.
-     Then read the changed screen on the device yourself.
-  5. Commit with a RevNNN prefix and push. Confirm with git show HEAD:<path>.
-  6. Append to docs/JOURNAL.md what you did and what you learned.
-  7. If the owner asks for an SVG mockup of a page, read
-     Convert_Page_SVG.txt first. It tells you to ask him for a screen
-     grab of the exact page and state before you start.
-  8. Verify on the phone. The emulator is a convenience for layout work, not
-     the acceptance test: the owner judges on his own device.
+MasterSheet.html, in the repo root. Double-click it. Every screen and sheet as
+it really renders on the phone (1080x2340, density 480, font scale 1.15), with
+a toggle that outlines and numbers every button and area (E2.4 = screen E2,
+item 4; quote those numbers in chat). After any UI change, with the phone
+plugged in and unlocked, recapture and rebuild in one go (about 6 minutes):
 
-Scripts are named RevNNN and count upward, never reused. Backups go to
-%USERPROFILE%\qcfood-backup\RevNNN\.
+  powershell -ep bypass -f tools\mastersheet.ps1 -Capture
 
+The screen list and outlines are tools\mastersheet.json; the screenshots are
+tools\mastersheet-shots\. A new screen or button means a new entry there.
 
-13. RECENT HISTORY
-------------------
-  Rev119-120  Buttons to half width, right aligned. Pairs get ColumnSpacing 16.
-  Rev121      Renamed "Remove sample data" to "Data Delete" and "Log all
-              ingredients to a meal" to "Make Recipe".
-  Rev122      Icon gallery rebuilt. Ideas section removed, buttons data-driven
-              from a ButtonSpec array, tapping a sample opens the sheet that
-              holds the control.
-  Rev123      Rotation. Three attempts: a portrait lock, then an in-app
-              switch, then removal of both. The app now sets no orientation
-              and follows the phone setting, which is what the owner wanted
-              all along.
-  2026-12-01  SVG method written up. Convert_Page_SVG.txt records the font,
-              bold, geometry and font-size findings. tools/install-fonts.ps1
-              installs Open Sans Regular only. images/entrypage.svg added.
-  2026-12-01  Cleanup. Deleted 23 one-off scripts, docs/snapshot, entry-ref.png,
-              _scratch and 9 unused image assets. Added this file.
-  Rev129      images/entrypage-02.svg built by following Convert_Page_SVG.txt
-              end to end. entrypage.svg renamed to entrypage-01.svg. The
-              procedure was then rewritten from what the build taught: two
-              Chrome harnesses (font metrics, render-and-diff) replace
-              eyeballing, Step 4 solves every string exactly instead of
-              estimating, Step 5 says to reuse the previous mockup, and a
-              new Step 6 makes verification objective. 26 anchors, worst
-              delta 2 px, mean channel difference 1.34.
-  Rev131      Grouped-entry action sheet showed A-circumflex-middle-dot instead
-              of a middle dot. Three strings in OpenGroupedPickerAsync held
-              C3 82 C2 B7 - the UTF-8 encoding of U+00C2 U+00B7 - because
-              the file had been round-tripped through Windows-1252. Fixed
-              in place to C2 B7. Every other file in the repo was checked
-              and is correct.
-   Rev133      images/delete-cross-01.svg added. The red delete button from the
-              Location labels panel, extracted as a standalone 102x102 file so
-              it can be pasted into other mockups. Geometry is exact: Border
-              34 dp = 102 px, CornerRadius 17 dp = 51 px, fill #FBE4E4, no
-              stroke. The glyph is U+00D7 MULTIPLICATION SIGN, not the letter
-              x, in #D32F2F. First attempt used font-weight 700 at 65.8 px and
-              was wrong: the arms came out 10 px wide where the device has 9.
-              Only Open Sans Regular is installed, so Android synthesises bold
-              by stroking the Regular outline, and Chrome's weight 700 is a
-              different, heavier synthesis. The correct emulation is weight 400
-              plus an explicit stroke: font-size 69, stroke-width 1.2,
-              stroke-linejoin round. That matches the device ink mass to 0.1%
-              (435.7 vs 435.2) and the arm width exactly. Verified against a
-              live 1080x2340 capture: mean channel difference 0.59 over the
-              whole button, 0.27% of pixels over 60.
-              LESSON: for any bold glyph in a mockup, do not trust
-              font-weight 700. Compare arm width and ink mass against the
-              device, and fall back to weight 400 plus stroke if they differ.
-  Rev135      images/entrypage-03.svg built from exchange/entrypage-edit.svg,
-              the owner's hand-edited heading. The heading block is taller and
-              carries four new controls: the day title and date line open the
-              calendar, the chevrons are enlarged (stroke 9, #0072CE) and sit
-              inside 55.8 px circular press shadows, a reset cross at
-              cx 490.9 cy 199 returns to today and is shown only when the view
-              date is not today, and the two progress bars are tappable to sort
-              every meal row by energy or protein. The next chevron no longer
-              disappears on today, so future dates are reachable.
-              Geometry is taken from the owner's file, not from a screenshot:
-              card tops at 374 / 904 / 1434, bars at y 211 and 311, chevrons
-              at 66.8 and 490.9. Verified against a render of that file: card
-              edges match to the pixel, 28 anchors within 2 px, cross glyph
-              31x31 matching the device-verified delete-cross-01.svg.
-              LESSON: the owner's file declares ArialMT and Arial-BoldMT, which
-              are PostScript names, not family names. Arial itself is installed;
-              Chrome just does not resolve the alias and falls back to a serif
-              face. Its geometry is exact but its font sizes are not - they were
-              15 to 20 percent too large for Open Sans and made the title
-              overrun the reset cross. Re-solve every string from the ink box
-              the owner's file produces. Also delete the owner's annotation
-              layer: the highlight rectangles showing the tap targets are a
-              boundary diagram, not artwork.
-  Rev136      Entry page rebuilt to the Rev135 mockup, and the four controls
-              made live.
-              - Future dates are reachable. The "target.Date > DateTime.Today"
-                guard is gone from GoToDayAsync and OnCalendarDayPicked, and
-                CanGoForward is replaced by ShowResetCross, so the next chevron
-                is always drawn.
-              - Reset cross: a 34 dp #FBE4E4 circle with a #D32F2F ring, shown
-                only when the view date is not today. It clears an active sort
-                first and returns to the day the sort started from; a second
-                press returns to today.
-              - Sort bars: the energy and protein bars sit inside 30 dp
-                transparent Borders that carry the tap, because a 6 dp
-                GraphicsView is far too small to hit. EntrySortMode (None,
-                Energy, Protein) orders each meal's rows by that metric,
-                highest first. LogRow gained Kj and Protein for this. The bar
-                not in force is dimmed to 0.35 so the active ordering is
-                visible.
-              - Chevrons are Paths, not text glyphs. A 30 pt chevron character
-                rendered 19x22 px against the mockup's 34x68; the Path
-                "M 8.7,1.5 L 1.5,10.65 L 8.7,19.8" at stroke 3 matches.
-              - The press halo is a RadialGradientBrush. GradientStop has no
-                Opacity property in MAUI - putting one there throws
-                XamlParseException at load and the app dies on the Entry tab.
-                Bake the alpha into the Color instead (#1215202B).
-              - The right-hand readouts are one VerticalStackLayout spanning
-                both header rows. Splitting them across rows 0 and 1 clipped
-                the protein bar's hit area.
-              Verified on the device: yesterday shows the cross, the next
-              chevron reaches 2 and 5 December, energy and protein sorts both
-              reorder Lunch, and the cross clears the sort without leaving the
-              day.
-              LESSON: a GraphicsView is not a tap target. Wrap it in a Border
-              with a real height and put the TapGestureRecognizer on the
-              Border.
-  Rev137      Header rebuilt from the owner SVG and verified by screenshot diff.
-              - Every offset is exchange/entrypage-edit.svg divided by the 3x
-                density after subtracting the 102.9 px status bar the mockup
-                draws, so dp = (svg_px - 102.9) / 3. The header Grid is 89.07
-                dp tall, which is the extra space the owner asked for.
-              - Font sizes are re-solved, not copied. The mockup declares
-                ArialMT and Arial-BoldMT; Open Sans is narrower per unit of
-                height, so each string is matched on its ink width. Every
-                header Label carries FontAutoScalingEnabled="False" because the
-                device runs font_scale 1.15.
-              - The x glyph needed FontFamily="OpenSansRegular" spelled out, or
-                MAUI fell back to a wider face and it measured 70x70 px
-                instead of 37x37. Superseded in Rev145: the x is svg
-                geometry now, so there is no font to get wrong.
-              - The bars are GraphicsViews with InputTransparent="True". Without
-                it the GraphicsView swallows the press and the sort never fires;
-                the tap only landed on the Border's padding. This was the bug
-                that made the merged sort look broken.
-              - BuildMealSections returns one merged section when a sort is
-                active, titled "Energy (kj)" or "Protein (g)", CanAddFood false.
-                The bar not in force no longer dims, so both stay switchable.
-              - The chevron halo measures #E4E7EA against the tab bar's #E0E0E0
-                press, so it reads as the same effect, slightly lighter.
-              Verified on RFCX80L46YA: every header anchor within 3 px of the
-              stripped SVG render at 1080x2340, and by tap: energy sort merges
-              to one card descending, protein switches it, the cross clears back
-              to the day the sort started from and stays visible when that day
-              is not today, the next chevron reaches future dates, and the halo
-              appears on press.
-  Rev138      Four owner requests, all verified on the device.
-              - The mockup now renders in Open Sans in any Chromium preview.
-                Illustrator writes PostScript font names and Chrome matches
-                family names only, so VS Code, Cline and headless Chrome all
-                showed Times New Roman. exchange/entrypage-edit.svg now carries
-                a fallback list, family name first, which Illustrator preserves
-                on re-export. strip.ps1 applies the four header sizes the app
-                actually uses and synthesises bold with a 2 px stroke, because
-                Chrome's font-weight:700 is lighter than Android's.
-              - The day title reads Today, Yesterday, Tomorrow, then the
-                weekday. It exposed a pre-existing bug: the Label is 126 dp
-                wide and Wednesday needs 146.7 at 27 dp, so it was already
-                truncating. DayTitleFontSize now shrinks to fit, using measured
-                ink widths for all ten labels. Today and Yesterday keep 27 dp.
-              - The protein sort prints grams, not kJ. The order was right but
-                every row still showed its energy, so the visible numbers did
-                not descend and the sort looked broken. LogRow.KjText became
-                ValueText and BuildGrouped takes a showProtein flag.
-              - Every meal card on every day carries the add plus, not just
-                today. InsertContext now carries the day the add started from,
-                so adding from 30 November writes to 30 November and Entry
-                returns there rather than jumping to today.
-              Closed 2026-12-02: the owner considers both pluses complete and
-              wants no change, so this is not an open question.
+3. WHERE EACH FACT LIVES (read in this order)
+---------------------------------------------
+  docs/SESSION-BRIEF.md     How to work. Read before anything.
+  docs/VERIFY.md            Checklist to finish before claiming success.
+  docs/HANDOVER.md          State, binding decisions, defects, open questions.
+  docs/SCOPE.md             Done, next, on hold.
+  docs/LOCATIONS.md         Every path, build and deploy command.
+  docs/LAYOUT-BASELINE.md   Measured page geometry.
+  docs/MANIFEST-CONTROLS.md Control inventory, a 2026-11-30 snapshot.
+  docs/JOURNAL.md           Why things are as they are. Search it. The full
+                            trap list and the Rev119-157 history moved here in
+                            Rev158, under "Archived from HANDOFF.txt".
+  Convert_Page_SVG.txt      Only if asked for an SVG mockup.
 
+If this file and the docs disagree, the docs win. If docs and code disagree,
+the code wins and the doc is a bug.
 
-  Rev139      A grouped row shows the total weight of everything in it, not one
-              entry's weight. The grouping key also stopped including the rounded
-              grams, so a 70 g slice and a 65 g slice now merge into one 135 g
-              row instead of staying apart. Verified on the device: 280 g beside
-              the x4 badge, then 345 g after adding a 65 g slice.
-  Rev140-142  The phone mirror. -MaxSize was doing two jobs, so tools/screen.ps1
-              now holds the only default and passes --window-height as well.
-              Video stays at 1200 for sharpness, the window is capped at 1050.
-              The size had been written in five places; it is now in one.
-              Verify the window with GetClientRect, not by eye: 483x1050.
-  Rev143      Every floating sheet got the tint and the fade the owner liked in
-              the native entry picker - a dark wash plus a 170 ms fade in. The
-              picker itself is an Android DisplayActionSheet, so its backdrop
-              could not be copied; the look was rebuilt instead. New
-              Controls/SheetOverlay.cs. LibraryPage gained a PageContent wrapper
-              so there was a page to tint.
-  Rev144      The owner did not want the blur, only the tint. BlurBackdrop.cs is
-              deleted and SheetOverlay no longer takes a page argument. The
-              LibraryPage wrapper went with it.
-  Rev145      The reset cross is now the owner's exchange/Cross.svg. It could not
-              be used as supplied: its x is a <text> element and MAUI's
-              resizetizer throws MAUIR0001 on it. Redrawn as a circle plus two
-              stroked lines in Resources/Images/reset_cross.svg, shown through an
-              Image at the same 36 dp. Matched to the old Label glyph by
-              measurement: circle 106x106, ring 32 px, arms 7 px wide, origin
-              473,183. Only the glyph's bounding box differs, 36 px against
-              37 px, which is antialiasing on a diagonal.
-  Rev146      The dead icon style setting is deleted. IconStyle had five options,
-              no picker in Profile and one reader, PencilIcon, that returned a
-              constant; LibraryPage and IconGalleryPage hard-code pencil.png
-              anyway, so nothing behaves differently. Also closed the WAL defect
-              as not reproducing: 61 KB database against an 8 KB log on the
-              emulator, not 3.9 MB. Recipe provenance was proven rather than
-              inferred - Make Recipe logged three rows with no recipe id - and
-              is the next real fix.
+4. CURRENT DIRECTION (owner, 2026-12-02)
+----------------------------------------
+Everything below is ON HOLD. Do not start any of it unprompted:
+  AI integration, API key screen, Assistant and FAB, Recipe workflow,
+  Barcode, Voice, ZIP backup, Ingredient picture, BLE scale.
+Long-press is DROPPED, so CommunityToolkit.Maui is not needed.
+Current work: confirm the app's path using MasterSheet.html.
 
-  Rev147      The last dead methods and the gallery corrections. CopyMealAsync,
-              CopyDayAsync and the private CloneAsync had no callers and are
-              deleted. The gallery had been drawing the Entry chevrons as text
-              glyphs and the bars as 194 x 6, both sizes the app stopped using
-              in Rev136 and Rev137; 308 is now the shipped Paths in their 37.2
-              halo and 505 the 151 x 8.67 bar in a 166 x 30.57 tap Border. The
-              asset list was wrong too: 601 is reset_cross, not the FAB, which
-              becomes 607. SearchBar, Editor and the chart drawables were never
-              missing; that note was wrong.
+5. THE FIVE RULES THAT HAVE COST THE MOST TIME
+----------------------------------------------
+  1. Always build with -p:EmbedAssembliesIntoApk=true, or the phone runs old
+     code while adb says Success. tools\smoke.ps1 does build, install, launch
+     and a walk of all four tabs in one command.
+  2. Launch with am start, never adb shell monkey (it flips auto-rotate).
+  3. ASCII only. docs/*.md are UTF-16LE; JOURNAL.md has eight BOMs, so append
+     raw bytes and never rewrite its head. Check line endings per file.
+  4. Never delete a named XAML element, never touch the phone database, never
+     add a NuGet package without asking, never read
+     C:\Users\Walter\Desktop\App-QCFood\ (live API keys).
+  5. Keep both VS Code status bar buttons, Scrcpy and Emulator. Permanently.
 
-  Rev148      The last two placeholder columns are gone. FoodItem.Barcode and
-              FoodItem.IsEatingOutOneOff were declared and never read or
-              written, so barcode integration now has no code at all. Extra
-              columns already in the phone database are simply ignored by
-              SQLite, so no migration and no schema bump were needed.
-              Also adopted the owner's names for the parked work: Recipe
-              workflow and AI integration, both on hold, and Barcode
-              integration, on hold with no code.
+Devices: phone RFCX80L46YA (the acceptance test), emulator Galaxy_S24_Sim as
+emulator-5554 (Quick Boot, layout only). Always pass -s <serial>.
 
-  Rev149      File hygiene. wireless-deploy.ps1 is deleted: tools/smoke.ps1
-              already builds, installs, launches and walks the tabs, and the
-              script's only unique feature was pairing over Wi-Fi, which the
-              USB-then-emulator-then-wireless order never reaches. HANDOFF and
-              LOCATIONS corrected for the owner's deletion of
-              images/delete-cross-01.svg. exchange/Cross.svg recorded as a held
-              asset, not a task.
-
-  Rev150      The Emulator button carries only the Emulator. The Scrcpy status
-              bar item, its command contribution and its handler are removed;
-              mirroring the phone is Start-Phone-Screen.cmd or the Phone Screen
-              task, both running tools/screen.ps1 directly. The accel-check,
-              already-running test and launch line are unchanged, and the
-              extension was verified to bring emulator-5554 up after a kill.
-
-  Rev151      Reverses Rev150. The owner wants both status bar buttons, Scrcpy
-              and Emulator, exactly as they were. Rev150 had stripped Scrcpy
-              on the reading that it had nothing to do with the emulator,
-              which missed the point: they are independent and both used.
-              Both are restored to source and to the installed copy.
-
-  Rev152      Cleanup pass. 96 obsolete MAUI calls modernised, 105 warnings to 6.
-              Five uncalled LibraryService methods deleted. 14 unused resource
-              keys removed. New Resources/Styles/QcPalette.cs replaces nine hex
-              colours duplicated across four files. LibraryPage split into four
-              partials by concern: core, LogSheet, Form, Labels. _scratch deleted,
-              251 files and 11.3 MB. Verified on emulator-5554: all tabs, the log
-              sheet, the ingredient form and the label manager.
-
-  Rev153      Zero warnings, and the mirror moved to where it belongs.
-              Scrcpy\screen.ps1 replaces tools\screen.ps1, so tools\ holds the
-              deploy loop and the measuring script only. MainActivity dropped
-              two deprecated system-bar calls are kept behind a stated pragma,
-              so the warnings went with no behaviour change. docs/VERIFY.md
-              added: the checklist every
-              session completes before claiming success.
-
-  Rev154      The name is Scrcpy everywhere - task labels, the status bar
-              button, its detail text - and the tree is complete: no tracked
-              file is missing from LOCATIONS.md. images/delete-cross-01.svg was
-              deleted by the owner and its design kept as exchange/Cross.svg.
-
-  Rev155      Dead code removed, 164 lines. Nine handlers with zero XAML
-              references (the Pill and RoundUnits leftovers, the raw/cooked and
-              meal toggles the SlidingSegments replaced, the foods/recipes mode
-              taps), the NewFood and IsNewTile leftovers in EntryViewModels,
-              four Has*Target properties, the two unused Assistant settings,
-              RecipeService.GetAllAsync, LogService.GetDaysWithDataAsync and the
-              QC_Tile style. Two inconsistencies fixed: History's calendar scrim
-              was #33000000 against Entry's QC_Scrim #40000000, and the recipe
-              editor drew the letter x where the rest of the app uses U+00D7.
-              0 warnings, 0 errors, all four tabs render.
-
-  Rev156      Scrcpy\watch.ps1. The mirror starts when the phone is plugged in
-              and closes when it is unplugged, edge triggered, one window only,
-              and a second watcher exits on a named mutex. Runs at logon from a
-              Startup shortcut and on folder open from the Scrcpy (auto on plug)
-              task.
-
-  Rev157      The watcher retries a launch that never produced a window and
-              never reopens one the owner closed by hand. Polling is one second,
-              because adb usb makes the device absent for about 650 ms, which a
-              two second poll can miss. Verified with a fake adb driving each
-              transition on demand, then against the real phone.
+6. HOW TO START A SESSION
+-------------------------
+  1. Read SESSION-BRIEF, VERIFY, then HANDOVER section 5.
+  2. git log --oneline -5 and git status. Commit anything left over.
+  3. Ask the owner what he wants. Do not pick for him.
+  4. Record the sha, edit by script, run tools\smoke.ps1, read the screen.
+  5. Commit as RevNNN, push, confirm with git show HEAD:<path>.
+  6. Append to docs/JOURNAL.md. Rebuild MasterSheet.html if the UI changed.
 
 ================================================================================
 END

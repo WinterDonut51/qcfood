@@ -1,0 +1,280 @@
+{
+  "_readme": "Source for MasterSheet.html. Each screen: id, file (capture name in tools/mastersheet-shots), section, title, how (how a person gets there), steps (how tools/mastersheet.ps1 -Capture drives the phone), tabs (true adds the tab bar spots), spots. A spot is [number, kind, x1, y1, x2, y2, name, what it does, goes-to screen id or empty]. Coordinates are phone pixels, 1080 x 2340, read from uiautomator. Kinds: btn, field, toggle, area, info, hold.",
+  "tabs": [
+    ["T1", "btn", 0, 2028, 270, 2196, "Entry tab", "Today's food log.", "E1"],
+    ["T2", "btn", 270, 2028, 540, 2196, "Library tab", "Ingredients and recipes.", "L1"],
+    ["T3", "btn", 540, 2028, 810, 2196, "History tab", "Charts of the last seven days.", "H1"],
+    ["T4", "btn", 810, 2028, 1080, 2196, "Profile tab", "Targets and settings.", "P1"]
+  ],
+  "screens": [
+    {
+      "id": "E1", "file": "01-entry", "section": "Entry", "title": "Entry - today",
+      "how": "Open the app, or tap the Entry tab.",
+      "steps": "restart", "tabs": true,
+      "spots": [
+        [1, "btn", 51, 143, 429, 248, "Day title", "Today / Yesterday / weekday. Tap to open the calendar.", "E5"],
+        [2, "btn", 10, 255, 122, 367, "Previous day", "Go back one day.", "E2"],
+        [3, "btn", 123, 276, 435, 337, "Date line", "Tap to open the calendar. Swipe left or right to change day.", "E5"],
+        [4, "btn", 435, 255, 547, 367, "Next day", "Go forward one day. Future days are allowed.", ""],
+        [5, "toggle", 553, 150, 1052, 262, "Energy bar", "kJ eaten against target. Tap to list every food by energy, highest first.", "E6"],
+        [6, "toggle", 553, 262, 1052, 368, "Protein bar", "Protein eaten against target. Tap to list every food by protein.", ""],
+        [7, "btn", 48, 371, 1032, 556, "Breakfast card", "Tap the title or + to add food to Breakfast on this day.", "L1"],
+        [8, "btn", 48, 586, 1032, 771, "Lunch card", "Add food to Lunch.", "L1"],
+        [9, "btn", 48, 801, 1032, 986, "Dinner card", "Add food to Dinner.", "L1"],
+        [10, "hold", 852, 1806, 1026, 1980, "Assistant button", "Grey until AI integration exists (on hold). Shows a notice.", "A1"]
+      ]
+    },
+    {
+      "id": "E2", "file": "02-entry-pastday", "section": "Entry", "title": "Entry - a past day with food",
+      "how": "On Entry, tap Previous day.",
+      "steps": "restart;tap:65,310", "tabs": true,
+      "spots": [
+        [1, "btn", 437, 145, 545, 253, "Reset cross", "Shown when not on today or a sort is on. Clears the sort first, then returns to today.", "E1"],
+        [2, "btn", 350, 420, 416, 486, "Card +", "Add food to this meal on THIS day.", "L1"],
+        [3, "info", 575, 425, 987, 482, "Meal totals", "kJ and protein for this meal.", ""],
+        [4, "btn", 96, 545, 156, 635, "Row +", "Copy this entry to TODAY. Opens the add sheet pre-filled.", "L5"],
+        [5, "btn", 165, 515, 1000, 665, "Grouped row", "Same food eaten several times, total weight shown. Tap to pick one entry.", "E4"],
+        [6, "info", 708, 555, 797, 624, "Count badge", "How many entries are grouped, e.g. x4.", ""],
+        [7, "btn", 165, 990, 1000, 1135, "Single row", "Tap to edit or delete this entry.", "E3"],
+        [8, "area", 48, 1216, 1032, 1990, "Lunch card", "Rows for Lunch. Dinner continues below when scrolled.", ""]
+      ]
+    },
+    {
+      "id": "E3", "file": "03-entry-edit-sheet", "section": "Entry", "title": "Entry - edit entry sheet",
+      "how": "On a day with food, tap a single row.",
+      "steps": "restart;tap:65,310;tap:500,1062", "tabs": true,
+      "spots": [
+        [1, "info", 93, 139, 987, 354, "Food and rate", "Which food, and its kJ per 100 g.", ""],
+        [2, "field", 729, 378, 987, 510, "Amount per serving", "Grams or ml in one serving.", ""],
+        [3, "field", 729, 513, 987, 645, "Servings", "How many servings.", ""],
+        [4, "toggle", 93, 765, 987, 880, "Meal", "Move the entry to Breakfast, Lunch or Dinner.", ""],
+        [5, "info", 93, 903, 987, 1028, "Live totals", "Energy, protein, fat, carbs for what is typed.", ""],
+        [6, "btn", 93, 1061, 516, 1193, "Delete", "Remove this entry (asks first).", "E2"],
+        [7, "btn", 564, 1052, 987, 1202, "Save changes", "Save and close.", "E2"]
+      ]
+    },
+    {
+      "id": "E4", "file": "04-entry-group-picker", "section": "Entry", "title": "Entry - grouped row picker",
+      "how": "On a day with food, tap a row with a count badge (x4).",
+      "steps": "restart;tap:65,310;tap:500,590", "tabs": false,
+      "spots": [
+        [1, "info", 147, 724, 933, 872, "Title", "Food name and how many entries.", ""],
+        [2, "btn", 75, 896, 1005, 1472, "Entry list", "One line per entry: time, amount, kJ. Tap one to edit it.", "E3"],
+        [3, "btn", 450, 1478, 738, 1622, "Delete all", "Remove every entry in the group (asks first).", "E2"],
+        [4, "btn", 762, 1478, 981, 1622, "Cancel", "Close the picker.", "E2"]
+      ]
+    },
+    {
+      "id": "E5", "file": "05-entry-calendar", "section": "Entry", "title": "Entry - calendar",
+      "how": "On Entry, tap the day title or the date line.",
+      "steps": "restart;tap:65,310;tap:280,306", "tabs": true,
+      "spots": [
+        [1, "btn", 105, 440, 225, 545, "Previous month", "Show the month before.", ""],
+        [2, "info", 225, 456, 855, 530, "Month", "The month shown.", ""],
+        [3, "btn", 855, 440, 975, 545, "Next month", "Show the month after.", ""],
+        [4, "btn", 105, 577, 975, 1500, "Day grid", "Tap a day to open it. Green ring = under kJ target, red cross = over, arm = protein target met.", "E2"],
+        [5, "btn", 105, 1567, 516, 1699, "Today", "Jump to today.", "E1"],
+        [6, "btn", 564, 1567, 975, 1699, "Close", "Close the calendar.", "E2"]
+      ]
+    },
+    {
+      "id": "E6", "file": "06-entry-sorted-energy", "section": "Entry", "title": "Entry - sorted by energy",
+      "how": "On Entry, tap the energy bar. Tap the protein bar to sort by protein instead.",
+      "steps": "restart;tap:65,310;tap:800,215", "tabs": true,
+      "spots": [
+        [1, "btn", 437, 145, 545, 253, "Reset cross", "Turns the sort off and goes back to meals.", "E2"],
+        [2, "toggle", 553, 150, 1052, 262, "Energy bar", "The sort in force.", ""],
+        [3, "toggle", 553, 262, 1052, 368, "Protein bar", "Switch the sort to protein (rows show grams).", ""],
+        [4, "area", 48, 371, 1032, 1990, "Merged list", "Every food from every meal, highest first. No add + while sorted.", ""]
+      ]
+    },
+    {
+      "id": "L1", "file": "10-library-ingredients", "section": "Library", "title": "Library - ingredients",
+      "how": "Tap the Library tab, then Ingredients.",
+      "steps": "restart;text:Library;text:Ingredients", "tabs": true,
+      "spots": [
+        [1, "toggle", 48, 133, 654, 247, "Ingredients / Recipes", "Switch between the two lists.", "L2"],
+        [2, "btn", 672, 136, 780, 244, "Pencil", "Manage location labels.", "L8"],
+        [3, "btn", 798, 136, 906, 244, "+", "New ingredient.", "L7"],
+        [4, "btn", 924, 136, 1032, 244, "Search", "Search ingredients and recipes.", "L4"],
+        [5, "toggle", 48, 265, 1032, 469, "Label chips", "Filter the list by where food is kept. Tap again to clear.", ""],
+        [6, "btn", 60, 700, 1020, 855, "Ingredient row", "Tap any ingredient to log it.", "L5"],
+        [7, "area", 48, 520, 1032, 1990, "Ingredient list", "Every ingredient, with brand, serving and kJ.", ""]
+      ]
+    },
+    {
+      "id": "L2", "file": "10b-library-recipes", "section": "Library", "title": "Library - recipes",
+      "how": "On Library, tap Recipes.",
+      "steps": "restart;text:Library;text:Recipes", "tabs": true,
+      "spots": [
+        [1, "toggle", 48, 133, 654, 247, "Ingredients / Recipes", "Switch between the two lists.", "L1"],
+        [2, "btn", 672, 136, 780, 244, "Pencil", "Manage location labels.", "L8"],
+        [3, "btn", 798, 136, 906, 244, "+", "New recipe.", "R1"],
+        [4, "btn", 924, 136, 1032, 244, "Search", "Search ingredients and recipes.", "L4"],
+        [5, "btn", 48, 265, 1032, 574, "Recipe card", "Open the recipe.", "L3"]
+      ]
+    },
+    {
+      "id": "L3", "file": "11-library-recipe-detail", "section": "Library", "title": "Library - recipe detail sheet",
+      "how": "On Recipes, tap a recipe.",
+      "steps": "restart;text:Library;text:Recipes;tap:500,420", "tabs": true,
+      "spots": [
+        [1, "btn", 291, 158, 981, 232, "Recipe name", "Tap to edit the recipe.", "R1"],
+        [2, "info", 99, 334, 981, 602, "Method", "The recipe description.", ""],
+        [3, "btn", 99, 740, 981, 1000, "Ingredient tiles", "Tap one to log just that ingredient.", "L5"],
+        [4, "btn", 537, 1199, 981, 1349, "Make Recipe", "Logs every ingredient as its own row. Recipe workflow is on hold.", "E1"],
+        [5, "btn", 537, 1379, 981, 1511, "Delete this recipe", "Remove the recipe (asks first).", "L2"]
+      ]
+    },
+    {
+      "id": "L4", "file": "12-library-search", "section": "Library", "title": "Library - search",
+      "how": "On Library, tap the magnifier.",
+      "steps": "restart;text:Library;text:Ingredients;tap:975,190", "tabs": false,
+      "spots": [
+        [1, "field", 48, 133, 1032, 274, "Search box", "Type to search. Results group into Recipes and Ingredients; tap one to open it. Back closes.", "L1"],
+        [2, "info", 0, 1340, 1080, 2340, "Keyboard", "The phone keyboard, not part of the app.", ""]
+      ]
+    },
+    {
+      "id": "L5", "file": "13-library-log-sheet", "section": "Library", "title": "Library - add (log) sheet",
+      "how": "On Ingredients, tap an ingredient. A row + on Entry opens it too.",
+      "steps": "restart;text:Library;text:Ingredients;text:Finest Mashing Potatoes", "tabs": true,
+      "spots": [
+        [1, "info", 93, 148, 861, 356, "Food and rate", "Food, brand, kJ and protein per 100 g.", ""],
+        [2, "btn", 900, 215, 972, 289, "Pencil", "Edit this ingredient.", "L6"],
+        [3, "field", 315, 382, 987, 514, "Amount", "Grams or ml.", ""],
+        [4, "field", 315, 519, 987, 651, "Servings", "How many.", ""],
+        [5, "toggle", 774, 705, 984, 801, "Unit g / ml", "Weigh in grams or millilitres.", ""],
+        [6, "info", 93, 840, 987, 1046, "Live totals", "What this amount adds, and which meal it goes to.", ""],
+        [7, "toggle", 324, 1079, 978, 1175, "Meal", "Breakfast, Lunch or Dinner.", ""],
+        [8, "btn", 93, 1229, 516, 1361, "Cancel", "Close without logging.", "L1"],
+        [9, "btn", 564, 1220, 987, 1370, "Add", "Log it and go to Entry.", "E1"]
+      ]
+    },
+    {
+      "id": "L6", "file": "14-library-ingredient-edit", "section": "Library", "title": "Library - edit ingredient form",
+      "how": "On the add sheet, tap the pencil.",
+      "steps": "restart;text:Library;text:Ingredients;text:Finest Mashing Potatoes;tap:936,252", "tabs": true,
+      "spots": [
+        [1, "field", 315, 228, 987, 495, "Name and brand", "Ingredient name and brand.", ""],
+        [2, "field", 537, 534, 747, 666, "Serving size", "Default serving.", ""],
+        [3, "toggle", 774, 552, 984, 648, "Unit g / ml", "Grams or millilitres.", ""],
+        [4, "field", 477, 794, 987, 1373, "Nutrition table", "Per serving and per 100. Typing one column fills the other.", ""],
+        [5, "field", 129, 1427, 951, 1559, "Cook Correction", "Weight factor when cooked.", ""],
+        [6, "toggle", 129, 1601, 913, 1817, "Location labels", "Where the food is kept. Delete and Save are further down.", ""]
+      ]
+    },
+    {
+      "id": "L7", "file": "15-library-new-ingredient", "section": "Library", "title": "Library - new ingredient form",
+      "how": "On Ingredients, tap +.",
+      "steps": "restart;text:Library;text:Ingredients;tap:852,190", "tabs": true,
+      "spots": [
+        [1, "field", 315, 228, 987, 495, "Name and brand", "Required name, optional brand.", ""],
+        [2, "field", 537, 534, 984, 666, "Serving size and unit", "Default serving, g or ml.", ""],
+        [3, "field", 477, 794, 987, 1373, "Nutrition table", "From the packet label.", ""],
+        [4, "field", 129, 1427, 951, 1559, "Cook Correction", "Leave 1 for raw food.", ""],
+        [5, "toggle", 129, 1601, 913, 1817, "Location labels", "Where it is kept. Save is further down.", ""]
+      ]
+    },
+    {
+      "id": "L8", "file": "16-library-labels", "section": "Library", "title": "Library - location labels",
+      "how": "On Library, tap the pencil.",
+      "steps": "restart;text:Library;tap:726,190", "tabs": true,
+      "spots": [
+        [1, "field", 99, 394, 855, 526, "New label name", "Type a name.", ""],
+        [2, "btn", 885, 400, 976, 520, "+", "Add the label.", ""],
+        [3, "info", 120, 570, 930, 720, "Bag", "The protected fallback label. Rename only.", ""],
+        [4, "btn", 735, 799, 813, 877, "Rename", "Rename a label.", ""],
+        [5, "btn", 846, 790, 943, 886, "Delete", "Delete a label (asks first).", ""],
+        [6, "area", 120, 760, 930, 1890, "Label list", "One row per label with its ingredient count.", ""]
+      ]
+    },
+    {
+      "id": "R1", "file": "17-recipe-editor", "section": "Library", "title": "Recipe editor",
+      "how": "On Recipes tap +, or tap a recipe name in its sheet.",
+      "steps": "restart;text:Library;text:Recipes;tap:852,190;wait:1000", "tabs": true,
+      "spots": [
+        [1, "btn", 0, 103, 168, 271, "Back", "Leave without saving.", "L2"],
+        [2, "field", 48, 373, 1032, 505, "Name", "Recipe name.", ""],
+        [3, "field", 48, 601, 1032, 871, "Method", "How it is made.", ""],
+        [4, "btn", 940, 905, 1032, 1010, "+ ingredient", "Pick an ingredient and its grams.", ""],
+        [5, "info", 48, 1140, 1032, 1320, "Totals", "Energy, protein, fat, carbs for the recipe.", ""],
+        [6, "btn", 564, 1836, 1032, 1986, "Save recipe", "Save and go back.", "L2"]
+      ]
+    },
+    {
+      "id": "H1", "file": "20-history", "section": "History", "title": "History - last 7 days",
+      "how": "Tap the History tab.",
+      "steps": "restart;text:History;wait:1500", "tabs": true,
+      "spots": [
+        [1, "btn", 95, 180, 185, 305, "Previous range", "Move the seven days back. A next arrow appears once you have moved back.", ""],
+        [2, "btn", 225, 178, 855, 308, "Range title", "Tap to open the calendar.", "H2"],
+        [3, "area", 48, 390, 1032, 1020, "Energy chart", "Drag sideways to move a day at a time. Tap a bar to select it, tap its bubble to open that day.", "E2"],
+        [4, "area", 48, 1030, 1032, 1660, "Protein chart", "Same gestures as the energy chart.", ""],
+        [5, "area", 48, 1670, 1032, 2028, "Fat chart", "Carbs is below; scroll down.", "H3"]
+      ]
+    },
+    {
+      "id": "H2", "file": "21-history-calendar", "section": "History", "title": "History - calendar",
+      "how": "On History, tap the range title.",
+      "steps": "restart;text:History;wait:1200;tap:540,213", "tabs": true,
+      "spots": [
+        [1, "btn", 105, 350, 225, 460, "Previous month", "Show the month before.", ""],
+        [2, "btn", 855, 350, 975, 460, "Next month", "Show the month after.", ""],
+        [3, "btn", 105, 488, 975, 1600, "Day grid", "Tap a day to end the seven days there. Same marks as the Entry calendar.", "H1"],
+        [4, "btn", 105, 1655, 516, 1787, "Today", "Back to the latest seven days.", "H1"],
+        [5, "btn", 564, 1655, 975, 1787, "Close", "Close the calendar.", "H1"]
+      ]
+    },
+    {
+      "id": "H3", "file": "22-history-middle", "section": "History", "title": "History - scrolled down",
+      "how": "On History, scroll down.",
+      "steps": "restart;text:History;wait:1200;swipe:540,1800,540,700;wait:600", "tabs": true,
+      "spots": [
+        [1, "area", 48, 90, 1032, 720, "Protein chart", "Protein per day against target.", ""],
+        [2, "area", 48, 730, 1032, 1360, "Fat chart", "Fat per day against target.", ""],
+        [3, "area", 48, 1370, 1032, 2000, "Carbs chart", "Carbs per day against target.", ""]
+      ]
+    },
+    {
+      "id": "P1", "file": "30-profile", "section": "Profile", "title": "Profile - targets and meal windows",
+      "how": "Tap the Profile tab.",
+      "steps": "restart;text:Profile", "tabs": true,
+      "spots": [
+        [1, "field", 651, 498, 981, 1116, "Daily targets", "Energy, protein, fat, carbs. Saves automatically from today onward.", ""],
+        [2, "field", 561, 1506, 981, 1638, "Week starts on", "First day of the week in the calendars.", ""],
+        [3, "field", 561, 1668, 981, 1962, "Meal windows", "When breakfast and lunch end. Sets the default meal.", ""]
+      ]
+    },
+    {
+      "id": "P2", "file": "31-profile-bottom", "section": "Profile", "title": "Profile - scrolled to the bottom",
+      "how": "On Profile, scroll to the bottom.",
+      "steps": "restart;text:Profile;swipe:540,1700,540,400;swipe:540,1700,540,400;swipe:540,1700,540,400", "tabs": true,
+      "spots": [
+        [1, "btn", 537, 537, 981, 669, "Data Delete", "Remove the sample history (asks first).", ""],
+        [2, "hold", 60, 780, 1020, 1050, "AI connection", "Placeholder card. AI integration is on hold.", ""],
+        [3, "hold", 60, 1130, 1020, 1400, "Backup & restore", "Placeholder card. Not started.", ""],
+        [4, "btn", 537, 1731, 981, 1881, "Open icon gallery", "Every control and icon in the app.", "G1"]
+      ]
+    },
+    {
+      "id": "A1", "file": "40-assistant", "section": "Other", "title": "Assistant notice",
+      "how": "On Entry, tap the grey Assistant button.",
+      "steps": "restart;tap:939,1893", "tabs": false,
+      "spots": [
+        [1, "hold", 50, 900, 1030, 1240, "Notice", "Says the Assistant ships later. AI integration is on hold.", ""],
+        [2, "btn", 789, 1243, 981, 1387, "OK", "Close.", "E1"]
+      ]
+    },
+    {
+      "id": "G1", "file": "50-icon-gallery", "section": "Other", "title": "Icon gallery",
+      "how": "Profile, scroll to the bottom, Open icon gallery.",
+      "steps": "restart;text:Profile;swipe:540,1700,540,400;swipe:540,1700,540,400;swipe:540,1700,540,400;text:Open icon gallery;wait:1500", "tabs": true,
+      "spots": [
+        [1, "btn", 50, 133, 140, 235, "Back", "Return to Profile.", "P2"],
+        [2, "area", 60, 280, 1020, 1240, "Icons", "Numbered icons 601 to 607 and where they are used.", ""],
+        [3, "area", 60, 1270, 1020, 2028, "Buttons", "Numbered controls 001 onward. Tapping a sample goes to where it lives.", ""]
+      ]
+    }
+  ]
+}
