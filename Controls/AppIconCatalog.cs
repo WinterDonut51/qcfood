@@ -1,0 +1,70 @@
+namespace QCFood.Controls;
+
+/// <summary>
+/// The app icons (601-656, plus 657 Snacks) as path data on a 24 x 24 grid, drawn as 1.8 dp
+/// round strokes by AppIconView. Colour is a fixed nutrient colour, or null for the ink /
+/// main colour chosen by the caller. Generated from AppMap.html by tools/gen/gen-app-icons.ps1.
+/// </summary>
+public static partial class AppIcons
+{
+    public static readonly AppIcon[] All =
+    {
+        new(601, "Today", "M 4 5 a 2 2 0 0 1 2 -2 h 12 v 18 H 6 a 2 2 0 0 1 -2 -2 z M 4 17 a 2 2 0 0 1 2 -2 h 12 M 13 3 v 7 l 2 -1.5 L 17 10 V 3", null, false),
+        new(602, "Library", "M 5 4 H 7 A 1 1 0 0 1 8 5 V 18 A 1 1 0 0 1 7 19 H 5 A 1 1 0 0 1 4 18 V 5 A 1 1 0 0 1 5 4 Z M 10 6 H 12 A 1 1 0 0 1 13 7 V 18 A 1 1 0 0 1 12 19 H 10 A 1 1 0 0 1 9 18 V 7 A 1 1 0 0 1 10 6 Z m 14.5 6.5 l 3.8 -1 l 3.2 12.4 l -3.8 1 z M 2 21 h 20", null, false),
+        new(603, "Create", "M 3 12 A 9 9 0 1 0 21 12 A 9 9 0 1 0 3 12 Z M 12 8 v 8 M 8 12 h 8", null, false),
+        new(604, "History", "M 5 20 V 12 M 12 20 V 5 M 19 20 v -9 M 3 21 h 18", null, false),
+        new(605, "Profile", "M 2.5 12 A 9.5 9.5 0 1 0 21.5 12 A 9.5 9.5 0 1 0 2.5 12 Z M 8.8 10 A 3.2 3.2 0 1 0 15.2 10 A 3.2 3.2 0 1 0 8.8 10 Z M 6 18.4 c 1.3 -2.3 3.5 -3.4 6 -3.4 s 4.7 1.1 6 3.4", null, false),
+        new(606, "Back", "M 19 12 H 5 M 11 6 l -6 6 l 6 6", null, false),
+        new(607, "Close", "M 6 6 l 12 12 M 18 6 L 6 18", null, false),
+        new(608, "Chevron left", "m 15 6 l -6 6 l 6 6", null, false),
+        new(609, "Chevron right", "m 9 6 l 6 6 l -6 6", null, false),
+        new(610, "Chevron down", "m 6 9 l 6 6 l 6 -6", null, false),
+        new(611, "More", "M 3.8 12 A 1.2 1.2 0 1 0 6.2 12 A 1.2 1.2 0 1 0 3.8 12 Z M 10.8 12 A 1.2 1.2 0 1 0 13.2 12 A 1.2 1.2 0 1 0 10.8 12 Z M 17.8 12 A 1.2 1.2 0 1 0 20.2 12 A 1.2 1.2 0 1 0 17.8 12 Z", null, false),
+        new(612, "Search", "M 4.5 11 A 6.5 6.5 0 1 0 17.5 11 A 6.5 6.5 0 1 0 4.5 11 Z m 16 16 l 4.5 4.5", null, false),
+        new(613, "Add", "M 12 5 v 14 M 5 12 h 14", null, false),
+        new(614, "Minus", "M 5 12 h 14", null, false),
+        new(615, "Edit", "M 4 20 h 4 L 19 9 l -4 -4 L 4 16 z m 13.5 6.5 l 4 4", null, false),
+        new(616, "Delete", "M 4 7 h 16 M 9 7 V 4 h 6 v 3 M 6 7 l 1 13 h 10 l 1 -13 M 10 11 v 6 M 14 11 v 6", null, false),
+        new(617, "Undo", "M 9 14 L 4 9 l 5 -5 M 4 9 h 10 a 6 6 0 0 1 0 12 h -3", null, false),
+        new(618, "Done", "m 5 12.5 l 4.5 4.5 L 19 7.5", null, false),
+        new(619, "Copy to today", "M 10 8 H 18 A 2 2 0 0 1 20 10 V 19 A 2 2 0 0 1 18 21 H 10 A 2 2 0 0 1 8 19 V 10 A 2 2 0 0 1 10 8 Z M 16 8 V 5 a 2 2 0 0 0 -2 -2 H 6 a 2 2 0 0 0 -2 2 v 10 a 2 2 0 0 0 2 2 h 2 M 11 14.5 h 6 M 14.5 12 l 2.5 2.5 l -2.5 2.5", null, false),
+        new(620, "Calendar", "M 6 5 H 18 A 2.5 2.5 0 0 1 20.5 7.5 V 18 A 2.5 2.5 0 0 1 18 20.5 H 6 A 2.5 2.5 0 0 1 3.5 18 V 7.5 A 2.5 2.5 0 0 1 6 5 Z M 3.5 10 h 17 M 8 3 v 4 M 16 3 v 4", null, false),
+        new(621, "Sort", "M 8 20 V 4 M 4 8 l 4 -4 l 4 4 M 16 4 v 16 M 12 16 l 4 4 l 4 -4", null, false),
+        new(622, "Label", "M 3 12 V 4 h 8 l 10 10 l -8 8 z M 6 8.5 A 1.5 1.5 0 1 0 9 8.5 A 1.5 1.5 0 1 0 6 8.5 Z", null, false),
+        new(623, "Reset", "M 3 12 A 9 9 0 1 0 21 12 A 9 9 0 1 0 3 12 Z m 9 9 l 6 6 M 15 9 l -6 6", null, false),
+        new(624, "Share in", "M 4 14 v 5 a 2 2 0 0 0 2 2 h 12 a 2 2 0 0 0 2 -2 v -5 M 12 3 v 12 M 7.5 10.5 L 12 15 l 4.5 -4.5", null, false),
+        new(625, "Ingredient", "M 12 7.5 c -1.5 -1 -4.5 -1.5 -6 .5 c -2 2.6 -.5 8 1.5 10.5 c 1.4 1.7 3 1.5 4.5 .8 c 1.5 .7 3.1 .9 4.5 -.8 c 2 -2.5 3.5 -7.9 1.5 -10.5 c -1.5 -2 -4.5 -1.5 -6 -.5 z M 12 7.5 c 0 -2 .8 -3.5 2.5 -4.5", null, false),
+        new(626, "Recipe", "M 7 14.5 c -2.5 0 -4 -1.8 -4 -4 a 4 4 0 0 1 5.2 -3.8 A 4.5 4.5 0 0 1 16 6.7 A 4 4 0 1 1 17 14.5 M 7 13 v 7 h 10 v -7 M 7 17 h 10", null, false),
+        new(627, "Log food", "M 3 11 h 18 a 9 9 0 0 1 -18 0 z M 14 11 L 19 3", null, false),
+        new(628, "Breakfast", "M 4 9 h 12 v 5 a 5 5 0 0 1 -5 5 H 9 a 5 5 0 0 1 -5 -5 z M 16 10 h 1.5 a 2.5 2.5 0 0 1 0 5 H 16 M 8 3 c -.7 1 .7 2 0 3 M 12 3 c -.7 1 .7 2 0 3", null, false),
+        new(629, "Lunch", "M 8 12 A 4 4 0 1 0 16 12 A 4 4 0 1 0 8 12 Z M 12 2.5 v 2.5 M 12 19 v 2.5 M 2.5 12 H 5 M 19 12 h 2.5 M 5.3 5.3 l 1.8 1.8 M 16.9 16.9 l 1.8 1.8 M 5.3 18.7 l 1.8 -1.8 M 16.9 7.1 l 1.8 -1.8", null, false),
+        new(630, "Dinner", "M 20 14.5 A 8.5 8.5 0 1 1 9.5 4 a 7 7 0 0 0 10.5 10.5 z", null, false),
+        new(631, "Raw", "M 5 19 c 0 -8 5 -14 15 -15 c 0 10 -6 15 -14 15 z M 5 19 L 13 11", null, false),
+        new(632, "Cooked", "M 12 21 c -4 0 -6.5 -2.7 -6.5 -6.2 c 0 -4 3.5 -6 4 -10.3 c 3 1.8 4.5 4.3 4.5 7 c 1 -.6 1.6 -1.7 1.8 -3 c 1.7 1.6 2.7 3.8 2.7 6.3 c 0 3.5 -2.5 6.2 -6.5 6.2 z", null, false),
+        new(633, "Weight", "M 5 21 h 14 l -1.5 -11 h -11 z M 9 6 A 3 3 0 1 0 15 6 A 3 3 0 1 0 9 6 Z M 12 14 v 3", null, false),
+        new(634, "Serves", "M 6 12 A 6 6 0 1 0 18 12 A 6 6 0 1 0 6 12 Z M 9 12 A 3 3 0 1 0 15 12 A 3 3 0 1 0 9 12 Z M 3 4 v 6 a 1.5 1.5 0 0 0 1.5 1.5 V 20 M 4.5 4 v 4 M 21 4 c -1.5 1 -2 3 -2 6 h 2 v 10", null, false),
+        new(635, "Nutrition label", "M 7 3 H 17 A 2 2 0 0 1 19 5 V 19 A 2 2 0 0 1 17 21 H 7 A 2 2 0 0 1 5 19 V 5 A 2 2 0 0 1 7 3 Z M 8 7 h 8 M 8 10.5 h 8 M 8 13.5 h 8 M 8 16.5 h 5 M 12 10.5 v 6", null, false),
+        new(636, "Rating", "m 12 3 l 2.8 5.7 l 6.2 .9 l -4.5 4.4 l 1 6.2 L 12 17.3 l -5.5 2.9 l 1 -6.2 L 3 9.6 l 6.2 -.9 z", null, false),
+        new(637, "Camera", "M 3 8 a 2 2 0 0 1 2 -2 h 2.5 L 9 4 h 6 l 1.5 2 H 19 a 2 2 0 0 1 2 2 v 10 a 2 2 0 0 1 -2 2 H 5 a 2 2 0 0 1 -2 -2 z M 8 13 A 4 4 0 1 0 16 13 A 4 4 0 1 0 8 13 Z", null, false),
+        new(638, "Gallery", "M 5.5 4 H 18.5 A 2.5 2.5 0 0 1 21 6.5 V 17.5 A 2.5 2.5 0 0 1 18.5 20 H 5.5 A 2.5 2.5 0 0 1 3 17.5 V 6.5 A 2.5 2.5 0 0 1 5.5 4 Z M 14.2 9 A 1.8 1.8 0 1 0 17.8 9 A 1.8 1.8 0 1 0 14.2 9 Z m 3 18 l 6 -6 l 5 5 l 2 -2 l 5 4", null, false),
+        new(639, "Link", "M 10 14 a 4 4 0 0 0 5.7 0 l 3.5 -3.5 a 4 4 0 0 0 -5.7 -5.7 l -1 1 M 14 10 a 4 4 0 0 0 -5.7 0 l -3.5 3.5 a 4 4 0 0 0 5.7 5.7 l 1 -1", null, false),
+        new(640, "Website", "M 3 12 A 9 9 0 1 0 21 12 A 9 9 0 1 0 3 12 Z M 3 12 h 18 M 12 3 c 2.5 2.5 3.5 5.5 3.5 9 s -1 6.5 -3.5 9 c -2.5 -2.5 -3.5 -5.5 -3.5 -9 s 1 -6.5 3.5 -9 z", null, false),
+        new(641, "Video", "M 7 4 H 17 A 4 4 0 0 1 21 8 V 16 A 4 4 0 0 1 17 20 H 7 A 4 4 0 0 1 3 16 V 8 A 4 4 0 0 1 7 4 Z m 10 9 l 5 3 l -5 3 z", null, false),
+        new(642, "Energy", "M 13 3 L 5 13.5 h 6 L 10 21 l 8 -10.5 h -6 z", "#FA7E1E", false),
+        new(643, "Protein", "M 15.5 3.5 a 5 5 0 0 1 0 7 l -4 4 l -3 -3 l 4 -4 a 5 5 0 0 1 3 -4 z m 8.5 11.5 l -3 3 a 1.8 1.8 0 1 0 1 3 a 1.8 1.8 0 1 0 3 1 l 3 -3", "#D62976", false),
+        new(644, "Fat", "M 12 3 c 3.5 4.5 6 7.7 6 11 a 6 6 0 0 1 -12 0 c 0 -3.3 2.5 -6.5 6 -11 z", "#E8A317", false),
+        new(645, "Carbs", "M 12 21 V 8 M 12 8 c -2 -.5 -3 -2 -3 -4 c 2 .5 3 2 3 4 z m 0 0 c 2 -.5 3 -2 3 -4 c -2 .5 -3 2 -3 4 z M 12 12.5 c -2 -.5 -3 -2 -3 -4 c 2 .5 3 2 3 4 z m 0 0 c 2 -.5 3 -2 3 -4 c -2 .5 -3 2 -3 4 z M 12 17 c -2 -.5 -3 -2 -3 -4 c 2 .5 3 2 3 4 z m 0 0 c 2 -.5 3 -2 3 -4 c -2 .5 -3 2 -3 4 z", "#4F5BD5", false),
+        new(646, "Target", "M 3 12 A 9 9 0 1 0 21 12 A 9 9 0 1 0 3 12 Z M 7 12 A 5 5 0 1 0 17 12 A 5 5 0 1 0 7 12 Z M 11 12 A 1 1 0 1 0 13 12 A 1 1 0 1 0 11 12 Z", null, false),
+        new(647, "Average", "M 10 8 H 14 A 1 1 0 0 1 15 9 V 20 A 1 1 0 0 1 14 21 H 10 A 1 1 0 0 1 9 20 V 9 A 1 1 0 0 1 10 8 Z M 2 12 h 2.5 M 7 12 h 2.5 M 14.5 12 H 17 M 19.5 12 H 22", null, false),
+        new(648, "Fibre", "M 12 21 V 5 M 12 13 c -4 0 -6 -2.5 -6 -6 c 4 0 6 2.5 6 6 z M 12 10 c 3.5 0 5.5 -2 5.5 -5.5 c -3.5 0 -5.5 2 -5.5 5.5 z", null, false),
+        new(649, "Under limit", "M 3 12 A 9 9 0 1 0 21 12 A 9 9 0 1 0 3 12 Z m 8 12.3 l 2.8 2.8 L 16.5 9.5", "#12B76A", false),
+        new(650, "Over limit", "M 3 12 A 9 9 0 1 0 21 12 A 9 9 0 1 0 3 12 Z m 9 9 l 6 6 M 15 9 l -6 6", "#E5484D", false),
+        new(651, "Good day", "m 12 3 l 2.8 5.7 l 6.2 .9 l -4.5 4.4 l 1 6.2 L 12 17.3 l -5.5 2.9 l 1 -6.2 L 3 9.6 l 6.2 -.9 z", "#D62976", true),
+        new(652, "Meal windows", "M 3 12 A 9 9 0 1 0 21 12 A 9 9 0 1 0 3 12 Z M 12 7 v 5 l 3.5 2", null, false),
+        new(653, "Settings", "M 9 12 A 3 3 0 1 0 15 12 A 3 3 0 1 0 9 12 Z M 5.5 12 A 6.5 6.5 0 1 0 18.5 12 A 6.5 6.5 0 1 0 5.5 12 Z M 12 2.5 v 3 M 12 18.5 v 3 M 2.5 12 h 3 M 18.5 12 h 3 M 5.3 5.3 l 2.1 2.1 M 16.6 16.6 l 2.1 2.1 M 5.3 18.7 l 2.1 -2.1 M 16.6 7.4 l 2.1 -2.1", null, false),
+        new(654, "Data", "M 4.5 5.5 A 7.5 2.5 0 1 0 19.5 5.5 A 7.5 2.5 0 1 0 4.5 5.5 Z M 4.5 5.5 v 13 c 0 1.4 3.4 2.5 7.5 2.5 s 7.5 -1.1 7.5 -2.5 v -13 M 4.5 12 c 0 1.4 3.4 2.5 7.5 2.5 s 7.5 -1.1 7.5 -2.5", null, false),
+        new(655, "Info", "M 3 12 A 9 9 0 1 0 21 12 A 9 9 0 1 0 3 12 Z M 12 11 v 6 M 12 7.5 v .5", null, false),
+        new(656, "Assistant", "M 10 3 c .6 3.6 2.4 5.4 6 6 c -3.6 .6 -5.4 2.4 -6 6 c -.6 -3.6 -2.4 -5.4 -6 -6 c 3.6 -.6 5.4 -2.4 6 -6 z M 18 14 c .3 1.8 1.2 2.7 3 3 c -1.8 .3 -2.7 1.2 -3 3 c -.3 -1.8 -1.2 -2.7 -3 -3 c 1.8 -.3 2.7 -1.2 3 -3 z", null, false),
+        new(657, "Snacks", "M 19.73 9.93 A 8 8 0 1 1 13.39 4.12 A 2.6 2.6 0 0 0 16.6 7.4 A 2.6 2.6 0 0 0 19.73 9.93 Z M 8.1 10.5 A .9 .9 0 1 0 9.9 10.5 A .9 .9 0 1 0 8.1 10.5 Z M 12.1 15 A .9 .9 0 1 0 13.9 15 A .9 .9 0 1 0 12.1 15 Z M 14.6 11 A .9 .9 0 1 0 16.4 11 A .9 .9 0 1 0 14.6 11 Z", null, false),
+    };
+}

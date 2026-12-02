@@ -76,12 +76,67 @@ public partial class EntryPage
 
             if (source.Count == 0) return;
 
+            var added = new List<FoodLogEntry>();
             foreach (var entry in source)
-                await QCFood.Data.QcDatabase.Instance.Connection.InsertAsync(CopyOf(entry, day));
+            {
+                var copy = CopyOf(entry, day);
+                await QCFood.Data.QcDatabase.Instance.Connection.InsertAsync(copy);
+                added.Add(copy);
+            }
 
+            QCFood.Services.DataStore.Invalidate();
             _dayCache.Remove(day);
             await RefreshAsync();
-            ShowToast($"Copied {source.Count} from yesterday's {section.Meal.ToString().ToLowerInvariant()}");
+            _tabs.Undo.Show($"Copied {added.Count} item{(added.Count == 1 ? "" : "s")}", () => RemoveEntriesAsync(added, day));
+        }
+        catch (Exception ex)
+        {
+            await DisplayAlertAsync("Could not copy", ex.Message, "OK");
+        }
+    }
+
+    /// <summary>Undo for a copy: removes the rows that were just added.</summary>
+    private async Task RemoveEntriesAsync(IEnumerable<FoodLogEntry> entries, DateTime day)
+    {
+        foreach (var e in entries) await _log.DeleteEntryAsync(e.Id);
+        _dayCache.Remove(day.Date);
+        await RefreshAsync();
+    }
+
+    /// <summary>Undo for a delete: puts the rows back as they were (new ids).</summary>
+    private async Task RestoreEntriesAsync(IEnumerable<FoodLogEntry> entries)
+    {
+        foreach (var e in entries)
+        {
+            e.Id = 0;
+            await QCFood.Data.QcDatabase.Instance.Connection.InsertAsync(e);
+            _dayCache.Remove(e.Timestamp.Date);
+        }
+        QCFood.Services.DataStore.Invalidate();
+        await RefreshAsync();
+    }
+
+    /// <summary>Past day: the inline + copies the row's entries to today, Undo bar "Copied to today".</summary>
+    private async void OnCopyRowTapped(object sender, TappedEventArgs e)
+    {
+        if (sender is not BindableObject { BindingContext: LogRow row } || row.Entries.Count == 0) return;
+
+        try
+        {
+            var today = DateTime.Today;
+            var added = new List<FoodLogEntry>();
+            foreach (var entry in row.Entries)
+            {
+                var copy = CopyOf(entry, today);
+                copy.Timestamp = DateTime.Now;
+                await QCFood.Data.QcDatabase.Instance.Connection.InsertAsync(copy);
+                added.Add(copy);
+            }
+
+            QCFood.Services.DataStore.Invalidate();
+            _dayCache.Remove(today);
+            await RefreshAsync();
+            _tabs.Undo.Show("Copied to today", () => RemoveEntriesAsync(added, today));
         }
         catch (Exception ex)
         {

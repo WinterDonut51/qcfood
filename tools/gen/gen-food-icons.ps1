@@ -6,7 +6,25 @@ $repo = Split-Path (Split-Path $PSScriptRoot -Parent) -Parent
 $html = [IO.File]::ReadAllText("$repo\AppMap.html")
 $inv = [Globalization.CultureInfo]::InvariantCulture
 function N([double]$v) { $v.ToString('0.###', $inv) }
-function Norm([string]$d) { ([regex]::Matches($d, '[A-Za-z]|-?(?:\d*\.\d+|\d+\.?)') | ForEach-Object { $_.Value }) -join ' ' }
+# Tokenises path data and spells out the implicit commands SVG allows but the MAUI path
+# reader does not: extra pairs after a move are line-tos, and a command letter repeats
+# for every further set of numbers ("l 1 2 3 4" -> "l 1 2 l 3 4").
+function Norm([string]$d) {
+    $tok = [regex]::Matches($d, '[A-Za-z]|-?(?:\d*\.\d+|\d+\.?)') | ForEach-Object { $_.Value }
+    $arity = @{ m=2; l=2; h=1; v=1; c=6; s=4; q=4; t=2; a=7; z=0 }
+    $out = New-Object Collections.Generic.List[string]
+    $cmd = ''; $n = 0
+    foreach ($t in $tok) {
+        if ($t -match '^[A-Za-z]$') { $cmd = $t; $n = 0; $out.Add($t); continue }
+        $k = $arity[$cmd.ToLower()]
+        if ($k -gt 0 -and $n -gt 0 -and ($n % $k) -eq 0) {
+            if ($cmd -ceq 'm') { $cmd = 'l' } elseif ($cmd -ceq 'M') { $cmd = 'L' }
+            $out.Add($cmd)
+        }
+        $out.Add($t); $n++
+    }
+    $out -join ' '
+}
 function Attr($el, $n) { $m = [regex]::Match($el, "\s$n=""([^""]*)"""); if ($m.Success) { [double]::Parse($m.Groups[1].Value, $inv) } else { 0 } }
 function Arc2($cx, $cy, $rx, $ry) { "M $(N ($cx-$rx)) $(N $cy) A $(N $rx) $(N $ry) 0 1 0 $(N ($cx+$rx)) $(N $cy) A $(N $rx) $(N $ry) 0 1 0 $(N ($cx-$rx)) $(N $cy) Z" }
 function ToPath([string]$svg) {

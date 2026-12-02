@@ -1,5 +1,6 @@
 using System.ComponentModel;
 using System.Globalization;
+using QCFood.Controls;
 using QCFood.Data;
 using QCFood.Services;
 
@@ -15,12 +16,15 @@ public partial class ProfilePage : ContentPage
     private readonly TargetService _targets = new();
     private readonly LogService _log = new();
 
+    private readonly QCFood.Controls.TabHost _tabs;
+
     private bool _loading;
     private CancellationTokenSource? _rejectCts;
 
     public ProfilePage()
     {
         InitializeComponent();
+        _tabs = TabHost.Attach(this, "profile");
 
         BreakfastPicker.PropertyChanged += OnTimePickerChanged;
         LunchPicker.PropertyChanged += OnTimePickerChanged;
@@ -43,6 +47,7 @@ public partial class ProfilePage : ContentPage
     }
 protected override bool OnBackButtonPressed()
     {
+        if (_tabs.CloseCreate()) return true;
         _ = Shell.Current.GoToAsync("//entry");
         return true;
     }

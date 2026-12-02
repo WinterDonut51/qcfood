@@ -29,12 +29,7 @@ public partial class LibraryPage
         LogQtyEntry.Text = "1";
 
         LogTargetLine.Text = $"Adding to {meal}";
-        LogMealToggle.SelectedIndex = meal switch
-        {
-            MealCategory.Breakfast => 0,
-            MealCategory.Lunch => 1,
-            _ => 2
-        };
+        LogMealToggle.SelectedIndex = (int)meal;
 
         LogCookedGroup.IsVisible = food.CookedFactor > 1.001;
 

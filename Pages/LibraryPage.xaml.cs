@@ -16,6 +16,8 @@ public partial class LibraryPage : ContentPage, IQueryAttributable
 
     private string? _pendingSheet;
 
+    private readonly TabHost _tabs;
+
     private readonly LibraryService _library = new();
     private readonly LogService _log = new();
     private readonly AppSettings _settings = AppSettings.Instance;
@@ -65,14 +67,16 @@ public partial class LibraryPage : ContentPage, IQueryAttributable
     {
         InitializeComponent();
         BindingContext = this;
+        _tabs = TabHost.Attach(this, "library");
+        _tabs.Create.NewIngredient = () => { OpenForm(null); return Task.CompletedTask; };
         FoodsToggle.SetLabels("Ingredients", "Recipes");
         FoodsToggle.SelectionChanged += (_, i) => SetMode(i == 0);
         LogCookedToggle.SelectionChanged += (_, i) => { _logCooked = i == 1; RecalcLog(); };
         LogCookedToggle.SetLabels("Raw", "Cooked");
-        LogMealToggle.SetLabels("Breakfast", "Lunch", "Dinner");
+        LogMealToggle.SetLabels("Breakfast", "Lunch", "Dinner", "Snacks");
         LogMealToggle.SelectionChanged += (_, i) =>
         {
-            _logMeal = i switch { 0 => MealCategory.Breakfast, 1 => MealCategory.Lunch, _ => MealCategory.Dinner };
+            _logMeal = Meals.All[Math.Clamp(i, 0, 3)];
             LogTargetLine.Text = $"Adding to {_logMeal}";
         };
 
@@ -133,6 +137,12 @@ public partial class LibraryPage : ContentPage, IQueryAttributable
                 OpenLabelManager();
                 break;
 
+            case "new":      // Create > New ingredient
+                SetMode(foodMode: true);
+                OpenForm(null);
+                break;
+
+            case "log":      // Create > Log food (C2 arrives in step 5)
             case "search":   // from the Today search bar
                 SetMode(foodMode: true);
                 OnOpenSearch(this, null!);
@@ -191,6 +201,7 @@ public partial class LibraryPage : ContentPage, IQueryAttributable
     }
     protected override bool OnBackButtonPressed()
     {
+        if (_tabs.CloseCreate()) return true;
         if (IconOverlay.IsVisible) { _ = CloseIconPickerAsync(); return true; }
         if (SearchOverlay.IsVisible) { CloseSearch(); return true; }
         if (LogOverlay.IsVisible) { _ = CloseLogSheetAsync(); return true; }

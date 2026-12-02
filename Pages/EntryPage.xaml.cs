@@ -15,7 +15,9 @@ public enum EntrySortMode
 {
     None,
     Energy,
-    Protein
+    Protein,
+    Fat,
+    Carbs
 }
 
 public partial class EntryPage : ContentPage, IQueryAttributable
@@ -24,6 +26,8 @@ public partial class EntryPage : ContentPage, IQueryAttributable
     private static readonly Color BarRed = QcPalette.Danger;
 
     private string? _pendingSheet;
+
+    private readonly TabHost _tabs;
 
     private readonly LibraryService _library = new();
     private readonly LogService _log = new();
@@ -97,17 +101,26 @@ public partial class EntryPage : ContentPage, IQueryAttributable
     {
         InitializeComponent();
         BindingContext = this;
+        _tabs = TabHost.Attach(this, "entry");
 
         EditCookedToggle.SetLabels("Raw", "Cooked");
-        EditMealToggle.SetLabels("Breakfast", "Lunch", "Dinner");
+        EditMealToggle.SetLabels("Breakfast", "Lunch", "Dinner", "Snacks");
         EditCookedToggle.SelectionChanged += (_, i) => { if (i == 1 && _editFood is null) { ApplyEditSegments(); return; } _editCooked = i == 1; RecalcEdit(); };
-        EditMealToggle.SelectionChanged += (_, i) => { _editMeal = i switch { 0 => MealCategory.Breakfast, 1 => MealCategory.Lunch, _ => MealCategory.Dinner }; };
+        EditMealToggle.SelectionChanged += (_, i) => { _editMeal = Meals.All[Math.Clamp(i, 0, 3)]; };
 
         EnergyBar.Drawable = _energyBar;
         ProteinBar.Drawable = _proteinBar;
 
         EnergyBar.SizeChanged += (_, _) => EnergyBar.Invalidate();
         ProteinBar.SizeChanged += (_, _) => ProteinBar.Invalidate();
+
+        // Swipe anywhere on the page sideways: previous / next day (D1). Rows have no swipes.
+        var left = new SwipeGestureRecognizer { Direction = SwipeDirection.Left, Threshold = 60 };
+        left.Swiped += async (_, _) => await GoToDayAsync(1);
+        var right = new SwipeGestureRecognizer { Direction = SwipeDirection.Right, Threshold = 60 };
+        right.Swiped += async (_, _) => await GoToDayAsync(-1);
+        PageContent.GestureRecognizers.Add(left);
+        PageContent.GestureRecognizers.Add(right);
     }
 
     protected override async void OnAppearing()
@@ -176,6 +189,8 @@ public partial class EntryPage : ContentPage, IQueryAttributable
     }
     protected override bool OnBackButtonPressed()
     {
+        if (_tabs.CloseCreate()) return true;
+
         if (CalendarOverlay.IsVisible)
         {
             SheetOverlay.HideNow(CalendarOverlay);
@@ -188,12 +203,23 @@ public partial class EntryPage : ContentPage, IQueryAttributable
             return true;
         }
 
+        // A sort is cleared first, then another day returns to today.
+        if (SortMode != EntrySortMode.None)
+        {
+            _ = ClearSortAsync();
+            return true;
+        }
+
         if (_viewDate.Date != DateTime.Today)
         {
             _ = GoToDayAsync(0, DateTime.Today);
             return true;
         }
 
+        // On today, Back leaves the app (PLAN.txt GOING BACK).
+#if ANDROID
+        Platform.CurrentActivity?.MoveTaskToBack(true);
+#endif
         return true;
     }
 
@@ -283,7 +309,7 @@ public partial class EntryPage : ContentPage, IQueryAttributable
             ? Math.Floor(DayTitleBaseSize * DayTitleWidth / inkWidth * 10) / 10
             : DayTitleBaseSize;
 
-        DateLine = _viewDate.ToString("d MMMM");
+        DateLine = _viewDate.ToString("ddd d MMM yyyy");
 
         // The cross clears a sort first and only then returns to today, so it has to be
         // reachable while a sort is on even when the day itself is today.
@@ -341,29 +367,28 @@ public partial class EntryPage : ContentPage, IQueryAttributable
         // metric, so the biggest contributors across the whole day are at the top.
         if (SortMode != EntrySortMode.None)
         {
+            var n = (int)SortMode - 1;
             var merged = new MealSection
             {
-                Meal = MealCategory.Breakfast,
-                Title = SortMode == EntrySortMode.Energy ? "Energy (kj)" : "Protein (g)",
+                Meal = _settings.MealFor(DateTime.Now),
+                Title = SortTitles[n],
+                Icon = 642 + n,
+                IsSorted = true,
+                AutomationId = "D1.sort",
                 TotalsLine = string.Empty,
-                CanAddFood = false
+                CanAddFood = true
             };
 
-            var all = LogRow.BuildGrouped(entries, !isToday, _liveFoodIds,
-                showProtein: SortMode == EntrySortMode.Protein, foods: _foodsById);
+            var all = LogRow.BuildGrouped(entries, !isToday, _liveFoodIds, foods: _foodsById, nutrient: n);
 
-            var ordered = SortMode == EntrySortMode.Energy
-                ? all.OrderByDescending(r => r.Kj)
-                : all.OrderByDescending(r => r.Protein);
-
-            foreach (var row in ordered)
+            foreach (var row in all.OrderByDescending(r => r.ValueFor(n)))
                 merged.Rows.Add(row);
 
             MealSections.Add(merged);
             return;
         }
 
-        var order = new[] { MealCategory.Breakfast, MealCategory.Lunch, MealCategory.Dinner };
+        var order = Meals.All;
 
         // Yesterday's meals, so an empty meal can offer "copy yesterday's".
         var yesterday = _dayCache.TryGetValue(_viewDate.Date.AddDays(-1), out var prev)
@@ -381,9 +406,9 @@ public partial class EntryPage : ContentPage, IQueryAttributable
             {
                 Meal = meal,
                 Title = meal.ToString(),
-                TotalsLine = mealEntries.Count == 0
-                    ? string.Empty
-                    : $"{kj:N0} kJ / {protein:N0} g protein",
+                Icon = Meals.Icon(meal),
+                AutomationId = $"D1.{10 + (int)meal * 10}",
+                TotalsLine = $"{kj:N0} kJ \u00B7 {protein:0.#} g protein",
                 CanAddFood = true,
                 IsEmpty = mealEntries.Count == 0,
                 CanCopyYesterday = mealEntries.Count == 0 && yesterday.Any(x => x.MealCategory == meal)
@@ -396,6 +421,8 @@ public partial class EntryPage : ContentPage, IQueryAttributable
         }
     }
 
+    private static readonly string[] SortTitles = { "Energy (kJ)", "Protein (g)", "Fat (g)", "Carbs (g)" };
+
     // ===================== Sorting =====================
 
     private async void OnEnergyBarTapped(object sender, TappedEventArgs e) =>
@@ -404,13 +431,24 @@ public partial class EntryPage : ContentPage, IQueryAttributable
     private async void OnProteinBarTapped(object sender, TappedEventArgs e) =>
         await SetSortAsync(EntrySortMode.Protein);
 
+    /// <summary>Tap a nutrient icon: sort by it; the same icon again leaves the sort.</summary>
     private async Task SetSortAsync(EntrySortMode mode)
     {
-        // The first bar press remembers the day it was pressed on, so clearing the
-        // sort can put the page back where the reader started.
+        if (SortMode == mode)
+        {
+            await ClearSortAsync();
+            return;
+        }
+
         if (SortMode == EntrySortMode.None) _sortOrigin = _viewDate.Date;
 
         SortMode = mode;
+        await RefreshAsync();
+    }
+
+    private async Task ClearSortAsync()
+    {
+        SortMode = EntrySortMode.None;
         await RefreshAsync();
     }
 
@@ -471,7 +509,19 @@ public partial class EntryPage : ContentPage, IQueryAttributable
 
         if (target.Date == _viewDate.Date) return;
 
+        var forward = target.Date > _viewDate.Date;
         _viewDate = target.Date;
+        SortMode = EntrySortMode.None;
+
+        // Slide a little in the direction of travel, so the change of day is felt.
+        if (!QcTabBar.AnimationsOff())
+        {
+            PageContent.TranslationX = forward ? 40 : -40;
+            PageContent.Opacity = 0.4;
+            _ = PageContent.TranslateToAsync(0, 0, 180, Easing.CubicOut);
+            _ = PageContent.FadeToAsync(1, 180);
+        }
+
         await RefreshAsync();
     }
 
@@ -539,53 +589,12 @@ public partial class EntryPage : ContentPage, IQueryAttributable
 
     // ===================== Row actions =====================
 
-    /// <summary>
-    /// The plus on a row of a past day. Opens the Library add sheet pre-filled from
-    /// that entry, so the amount, unit, raw/cooked state and meal can be adjusted
-    /// before it is logged to today. Entry comes back to the day being viewed and
-    /// shows the confirmation toast.
-    /// </summary>
-    private async void OnCopyRowTapped(object sender, TappedEventArgs e)
-    {
-        if (sender is not BindableObject { BindingContext: LogRow row }) return;
-        if (row.FirstEntryId <= 0) return;
-
-        try
-        {
-            var entry = await _log.GetEntryAsync(row.FirstEntryId);
-            if (entry is null) return;
-
-            if (entry.FoodItemId is not { } foodId)
-            {
-                await DisplayAlertAsync("Cannot copy", "That entry is not linked to an ingredient, so it cannot be adjusted.", "OK");
-                return;
-            }
-
-            CopyRequest.Set(new CopyRequest.Request(
-                foodId,
-                entry.ConsumedGrams,
-                entry.Quantity,
-                entry.MeasuredInMl,
-                entry.IsCooked,
-                entry.MealCategory,
-                _viewDate.Date));
-
-            await Shell.Current.GoToAsync("//library");
-        }
-        catch (Exception ex)
-        {
-            await DisplayAlertAsync("Could not copy", ex.Message, "OK");
-        }
-    }
-
     private async void OnAddFoodTapped(object sender, TappedEventArgs e)
     {
         if (sender is not BindableObject { BindingContext: MealSection section })
             return;
 
-        // The merged sort view has no single meal to add to.
-        if (SortMode != EntrySortMode.None) return;
-
+        // While sorted the + stays and adds to the meal for the time of day.
         InsertContext.Set(section.Meal, _viewDate);
         await Shell.Current.GoToAsync("//library");
     }
@@ -660,20 +669,15 @@ public partial class EntryPage : ContentPage, IQueryAttributable
 
         if (pick == "Delete all")
         {
-            var confirmed = await DisplayAlertAsync(
-                "Delete all of these?",
-                $"Removes {row.Entries.Count} entries of {row.Name} from this day.",
-                "Delete", "Cancel");
-
-            if (!confirmed) return;
-
             try
             {
-                foreach (var entry in row.Entries)
+                var gone = row.Entries.ToList();
+                foreach (var entry in gone)
                     await _log.DeleteEntryAsync(entry.Id);
 
                 Invalidate(_viewDate);
                 await RefreshAsync();
+                _tabs.Undo.Show($"Deleted {gone.Count}", () => RestoreEntriesAsync(gone));
             }
             catch (Exception ex)
             {
@@ -753,12 +757,7 @@ public partial class EntryPage : ContentPage, IQueryAttributable
     {
         EditCookedToggle.SelectedIndex = _editCooked ? 1 : 0;
 
-        EditMealToggle.SelectedIndex = _editMeal switch
-        {
-            MealCategory.Breakfast => 0,
-            MealCategory.Lunch => 1,
-            _ => 2
-        };
+        EditMealToggle.SelectedIndex = (int)_editMeal;
     }
 
 
@@ -855,12 +854,14 @@ public partial class EntryPage : ContentPage, IQueryAttributable
 
         try
         {
-            await _log.DeleteEntryAsync(_editEntry.Id);
+            var gone = _editEntry;
+            await _log.DeleteEntryAsync(gone.Id);
 
             Invalidate(_viewDate);
 
             await CloseEditSheetAsync();
             await RefreshAsync();
+            _tabs.Undo.Show($"Deleted {name}", () => RestoreEntriesAsync(new[] { gone }));
         }
         catch (Exception ex)
         {

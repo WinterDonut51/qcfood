@@ -78,6 +78,7 @@ public sealed class AppSettings
         set => Preferences.Default.Set(KeyDinnerEnd, value.Ticks);
     }
 
+    /// <summary>Breakfast, Lunch or Dinner from the clock. Never Snacks (owner 2026-12-03).</summary>
     public MealCategory MealFor(DateTime when)
     {
         var time = when.TimeOfDay;

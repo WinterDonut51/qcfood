@@ -23,7 +23,7 @@
     <!-- Typography -->
     <Style x:Key="QC_H2" TargetType="Label">
         <Setter Property="FontSize" Value="16" />
-        <Setter Property="FontAttributes" Value="Bold" />
+        <Setter Property="FontFamily" Value="OpenSansSemibold" />
         <Setter Property="TextColor" Value="{StaticResource QC_TextPrimary}" />
     </Style>
 
@@ -62,25 +62,38 @@
         <Setter Property="Padding" Value="0" />
     </Style>
 
-    <!-- Buttons -->
+    <!-- Buttons (PLAN.txt 1.3): one family, all 44 dp high, 10 dp corners. -->
     <Style x:Key="QC_ButtonPrimary" TargetType="Button">
         <Setter Property="BackgroundColor" Value="{StaticResource QC_Accent}" />
         <Setter Property="TextColor" Value="{StaticResource QC_White}" />
-        <Setter Property="CornerRadius" Value="14" />
-        <Setter Property="HeightRequest" Value="50" />
-        <Setter Property="FontAttributes" Value="Bold" />
+        <Setter Property="CornerRadius" Value="10" />
+        <Setter Property="HeightRequest" Value="44" />
+        <Setter Property="FontFamily" Value="OpenSansSemibold" />
         <Setter Property="FontSize" Value="15" />
     </Style>
 
-    <Style x:Key="QC_ButtonGhost" TargetType="Button">
-        <Setter Property="BackgroundColor" Value="{StaticResource QC_White}" />
-        <Setter Property="TextColor" Value="{StaticResource QC_Accent}" />
-        <Setter Property="BorderColor" Value="{StaticResource QC_CardBorder}" />
-        <Setter Property="BorderWidth" Value="1" />
-        <Setter Property="CornerRadius" Value="12" />
+    <!-- Secondary: soft grey, no outline, dark text. -->
+    <Style x:Key="QC_ButtonSecondary" TargetType="Button">
+        <Setter Property="BackgroundColor" Value="{StaticResource QC_Track}" />
+        <Setter Property="TextColor" Value="{StaticResource QC_TextPrimary}" />
+        <Setter Property="BorderWidth" Value="0" />
+        <Setter Property="CornerRadius" Value="10" />
         <Setter Property="HeightRequest" Value="44" />
-        <Setter Property="FontSize" Value="13" />
+        <Setter Property="FontSize" Value="15" />
     </Style>
+
+    <!-- Delete: soft grey pill, BLACK text, same height as Save, left of Save. -->
+    <Style x:Key="QC_ButtonDelete" TargetType="Button">
+        <Setter Property="BackgroundColor" Value="{StaticResource QC_Track}" />
+        <Setter Property="TextColor" Value="#000000" />
+        <Setter Property="BorderWidth" Value="0" />
+        <Setter Property="CornerRadius" Value="22" />
+        <Setter Property="HeightRequest" Value="44" />
+        <Setter Property="FontSize" Value="15" />
+    </Style>
+
+    <!-- Older name, kept so nothing breaks; now the secondary look. -->
+    <Style x:Key="QC_ButtonGhost" TargetType="Button" BasedOn="{StaticResource QC_ButtonSecondary}" />
 
     <!-- Inputs -->
     <Style x:Key="QC_Entry" TargetType="Entry">

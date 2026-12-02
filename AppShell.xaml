@@ -4,6 +4,7 @@
        xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
        xmlns:pages="clr-namespace:QCFood.Pages"
        FlyoutBehavior="Disabled"
+       Shell.TabBarIsVisible="False"
        Shell.BackgroundColor="{StaticResource QC_White}"
        Shell.ForegroundColor="{StaticResource QC_TextPrimary}"
        Shell.TitleColor="{StaticResource QC_TextPrimary}"

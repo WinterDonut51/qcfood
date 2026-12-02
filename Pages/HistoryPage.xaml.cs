@@ -15,6 +15,8 @@ public partial class HistoryPage : ContentPage, IQueryAttributable
 
     private string? _pendingSheet;
 
+    private readonly TabHost _tabs;
+
     /// <summary>
     /// Survives the trip to Entry and back, so the bubble you were looking at
     /// reopens on the same day instead of vanishing.
@@ -80,6 +82,7 @@ public partial class HistoryPage : ContentPage, IQueryAttributable
     {
         InitializeComponent();
         BindingContext = this;
+        _tabs = TabHost.Attach(this, "history");
 
         EnergyChart.Drawable = _energy;
         ProteinChart.Drawable = _protein;
@@ -155,6 +158,8 @@ public partial class HistoryPage : ContentPage, IQueryAttributable
 
     protected override bool OnBackButtonPressed()
     {
+        if (_tabs.CloseCreate()) return true;
+
         if (CalendarOverlay.IsVisible)
         {
             SheetOverlay.HideNow(CalendarOverlay);

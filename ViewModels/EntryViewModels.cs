@@ -171,10 +171,20 @@ public sealed class LogRow
 
     public int FirstEntryId => Entries.Count > 0 ? Entries[0].Id : 0;
 
+    public double Fat { get; init; }
+    public double Carbs { get; init; }
+
+    /// <summary>Value for a sort: 0 energy, 1 protein, 2 fat, 3 carbs.</summary>
+    public double ValueFor(int nutrient) => nutrient switch { 1 => Protein, 2 => Fat, 3 => Carbs, _ => Kj };
+
+    /// <summary>Past days: the small inline + before the figure copies the entry to today.</summary>
+    public bool ShowCopyPlus => CanCopy;
+
     public static List<LogRow> BuildGrouped(
         IEnumerable<FoodLogEntry> entries, bool canCopy, HashSet<int> liveFoodIds,
-        bool showProtein = false, IReadOnlyDictionary<int, FoodItem>? foods = null)
+        bool showProtein = false, IReadOnlyDictionary<int, FoodItem>? foods = null, int nutrient = -1)
     {
+        if (nutrient < 0) nutrient = showProtein ? 1 : 0;
         var buckets = new List<List<FoodLogEntry>>();
         var index = new Dictionary<string, int>();
 
@@ -227,15 +237,25 @@ public sealed class LogRow
 
             var kj = items.Sum(x => x.CalculatedKj);
             var protein = items.Sum(x => x.CalculatedProtein);
+            var fat = items.Sum(x => x.CalculatedFat);
+            var carbs = items.Sum(x => x.CalculatedCarbs);
 
             rows.Add(new LogRow
             {
                 Name = name,
                 Detail = detail,
-                ValueText = showProtein ? $"{protein:N0} g" : $"{kj:N0} kJ",
+                ValueText = nutrient switch
+                {
+                    1 => $"{protein:0.#} g",
+                    2 => $"{fat:0.#} g",
+                    3 => $"{carbs:0.#} g",
+                    _ => $"{kj:N0} kJ"
+                },
                 Kj = kj,
                 Protein = protein,
-                CountText = count > 1 ? $"×{count}" : string.Empty,
+                Fat = fat,
+                Carbs = carbs,
+                CountText = count > 1 ? $"x{count}" : string.Empty,
                 HasCount = count > 1,
                 CanCopy = canCopy && !detached,
                 IsDetached = detached,
@@ -255,6 +275,21 @@ public sealed class MealSection
 {
     public MealCategory Meal { get; init; }
     public string Title { get; init; } = string.Empty;
+
+    /// <summary>Header icon: the meal icon, or the nutrient icon while sorted.</summary>
+    public int Icon { get; init; }
+
+    /// <summary>True on the one merged card while the day is sorted: shows the round X.</summary>
+    public bool IsSorted { get; init; }
+
+    public string AutomationId { get; init; } = string.Empty;
+    public string AddId => AutomationId + ".add";
+    public string CopyId => AutomationId + ".copy";
+
+    /// <summary>"Copy yesterday's lunch".</summary>
+    public string CopyText => $"Copy yesterday's {Meal.ToString().ToLowerInvariant()}";
+
+    public bool ShowNothingLogged => IsEmpty && !CanCopyYesterday;
     public string TotalsLine { get; init; } = string.Empty;
 
     public bool HasTotals => !string.IsNullOrWhiteSpace(TotalsLine);

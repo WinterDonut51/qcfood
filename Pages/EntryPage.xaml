@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui" xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml" xmlns:vm="clr-namespace:QCFood.ViewModels" x:Class="QCFood.Pages.EntryPage" Shell.NavBarIsVisible="False" Title="Entry" BackgroundColor="{StaticResource QC_PageBackground}" xmlns:controls="clr-namespace:QCFood.Controls">
   <Grid BackgroundColor="{StaticResource QC_PageBackground}">
     <Grid.Resources>
@@ -20,11 +20,35 @@
             its ink width. FontAutoScalingEnabled is off so the geometry is exact.
           -->
           <VerticalStackLayout Spacing="0">
-          <!-- Today header, after the owner's exchange/Today.png (Rev161). -->
-          <VerticalStackLayout Padding="16,14,16,6" Spacing="12">
+          <!-- D1 header (PLAN.txt D1, Rev163): day title + 617 back icon, date line with chevron, 2 x 2 nutrient block. -->
+          <VerticalStackLayout Padding="16,14,16,4" Spacing="2">
+            <HorizontalStackLayout Spacing="8">
+              <Label x:Name="DayTitleText" AutomationId="D1.1" Text="{Binding DayTitle}" FontFamily="OpenSansSemibold" FontSize="26" TextColor="{StaticResource QC_TextPrimary}" LineBreakMode="NoWrap" VerticalOptions="Center">
+                <Label.GestureRecognizers>
+                  <TapGestureRecognizer Tapped="OnOpenCalendar" />
+                </Label.GestureRecognizers>
+              </Label>
+              <Border x:Name="BackToTodayIcon" AutomationId="D1.back" IsVisible="False" WidthRequest="34" HeightRequest="34" BackgroundColor="Transparent" StrokeThickness="0" Padding="0" VerticalOptions="Center">
+                <Border.GestureRecognizers>
+                  <TapGestureRecognizer Tapped="OnBackToTodayTapped" />
+                </Border.GestureRecognizers>
+                <controls:AppIconView Icon="617" Size="22" HorizontalOptions="Center" VerticalOptions="Center" />
+              </Border>
+            </HorizontalStackLayout>
+            <HorizontalStackLayout AutomationId="D1.date" Spacing="4">
+              <HorizontalStackLayout.GestureRecognizers>
+                <TapGestureRecognizer Tapped="OnOpenCalendar" />
+              </HorizontalStackLayout.GestureRecognizers>
+              <Label x:Name="DateLineText" Text="{Binding DateLine}" FontSize="13" TextColor="{StaticResource QC_TextSecondary}" VerticalOptions="Center" />
+              <controls:AppIconView Icon="610" Size="14" Colour="{StaticResource QC_TextSecondary}" VerticalOptions="Center" />
+            </HorizontalStackLayout>
+            <Grid x:Name="NutrientBlock" AutomationId="D1.block" Margin="0,10,0,0" RowSpacing="6" ColumnSpacing="8" />
+          </VerticalStackLayout>
+          <!-- Rev161 header, kept hidden: named elements are never deleted. -->
+          <VerticalStackLayout Padding="16,14,16,6" Spacing="12" IsVisible="False">
             <Grid ColumnDefinitions="*,Auto,Auto,Auto" ColumnSpacing="4">
               <VerticalStackLayout Spacing="0" VerticalOptions="Center">
-                <Label x:Name="TodayTitle" AutomationId="D1.1" Text="{Binding DayTitle}" FontFamily="OpenSansSemibold" FontSize="30" TextColor="{StaticResource QC_TextPrimary}" LineBreakMode="NoWrap">
+                <Label x:Name="TodayTitle" Text="{Binding DayTitle}" FontFamily="OpenSansSemibold" FontSize="30" TextColor="{StaticResource QC_TextPrimary}" LineBreakMode="NoWrap">
                   <Label.GestureRecognizers>
                     <TapGestureRecognizer Tapped="OnOpenCalendar" />
                   </Label.GestureRecognizers>
@@ -35,19 +59,19 @@
                   </Label.GestureRecognizers>
                 </Label>
               </VerticalStackLayout>
-              <Border Grid.Column="1" AutomationId="D1.4" Style="{StaticResource QC_IconButton}" VerticalOptions="Center">
+              <Border Grid.Column="1" Style="{StaticResource QC_IconButton}" VerticalOptions="Center">
                 <Border.GestureRecognizers>
                   <TapGestureRecognizer Tapped="OnPrevDayTapped" />
                 </Border.GestureRecognizers>
                 <Path Data="M 15 6 L 9 12 L 15 18" Stroke="{StaticResource QC_TextPrimary}" StrokeThickness="2" StrokeLineCap="Round" StrokeLineJoin="Round" HorizontalOptions="Center" VerticalOptions="Center" />
               </Border>
-              <Border Grid.Column="2" AutomationId="D1.5" IsVisible="{Binding ShowResetCross}" Style="{StaticResource QC_IconButton}" VerticalOptions="Center">
+              <Border Grid.Column="2" IsVisible="{Binding ShowResetCross}" Style="{StaticResource QC_IconButton}" VerticalOptions="Center">
                 <Border.GestureRecognizers>
                   <TapGestureRecognizer Tapped="OnResetCrossTapped" />
                 </Border.GestureRecognizers>
                 <Path Data="M 7 7 L 17 17 M 17 7 L 7 17" Stroke="{StaticResource QC_TextPrimary}" StrokeThickness="2" StrokeLineCap="Round" HorizontalOptions="Center" VerticalOptions="Center" />
               </Border>
-              <Border Grid.Column="3" AutomationId="D1.6" Style="{StaticResource QC_IconButton}" VerticalOptions="Center">
+              <Border Grid.Column="3" Style="{StaticResource QC_IconButton}" VerticalOptions="Center">
                 <Border.GestureRecognizers>
                   <TapGestureRecognizer Tapped="OnNextDayTapped" />
                 </Border.GestureRecognizers>
@@ -55,7 +79,7 @@
               </Border>
             </Grid>
             <!-- Search: opens the Library search, which finds ingredients and recipes. -->
-            <Border AutomationId="D1.search" BackgroundColor="{StaticResource QC_White}" Stroke="{StaticResource QC_Accent}" StrokeThickness="1.5" StrokeShape="RoundRectangle 12" Padding="14,0" HeightRequest="46">
+            <Border BackgroundColor="{StaticResource QC_White}" Stroke="{StaticResource QC_Accent}" StrokeThickness="1.5" StrokeShape="RoundRectangle 12" Padding="14,0" HeightRequest="46">
               <Border.GestureRecognizers>
                 <TapGestureRecognizer Tapped="OnTodaySearchTapped" />
               </Border.GestureRecognizers>
@@ -65,12 +89,12 @@
               </HorizontalStackLayout>
             </Border>
             <!-- Meal chips: tap one to add food to that meal. The current meal is filled. -->
-            <HorizontalStackLayout x:Name="MealChipHost" AutomationId="D1.meals" Spacing="8" />
+            <HorizontalStackLayout x:Name="MealChipHost" Spacing="8" />
             <!-- Nutrient summary card -->
             <Border Style="{StaticResource QC_Card}" Padding="16,14">
               <VerticalStackLayout Spacing="10">
                 <Label Text="Nutrient Summary" FontFamily="OpenSansSemibold" FontSize="17" TextColor="{StaticResource QC_TextPrimary}" />
-                <Grid x:Name="NutrientRows" AutomationId="D1.summary" ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="10" RowDefinitions="34,34,34,34" RowSpacing="4" />
+                <Grid x:Name="NutrientRows" ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="10" RowDefinitions="34,34,34,34" RowSpacing="4" />
               </VerticalStackLayout>
             </Border>
           </VerticalStackLayout>
@@ -141,53 +165,72 @@
         </CollectionView.Header>
         <CollectionView.ItemTemplate>
           <DataTemplate x:DataType="vm:MealSection">
-            <!-- One meal, after Today.png: title + copy-yesterday chip, round add button, then rows. -->
-            <VerticalStackLayout Spacing="4" Padding="16,8,16,6">
-              <Grid ColumnDefinitions="Auto,Auto,*,Auto" ColumnSpacing="10">
-                <Label Text="{Binding Title}" FontFamily="OpenSansSemibold" FontSize="20" TextColor="{StaticResource QC_TextPrimary}" VerticalOptions="Center" />
-                <Border Grid.Column="1" IsVisible="{Binding CanCopyYesterday}" Style="{StaticResource QC_IconButton}" WidthRequest="32" HeightRequest="32" VerticalOptions="Center">
+            <!-- D1 meal card (PLAN.txt D1): white, hairline, 16 dp; icon, title, totals, round grey + (or X while sorted). -->
+            <Border AutomationId="{Binding AutomationId}" Style="{StaticResource QC_Card}" Padding="14,10" Margin="16,6,16,6">
+              <VerticalStackLayout Spacing="2">
+                <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
+                  <controls:AppIconView Icon="{Binding Icon}" Size="20" VerticalOptions="Center" />
+                  <VerticalStackLayout Grid.Column="1" Spacing="0" VerticalOptions="Center">
+                    <Label Text="{Binding Title}" FontFamily="OpenSansSemibold" FontSize="16" TextColor="{StaticResource QC_TextPrimary}" />
+                    <Label Text="{Binding TotalsLine}" IsVisible="{Binding HasTotals}" Style="{StaticResource QC_Caption}" LineBreakMode="TailTruncation" />
+                  </VerticalStackLayout>
+                  <HorizontalStackLayout Grid.Column="2" Spacing="6" VerticalOptions="Center">
+                    <Border AutomationId="{Binding AddId}" IsVisible="{Binding CanAddFood}" Style="{StaticResource QC_IconButton}" WidthRequest="34" HeightRequest="34" StrokeShape="RoundRectangle 17">
+                      <Border.GestureRecognizers>
+                        <TapGestureRecognizer Tapped="OnAddFoodTapped" />
+                      </Border.GestureRecognizers>
+                      <controls:AppIconView Icon="613" Size="18" HorizontalOptions="Center" VerticalOptions="Center" />
+                    </Border>
+                    <Border AutomationId="D1.sort.X" IsVisible="{Binding IsSorted}" Style="{StaticResource QC_IconButton}" WidthRequest="34" HeightRequest="34" StrokeShape="RoundRectangle 17">
+                      <Border.GestureRecognizers>
+                        <TapGestureRecognizer Tapped="OnSortCloseTapped" />
+                      </Border.GestureRecognizers>
+                      <controls:AppIconView Icon="607" Size="16" HorizontalOptions="Center" VerticalOptions="Center" />
+                    </Border>
+                  </HorizontalStackLayout>
+                </Grid>
+                <Border AutomationId="{Binding CopyId}" IsVisible="{Binding CanCopyYesterday}" HorizontalOptions="Start" Margin="0,6,0,2" Padding="12,6" StrokeThickness="1" Stroke="{StaticResource QC_CardBorder}" BackgroundColor="{StaticResource QC_White}" StrokeShape="RoundRectangle 16">
                   <Border.GestureRecognizers>
                     <TapGestureRecognizer Tapped="OnCopyYesterdayTapped" />
                   </Border.GestureRecognizers>
-                  <Path Data="M 8 8 H 18 V 19 H 8 Z M 15 8 V 5 H 5 V 16 H 8" Stroke="{StaticResource QC_TextSecondary}" StrokeThickness="1.8" StrokeLineJoin="Round" HorizontalOptions="Center" VerticalOptions="Center" />
+                  <HorizontalStackLayout Spacing="5">
+                    <controls:AppIconView Icon="619" Size="14" VerticalOptions="Center" />
+                    <Label Text="{Binding CopyText}" FontSize="13" TextColor="{StaticResource QC_TextPrimary}" VerticalOptions="Center" />
+                  </HorizontalStackLayout>
                 </Border>
-                <Label Grid.Column="2" Text="{Binding TotalsLine}" IsVisible="{Binding HasTotals}" Style="{StaticResource QC_Caption}" VerticalOptions="Center" HorizontalOptions="End" LineBreakMode="TailTruncation" />
-                <Border Grid.Column="3" IsVisible="{Binding CanAddFood}" Style="{StaticResource QC_IconButton}" WidthRequest="32" HeightRequest="32" StrokeShape="RoundRectangle 16" VerticalOptions="Center">
-                  <Border.GestureRecognizers>
-                    <TapGestureRecognizer Tapped="OnAddFoodTapped" />
-                  </Border.GestureRecognizers>
-                  <Path Data="M 12 6 V 18 M 6 12 H 18" Stroke="{StaticResource QC_TextSecondary}" StrokeThickness="2" StrokeLineCap="Round" HorizontalOptions="Center" VerticalOptions="Center" />
-                </Border>
-              </Grid>
-              <Label Text="Nothing logged" IsVisible="{Binding IsEmpty}" Style="{StaticResource QC_Caption}" Margin="0,2,0,4" />
-              <VerticalStackLayout BindableLayout.ItemsSource="{Binding Rows}" Spacing="0">
-                <BindableLayout.ItemTemplate>
-                  <DataTemplate x:DataType="vm:LogRow">
-                    <Border Padding="0,7" BackgroundColor="Transparent" StrokeThickness="0" Opacity="{Binding RowOpacity}">
-                      <Border.GestureRecognizers>
-                        <TapGestureRecognizer Tapped="OnLogRowTapped" />
-                      </Border.GestureRecognizers>
-                      <Grid ColumnDefinitions="Auto,*,Auto,Auto,Auto" ColumnSpacing="10">
-                        <controls:FoodIconView Size="26" Icon="{Binding Icon}" VerticalOptions="Center" />
-                        <VerticalStackLayout Grid.Column="1" Spacing="0" VerticalOptions="Center">
-                          <Label Text="{Binding Name}" FontSize="16" FontAttributes="{Binding NameFontAttributes}" TextColor="{Binding NameColor}" LineBreakMode="TailTruncation" />
-                          <Label Text="{Binding Detail}" Style="{StaticResource QC_Caption}" TextColor="{Binding DetailColor}" LineBreakMode="TailTruncation" />
-                        </VerticalStackLayout>
-                        <Border Grid.Column="2" IsVisible="{Binding HasCount}" BackgroundColor="{StaticResource QC_AccentSoft}" StrokeThickness="0" StrokeShape="RoundRectangle 8" Padding="6,2" VerticalOptions="Center">
-                          <Label Text="{Binding CountText}" FontSize="11" FontFamily="OpenSansSemibold" TextColor="{StaticResource QC_Accent}" />
-                        </Border>
-                        <Label Grid.Column="3" Text="{Binding ValueText}" FontSize="16" TextColor="{Binding NameColor}" VerticalOptions="Center" />
-                        <Label Grid.Column="4" Text="{Binding ActionText}" FontSize="16" TextColor="{StaticResource QC_Accent}" VerticalOptions="Center">
-                          <Label.GestureRecognizers>
-                            <TapGestureRecognizer Tapped="OnRowActionTapped" />
-                          </Label.GestureRecognizers>
-                        </Label>
-                      </Grid>
-                    </Border>
-                  </DataTemplate>
-                </BindableLayout.ItemTemplate>
+                <Label Text="Nothing logged" IsVisible="{Binding ShowNothingLogged}" Style="{StaticResource QC_Caption}" Margin="0,4,0,2" />
+                <VerticalStackLayout BindableLayout.ItemsSource="{Binding Rows}" Spacing="0">
+                  <BindableLayout.ItemTemplate>
+                    <DataTemplate x:DataType="vm:LogRow">
+                      <Border Padding="0,8" BackgroundColor="Transparent" StrokeThickness="0" Opacity="{Binding RowOpacity}">
+                        <Border.GestureRecognizers>
+                          <TapGestureRecognizer Tapped="OnLogRowTapped" />
+                        </Border.GestureRecognizers>
+                        <Grid ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="10">
+                          <controls:FoodIconView Size="26" Icon="{Binding Icon}" VerticalOptions="Center" />
+                          <VerticalStackLayout Grid.Column="1" Spacing="0" VerticalOptions="Center">
+                            <HorizontalStackLayout Spacing="6">
+                              <Label Text="{Binding Name}" FontSize="15" FontAttributes="{Binding NameFontAttributes}" TextColor="{Binding NameColor}" LineBreakMode="TailTruncation" MaximumWidthRequest="190" />
+                              <Border IsVisible="{Binding HasCount}" BackgroundColor="{StaticResource QC_Track}" StrokeThickness="0" StrokeShape="RoundRectangle 8" Padding="6,0" VerticalOptions="Center">
+                                <Label Text="{Binding CountText}" FontSize="12" TextColor="{StaticResource QC_TextPrimary}" />
+                              </Border>
+                            </HorizontalStackLayout>
+                            <Label Text="{Binding Detail}" Style="{StaticResource QC_Caption}" TextColor="{Binding DetailColor}" LineBreakMode="TailTruncation" />
+                          </VerticalStackLayout>
+                          <Border Grid.Column="2" AutomationId="D1.row.copy" IsVisible="{Binding ShowCopyPlus}" WidthRequest="26" HeightRequest="26" BackgroundColor="{StaticResource QC_Track}" StrokeThickness="0" StrokeShape="RoundRectangle 13" VerticalOptions="Center">
+                            <Border.GestureRecognizers>
+                              <TapGestureRecognizer Tapped="OnCopyRowTapped" />
+                            </Border.GestureRecognizers>
+                            <controls:AppIconView Icon="613" Size="14" HorizontalOptions="Center" VerticalOptions="Center" />
+                          </Border>
+                          <Label Grid.Column="3" Text="{Binding ValueText}" FontSize="15" TextColor="{Binding NameColor}" VerticalOptions="Center" />
+                        </Grid>
+                      </Border>
+                    </DataTemplate>
+                  </BindableLayout.ItemTemplate>
+                </VerticalStackLayout>
               </VerticalStackLayout>
-            </VerticalStackLayout>
+            </Border>
           </DataTemplate>
         </CollectionView.ItemTemplate>
         <CollectionView.Footer>
