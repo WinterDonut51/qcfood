@@ -92,10 +92,15 @@ InsertContext and DateContext carry state across tab switches.
   Platforms/      Android only. MainActivity, MainApplication, manifest.
   docs/           The five documents listed at the top
   tools/          smoke.ps1, measure.ps1, install-fonts.ps1
-  Scrcpy/         screen.ps1, the phone mirror
+  Scrcpy/         screen.ps1, the phone mirror; watch.ps1, which starts
+                  the mirror when the phone is plugged in and closes it when
+                  unplugged. Runs at logon from a Startup shortcut and on
+                  folder open from the Scrcpy (auto on plug) task.
   Start-Phone-Screen.cmd
                   Double-click in Windows Explorer to mirror the phone.
-  .vscode/        tasks.json holds the Scrcpy task. Ctrl+Shift+B.
+  .vscode/        tasks.json holds the Scrcpy task (Ctrl+Shift+B) and the
+                  Scrcpy (auto on plug) task, which runs watch.ps1 on folder
+                  open.
   tools/phone-button/
                   A tiny local extension. Two status bar buttons: Scrcpy
                   mirrors the phone through Scrcpy/screen.ps1, Emulator

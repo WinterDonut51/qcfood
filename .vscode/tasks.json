@@ -9,11 +9,29 @@
       "args": [
         "-NoProfile",
         "-ExecutionPolicy", "Bypass",
-        "-File", "${workspaceFolder}\\Scrcpy\\screen.ps1"
+        "-File", "${workspaceFolder}\\Scrcpy\\screen.ps1"
       ],
       "group": { "kind": "build", "isDefault": true },
       "presentation": {
         "reveal": "always",
+        "panel": "dedicated",
+        "clear": true
+      },
+      "problemMatcher": []
+    },
+    {
+      "label": "Scrcpy (auto on plug)",
+      "detail": "Start the mirror when the phone is plugged in, close it when unplugged",
+      "type": "shell",
+      "command": "powershell",
+      "args": [
+        "-NoProfile",
+        "-ExecutionPolicy", "Bypass",
+        "-File", "${workspaceFolder}\\Scrcpy\\watch.ps1"
+      ],
+      "runOptions": { "runOn": "folderOpen" },
+      "presentation": {
+        "reveal": "silent",
         "panel": "dedicated",
         "clear": true
       },
