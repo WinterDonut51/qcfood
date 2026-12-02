@@ -24,6 +24,9 @@ public partial class LibraryPage
         FormServing.Text = food?.DefaultServingGrams.ToString("0.##") ?? "100";
         FormCookFactor.Text = food?.CookedFactor.ToString("0.##") ?? "1";
 
+        _formIconId = food?.IconId ?? 0;
+        PaintFormIcon();
+
         PaintFormUnitChips();
         LoadNutritionTable(food);
         _ = LoadFormLabelChipsAsync(food?.Id ?? 0);
@@ -188,6 +191,7 @@ public partial class LibraryPage
 
             food.Name = name;
             food.Brand = FormBrand.Text?.Trim() ?? string.Empty;
+            food.IconId = _formIconId;   // 0 keeps the automatic guess
 
             // Only the four visible metrics are written. Saturated fat, sugars, fibre
             // and sodium keep whatever they already held.

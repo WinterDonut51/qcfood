@@ -177,6 +177,7 @@ public partial class LibraryPage : ContentPage, IQueryAttributable
 
     private void OverlaySweep()
     {
+        SheetOverlay.HideNow(IconOverlay);
         SheetOverlay.HideNow(LabelOverlay);
         SheetOverlay.HideNow(RecipeOverlay);
         SheetOverlay.HideNow(FormOverlay);
@@ -185,6 +186,7 @@ public partial class LibraryPage : ContentPage, IQueryAttributable
     }
     protected override bool OnBackButtonPressed()
     {
+        if (IconOverlay.IsVisible) { _ = CloseIconPickerAsync(); return true; }
         if (SearchOverlay.IsVisible) { CloseSearch(); return true; }
         if (LogOverlay.IsVisible) { _ = CloseLogSheetAsync(); return true; }
         if (FormOverlay.IsVisible) { _ = CloseFormAsync(); return true; }
@@ -497,12 +499,15 @@ public partial class LibraryPage : ContentPage, IQueryAttributable
                 VerticalOptions = LayoutOptions.Center
             };
 
-            var row = new Grid { ColumnSpacing = 8 };
+            var row = new Grid { ColumnSpacing = 10 };
+            row.ColumnDefinitions.Add(new ColumnDefinition(GridLength.Auto));
             row.ColumnDefinitions.Add(new ColumnDefinition(GridLength.Star));
             row.ColumnDefinitions.Add(new ColumnDefinition(GridLength.Auto));
 
+            row.Children.Add(RowIcon(food));
+            Grid.SetColumn(stack, 1);
             row.Children.Add(stack);
-            Grid.SetColumn(energy, 1);
+            Grid.SetColumn(energy, 2);
             row.Children.Add(energy);
 
             var wrapper = new Border

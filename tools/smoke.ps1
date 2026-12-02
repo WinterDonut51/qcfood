@@ -1,7 +1,8 @@
 param(
     [switch]$NoBuild,
     [string]$Package = 'com.qcfood.tracker',
-    [int]$Wait = 4
+    [int]$Wait = 4,
+    [string]$Serial = ''
 )
 
 $ErrorActionPreference = 'Continue'
@@ -11,8 +12,10 @@ $adb = 'C:\Program Files (x86)\Android\android-sdk\platform-tools\adb.exe'
 if (-not (Test-Path $adb)) { $adb = (Get-Command adb -EA 0).Source }
 if (-not $adb) { 'adb not found'; exit 2 }
 
-function Adb { param([string]$Args, [string]$Dest)
-    if ($Dest) { cmd /s /c "`"$adb`" $Args > `"$Dest`" 2>&1" } else { cmd /s /c "`"$adb`" $Args >nul 2>&1" }
+function Adb { param([string]$Cmd, [string]$Dest)
+    # $Args is reserved in PowerShell, so the parameter is $Cmd. -Serial targets one device.
+    $sel = if ($Serial) { "-s $Serial " } else { '' }
+    if ($Dest) { cmd /s /c "`"$adb`" $sel$Cmd > `"$Dest`" 2>&1" } else { cmd /s /c "`"$adb`" $sel$Cmd >nul 2>&1" }
 }
 
 function Dump { param([string]$Path)

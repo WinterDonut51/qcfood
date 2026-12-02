@@ -8,8 +8,10 @@ public sealed class QcDatabase
     /// <summary>
     /// v7 replaces the sample ingredients with the Coles product set, and clears the
     /// demo recipe and demo history so they are rebuilt against the new items.
+    /// v8 adds FoodItem.IconId. Additive only: CreateTableAsync adds the column with 0
+    /// (automatic icon) for every existing row, and nothing is deleted.
     /// </summary>
-    public const int CurrentSchemaVersion = 7;
+    public const int CurrentSchemaVersion = 8;
 
     private const string DemoSeededKey = "qc_demo_seeded";
 
@@ -37,6 +39,8 @@ public sealed class QcDatabase
         {
             if (_ready) return;
 
+            BackupBeforeUpgrade();
+
             _connection = new SQLiteAsyncConnection(
                 DatabasePath,
                 SQLiteOpenFlags.ReadWrite | SQLiteOpenFlags.Create | SQLiteOpenFlags.FullMutex);
@@ -63,6 +67,34 @@ public sealed class QcDatabase
         finally
         {
             _gate.Release();
+        }
+    }
+
+    /// <summary>
+    /// Once per schema version, before the database is opened, copies qcfood.db3 and its
+    /// -wal / -shm files to qcfood.db3.pre-v{N}. The files are closed at this point, so the
+    /// copy is complete. Never overwrites an earlier copy; never deletes anything.
+    /// </summary>
+    private static void BackupBeforeUpgrade()
+    {
+        try
+        {
+            if (!File.Exists(DatabasePath)) return;
+
+            var target = $"{DatabasePath}.pre-v{CurrentSchemaVersion}";
+            if (File.Exists(target)) return;
+
+            foreach (var suffix in new[] { "-wal", "-shm" })
+            {
+                if (File.Exists(DatabasePath + suffix))
+                    File.Copy(DatabasePath + suffix, target + suffix, overwrite: false);
+            }
+
+            File.Copy(DatabasePath, target, overwrite: false);
+        }
+        catch (IOException)
+        {
+            // A failed copy must not stop the app opening; the upgrade itself is additive.
         }
     }
 

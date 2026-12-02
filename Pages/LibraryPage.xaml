@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
+﻿<?xml version="1.0" encoding="utf-8"?>
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui" xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml" xmlns:vm="clr-namespace:QCFood.ViewModels" x:Class="QCFood.Pages.LibraryPage" Shell.NavBarIsVisible="False" Title="Library" BackgroundColor="{StaticResource QC_PageBackground}" xmlns:controls="clr-namespace:QCFood.Controls">
   <Grid RowDefinitions="Auto,*" BackgroundColor="{StaticResource QC_PageBackground}">
     <VerticalStackLayout Grid.Row="0" Padding="16,10,16,4" Spacing="6">
@@ -156,12 +156,27 @@
         <ScrollView BackgroundColor="Transparent">
           <VerticalStackLayout Spacing="6">
             <Label x:Name="FormTitle" Text="New ingredient" Style="{StaticResource QC_H2}" />
+            <!-- Icon: a best guess from the name, tap to choose another -->
+            <Grid x:Name="FormIconRow" AutomationId="L4.icon" ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10" Padding="0,2">
+              <Grid.GestureRecognizers>
+                <TapGestureRecognizer Tapped="OnFormIconTapped" />
+              </Grid.GestureRecognizers>
+              <Border BackgroundColor="{StaticResource QC_AccentSoft}" StrokeThickness="0" StrokeShape="RoundRectangle 12" WidthRequest="48" HeightRequest="48" Padding="0">
+                <controls:FoodIconView x:Name="FormIcon" HorizontalOptions="Center" VerticalOptions="Center" />
+              </Border>
+              <VerticalStackLayout Grid.Column="1" Spacing="1" VerticalOptions="Center">
+                <Label x:Name="FormIconName" Style="{StaticResource QC_Body}" />
+                <Label x:Name="FormIconHint" Style="{StaticResource QC_Caption}" />
+              </VerticalStackLayout>
+              <Label Grid.Column="2" Text="Change" FontSize="13" TextColor="{StaticResource QC_Accent}" VerticalOptions="Center" />
+            </Grid>
+            <BoxView HeightRequest="1" Color="#EDF1F5" />
             <Grid ColumnDefinitions="66,*" ColumnSpacing="8" RowDefinitions="Auto,Auto,Auto" RowSpacing="0">
               <Label Grid.Row="0" Grid.Column="0" Text="Name" FontSize="12" TextColor="{StaticResource QC_TextSecondary}" VerticalOptions="Center" Margin="0,4,0,4" />
-              <Entry x:Name="FormName" Grid.Row="0" Grid.Column="1" FontSize="13" HorizontalTextAlignment="Start" BackgroundColor="Transparent" TextColor="{StaticResource QC_TextPrimary}" HeightRequest="34" Placeholder="Sourdough Vienna" HorizontalOptions="Fill" />
+              <Entry x:Name="FormName" AutomationId="L4.name" TextChanged="OnFormNameChanged" Grid.Row="0" Grid.Column="1" FontSize="13" HorizontalTextAlignment="Start" BackgroundColor="Transparent" TextColor="{StaticResource QC_TextPrimary}" HeightRequest="34" Placeholder="Sourdough Vienna" HorizontalOptions="Fill" />
               <BoxView Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="2" HeightRequest="1" Color="#EDF1F5" VerticalOptions="Start" />
               <Label Grid.Row="2" Grid.Column="0" Text="Brand" FontSize="12" TextColor="{StaticResource QC_TextSecondary}" VerticalOptions="Center" Margin="0,4,0,4" />
-              <Entry x:Name="FormBrand" Grid.Row="2" Grid.Column="1" FontSize="13" HorizontalTextAlignment="Start" BackgroundColor="Transparent" TextColor="{StaticResource QC_TextPrimary}" HeightRequest="34" Placeholder="Coles Bakery" HorizontalOptions="Fill" />
+              <Entry x:Name="FormBrand" AutomationId="L4.brand" TextChanged="OnFormNameChanged" Grid.Row="2" Grid.Column="1" FontSize="13" HorizontalTextAlignment="Start" BackgroundColor="Transparent" TextColor="{StaticResource QC_TextPrimary}" HeightRequest="34" Placeholder="Coles Bakery" HorizontalOptions="Fill" />
             </Grid>
             <BoxView HeightRequest="1" Color="#EDF1F5" />
             <!-- Serving size inline, unit toggle on the right -->
@@ -222,6 +237,33 @@
             <VerticalStackLayout x:Name="LabelRows" Spacing="6" />
           </VerticalStackLayout>
         </ScrollView>
+      </Border>
+    </Grid>
+    <!-- ===================== Icon picker (L6) ===================== -->
+    <Grid x:Name="IconOverlay" Grid.Row="0" Grid.RowSpan="2" IsVisible="False" BackgroundColor="{StaticResource QC_Scrim}">
+      <Grid.GestureRecognizers>
+        <TapGestureRecognizer Tapped="OnIconScrimTapped" />
+      </Grid.GestureRecognizers>
+      <Border x:Name="IconPanel" AutomationId="L6" VerticalOptions="End" Margin="0" HeightRequest="640" BackgroundColor="{StaticResource QC_White}" StrokeThickness="0" StrokeShape="RoundRectangle 22,22,0,0" Padding="16,12,16,0">
+        <Border.GestureRecognizers>
+          <TapGestureRecognizer />
+        </Border.GestureRecognizers>
+        <Grid RowDefinitions="Auto,Auto,Auto,*" RowSpacing="8">
+          <Grid ColumnDefinitions="*,Auto">
+            <Label Text="Choose an icon" Style="{StaticResource QC_H2}" VerticalOptions="Center" />
+            <Border Grid.Column="1" AutomationId="L6.X" WidthRequest="34" HeightRequest="34" BackgroundColor="#EFEFEF" StrokeThickness="0" StrokeShape="RoundRectangle 17" Padding="0">
+              <Border.GestureRecognizers>
+                <TapGestureRecognizer Tapped="OnIconCloseTapped" />
+              </Border.GestureRecognizers>
+              <Label Text="X" FontSize="14" TextColor="{StaticResource QC_TextPrimary}" HorizontalOptions="Center" VerticalOptions="Center" />
+            </Border>
+          </Grid>
+          <SearchBar x:Name="IconSearch" Grid.Row="1" AutomationId="L6.1" Placeholder="Search icons, e.g. avo" BackgroundColor="{StaticResource QC_White}" TextChanged="OnIconSearchChanged" />
+          <Label x:Name="IconGuessLine" Grid.Row="2" Style="{StaticResource QC_Caption}" />
+          <ScrollView Grid.Row="3" Orientation="Vertical">
+            <VerticalStackLayout x:Name="IconHost" Spacing="6" Padding="0,0,0,24" />
+          </ScrollView>
+        </Grid>
       </Border>
     </Grid>
     <!-- ===================== Recipe detail ===================== -->

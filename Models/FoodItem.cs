@@ -47,6 +47,13 @@ public class FoodItem
 
     public bool IsRecipe { get; set; }
 
+    /// <summary>
+    /// Food icon number (701-800). 0 = automatic: the icon is guessed from the name each
+    /// time it is drawn (FoodIcons.Guess), so it follows a rename until the owner picks one.
+    /// Added in schema 8; existing rows read 0.
+    /// </summary>
+    public int IconId { get; set; }
+
     public DateTime CreatedUtc { get; set; } = DateTime.UtcNow;
     public DateTime LastUsedUtc { get; set; } = DateTime.UtcNow;
 

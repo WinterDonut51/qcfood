@@ -1,0 +1,23 @@
+# Extra words that should point at each food icon (the icon's own name is always included).
+$extra = @{
+ 701='apples'; 702='bananas'; 703='oranges|mandarin|citrus|lemon|lime'; 704='grape|raisin|sultana'; 705='strawberries|berry|raspberry'
+ 706='blueberry|berries|cherry|cherries'; 707='melon|rockmelon'; 708='mangoes|peach|apricot|nectarine'; 709='pineapples'; 710='avocados|avo|guacamole'
+ 711='carrots'; 712='brocolli|cauliflower|greens|spinach|kale'; 713='potatoes|potatos|mash|mashing|sweet potato'; 714='tomatoes|passata|tinned tomato'; 715='cabbage|sauerkraut|kraut|coleslaw|leaf'
+ 716='onions|garlic|leek|shallot'; 717='capsicums|pepper|chilli'; 718='sweetcorn|maize'; 719='mushrooms'; 720='pumpkins|squash|zucchini'
+ 721='beef|rump|sirloin|scotch|eye fillet|t-bone'; 722='chicken|thigh|breast fillet|tenderloin'; 723='drumsticks|wing|wings'; 724='minced|beef mince|patty|patties|meatball'; 725='sausages|snag|chorizo|frankfurt|hot dog|kransky'
+ 726='rasher|rashers|prosciutto|pancetta'; 727='lamb|cutlet|cutlets|chops'; 728='leg ham|deli meat|salami'; 729='pork|pork loin'; 730='roast beef|roast lamb|roast pork|brisket'
+ 731='fish|barramundi|snapper|hoki|basa|cod'; 732='trout'; 733='salmon|smoked salmon'; 734='tuna|sardine|sardines|tinned fish'; 735='prawns|shrimp'
+ 736='crabs|lobster'; 737='mussels|oyster|oysters|clam|scallop'; 738='squid|calamari rings'; 739='sushi roll|nori'; 740='fish finger|crumbed fish|nuggets'
+ 741='full cream|skim|almond milk|oat milk|soy milk'; 742='cheddar|tasty|parmesan|mozzarella|feta|brie|halloumi'; 743='yoghurt|yogurt|greek|skyr'; 744='margarine|spread'; 745='eggs|egg whites'
+ 746='omelette|scrambled'; 747='sour cream|thickened cream|custard'; 748='gelato|frozen yoghurt|icecream'; 749='ricotta|quark'; 750='smoothie|iced coffee'
+ 751='bread|sourdough|vienna|rye|wholemeal|white bread'; 752='slice of bread|sandwich bread'; 753='wraps|tortilla|pita|flatbread|naan|mountain bread'; 754='rice|basmati|jasmine|brown rice|risotto'; 755='spaghetti|penne|fettuccine|macaroni|lasagne'
+ 756='noodle|ramen|udon'; 757='oats|oat|rolled oats|quick oats'; 758='cereal|muesli|granola|weet-bix|weetbix|cornflakes|bran'; 759='croissants|pastry|danish'; 760='bagels|english muffin|crumpet'
+ 761='baked beans|kidney beans|black beans'; 762='chick pea'; 763='lentil|split peas|dal'; 764='tempeh'; 765='peanuts'
+ 766='almonds'; 767='walnuts|nuts|mixed nuts|cashew|cashews|pecan|macadamia|pistachio'; 768='nut butter|almond butter|nutella'; 769='seed|chia|flax|linseed|sunflower|pepita|sesame'; 770='dip|tzatziki'
+ 771='burgers|cheeseburger'; 772='pizzas'; 773='sandwiches|toastie|roll'; 774='tacos|taco shells|burrito|nachos|shells'; 775='pie|pies|sausage roll|pastie'
+ 776='chips|fries|wedges'; 777='salads|caesar'; 778='broth|stock'; 779='curries|butter chicken|korma|laksa'; 780='stir fry|fried rice|wok'
+ 781='choc|cadbury|lindt'; 782='biscuits|cookie|cookies|cracker|crackers|tim tam|rice cake'; 783='bar|protein bar|belvita|bake bar|snack bar|nut bar'; 784='potato chips|corn chips|smiths|doritos|pringles'; 785='cakes|brownie'
+ 786='donuts|doughnut'; 787='lolly|candy|gummies|jelly'; 788='popcorn'; 789='muffins|cupcake'; 790='jam|maple|syrup|vegemite'
+ 791='sparkling water|mineral water|soda water'; 792='espresso|latte|cappuccino|flat white'; 793='green tea|chai|herbal'; 794='orange juice|apple juice'; 795='coke|cola|lemonade|pepsi|sprite|energy drink|soda'
+ 796='beer|wine|spirits|cider|vodka|gin|rum|whisky'; 797='protein powder|whey|isolate|shake|musashi'; 798='vitamin|capsule|tablet|creatine|fish oil|multivitamin|electrolyte'; 799='sauce|mayo|mayonnaise|ketchup|tomato sauce|bbq sauce|mustard|seasoning|soy sauce|dressing|relish|maggi|sriracha|gravy'; 800='olive oil|canola|coconut oil|vinegar|spray oil'
+}

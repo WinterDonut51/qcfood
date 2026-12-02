@@ -390,6 +390,19 @@ No new NuGet packages are needed for any step. Ask the owner if that changes.
         Fix those before building.
       - Real use after each build step: a few days on the phone, notes on
         anything slow, before the next step starts.
+9.4 OWNER DECISION 2026-12-02: stop growing AppMap.html; build the app directly.
+    AppMap.html stays as the frozen design reference (its sample data, icons and
+    layouts), but new work goes into the MAUI app, one feature per Rev, tested on
+    the emulator first (tools/smoke.ps1 -Serial emulator-5554, plus a feature test
+    such as tools/icon-test.ps1), then on the phone.
+    First feature built: Rev160, automatic food icons (see journal).
+    Icon rule: FoodItem.IconId 0 = automatic, guessed from the name every time it
+    is drawn (Services/FoodIcons.Guess: longest whole-word match, name before
+    brand). Any other value is the owner's pick. The ingredient form shows the
+    guess, "Change" opens the picker (L6) with the guess outlined and an
+    "Automatic" chip to undo a manual pick.
+    Services/FoodIconCatalog.cs is GENERATED from the 701-800 shapes in
+    AppMap.html; edit the shapes there or the keyword list, then regenerate.
 9.3 AppMap.html (step 1). One self-contained file in the repo root; open it
     by double-clicking. Tabs: Prototype (phone frame 360x780 dp = the S24 at
     density 480, text 115%, working Recents/Home/Back keys), Map, Icon gallery
