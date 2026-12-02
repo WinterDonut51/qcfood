@@ -4,5 +4,14 @@
   },
   "workbench.editorAssociations": {
     "*.cmd": "default"
+  },
+  "files.exclude": {
+    "**/bin": true,
+    "**/obj": true,
+    "**/.vs": true
+  },
+  "search.exclude": {
+    "**/bin": true,
+    "**/obj": true
   }
 }

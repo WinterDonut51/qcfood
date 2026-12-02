@@ -1,12 +1,12 @@
 ================================================================================
 QCFOOD TRACKER - HANDOFF
 Drag this file into a new chat to start work with full context.
-Last updated: 2026-12-02 (Rev148)
+Last updated: 2026-12-02 (Rev157)
 ================================================================================
 
 READ THIS FIRST
 ---------------
-This file is the entry point. It is self-contained, but seven documents in
+This file is the entry point. It is self-contained, but eight documents in
 docs/ carry the detail and you should read them before touching code:
 
   docs/SESSION-BRIEF.md    Working rules. Read before doing anything.
@@ -90,8 +90,9 @@ InsertContext and DateContext carry state across tab switches.
   ViewModels/     EntryViewModels.cs
   Resources/      Styles (QcTheme, Styles, Colors), Images, AppIcon, Splash
   Platforms/      Android only. MainActivity, MainApplication, manifest.
-  docs/           The five documents listed at the top
-  tools/          smoke.ps1, measure.ps1, install-fonts.ps1
+  docs/           The eight documents listed at the top
+  tools/          smoke.ps1, the whole deploy loop in one command; measure.ps1,
+                  geometry capture and diff; install-fonts.ps1
   Scrcpy/         screen.ps1, the phone mirror; watch.ps1, which starts
                   the mirror when the phone is plugged in and closes it when
                   unplugged. Runs at logon from a Startup shortcut and on
@@ -108,8 +109,9 @@ InsertContext and DateContext carry state across tab switches.
                   the owner. DONE, no further work. Source only. Installed
                   by copying to
                   %USERPROFILE%\.vscode\extensions\local.qcfood-phone-button-1.0.0
-                  Entry page; entrypage-03.svg was built in Rev135 and deleted in
-                  Rev137. Two files remain, both current.
+  images/         Entry page mockups. entrypage-01.svg and entrypage-02.svg.
+                  entrypage-03.svg was built in Rev135 and deleted in Rev137, so
+                  two files remain, both current.
   exchange/       Files the owner hands over. entrypage-edit.svg is the header
                   mockup from Rev135; Cross.svg is a held asset, not a task.
   Convert_Page_SVG.txt
@@ -137,6 +139,9 @@ Then:
   adb install -r bin\Debug\net10.0-android\com.qcfood.tracker-Signed.apk
   adb shell am force-stop com.qcfood.tracker
   adb shell am start -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -n com.qcfood.tracker/crc6432c305f17d1b41a3.MainActivity
+
+tools\smoke.ps1 does all three in one command: build, install, launch, then walk
+all four tabs and report new crash entries. -NoBuild reuses the last APK.
 
 adb lives at C:\Program Files (x86)\Android\android-sdk\platform-tools\adb.exe
 Call it as an executable. Through cmd /c the quotes are lost.
@@ -279,28 +284,31 @@ Pairs sit in a Grid with ColumnSpacing 16.
 
 8. OPEN DEFECTS
 ---------------
-  1. AI integration, on hold. AppSettings.SetAiKeyAsync has no caller, so
-     HasAiKeyAsync is always false, the FAB stays disabled, and AssistantPage
-     leads to a Profile with no key field.
+  1. AI integration, on hold by the owner 2026-12-02. AppSettings.SetAiKeyAsync
+     has no caller, so HasAiKeyAsync is always false, the FAB stays #C3CDD8 and
+     AssistantPage leads to a Profile with no key field.
 
-  2. Recipe workflow, on hold. LogFoodAsync has no recipe parameter, so
-     logging a recipe writes one row per ingredient with no recipe id and the
-     parked "modified from saved recipe" banner has no basis.
+  2. Recipe workflow, on hold by the owner 2026-12-02. LogFoodAsync does take an
+     isModifiedRecipe flag and writes FoodLogEntry.IsModifiedRecipe, but there
+     is no recipe id and nothing reads the flag back, so Make Recipe still
+     writes one row per ingredient and the parked "modified from saved recipe"
+     banner has nothing to compare against.
 
-  3. FIXED Rev146. IconStyle and PencilIcon had no picker and no caller and
-     are deleted. LibraryPage hard-codes pencil.png, which is what it always
-     did. Nothing behaves differently.
+  3. FIXED Rev146. IconStyle and PencilIcon had no picker and no caller and are
+     deleted. LibraryPage hard-codes pencil.png, which is what it always did.
 
-  4. Gallery is missing: SearchBar, Editor, the History 22pt chevrons,
-     ProgressBar and the chart drawables. It also still draws the old Entry
-     day chevrons as 28 pt glyphs and the bars as 194 x 6; the app now uses
-     Paths and 30 dp tap Borders. Update 308 and 505.
+  4. FIXED Rev147. The gallery draws 308 as the shipped Paths in their 37.2
+     halo and 505 as the 151 x 8.67 bar inside its 166 x 30.57 tap Border, and
+     the image list runs 601 reset_cross to 607 the FAB. SearchBar, Editor and
+     the chart drawables were never missing; that note was itself wrong.
 
-  5. Dead code: Services/DataStore.cs has no callers. LogService.CopyMealAsync
-     and CopyDayAsync are unused; per-line copy is the shipped feature.
+  5. NOT dead code, corrected 2026-12-02. Services/DataStore.cs is the versioned
+     read cache, 34 call sites across the Library, Log, Target and Recipe
+     services. Deleting it would break every tab. The genuinely dead code went
+     in Rev155: nine zero-reference handlers and the leftover settings.
 
-  6. FIXED Rev148. FoodItem.Barcode and FoodItem.IsEatingOutOneOff are
-     deleted from the model. Barcode integration is on hold with no code.
+  6. FIXED Rev148. FoodItem.Barcode and FoodItem.IsEatingOutOneOff are deleted
+     from the model. Barcode integration is on hold with no code.
 
   7. CLOSED Rev146, not reproducing. Measured on emulator-5554: 61,440 byte
      database, 8,272 byte log, 32,768 byte shared. No checkpoint needed.
@@ -370,6 +378,11 @@ Pairs sit in a Grid with ColumnSpacing 16.
     HANDOFF.txt, Convert_Page_SVG.txt and the source files are UTF-8, but
     EntryPage.xaml and HANDOFF.txt are CRLF while EntryPage.xaml.cs and
     InsertContext.cs are LF. Check each file, do not assume.
+  - docs/JOURNAL.md starts with eight UTF-16 BOMs (FF FE, eight times) and
+    LOCATIONS.md with two, not one, and the journal's later entries are LF while
+    its older ones are CRLF. Decode either with a BOM-aware reader and the extra
+    BOMs become characters; write it back and the head of the file changes.
+    Append with [System.Text.Encoding]::Unicode and leave the head alone.
   - Illustrator writes PostScript font names (ArialMT, Arial-BoldMT,
     OpenSans-Regular). Chrome matches family names only, so every Chromium
     preview - VS Code, Cline, headless Chrome - falls back to Times New Roman.
@@ -415,12 +428,13 @@ Pairs sit in a Grid with ColumnSpacing 16.
 
 12. HOW TO START A SESSION
 --------------------------
-  1. Read docs/SESSION-BRIEF.md, then docs/HANDOVER.md section 5 (defects).
+  1. Read docs/SESSION-BRIEF.md, docs/VERIFY.md, then docs/HANDOVER.md
+     section 5 (defects).
   2. Run git log --oneline -5 and git status to see where things stand.
   3. Ask the owner what he wants to work on. Do not pick for him.
-  4. Before editing, record the sha. After editing, build with the full
-     command in section 4, install, force-stop, am start, and verify on the
-     device.
+  4. Before editing, record the sha. After editing run tools\smoke.ps1, which
+     does the full build in section 4, installs, launches and walks the tabs.
+     Then read the changed screen on the device yourself.
   5. Commit with a RevNNN prefix and push. Confirm with git show HEAD:<path>.
   6. Append to docs/JOURNAL.md what you did and what you learned.
   7. If the owner asks for an SVG mockup of a page, read
@@ -677,6 +691,42 @@ Scripts are named RevNNN and count upward, never reused. Backups go to
               partials by concern: core, LogSheet, Form, Labels. _scratch deleted,
               251 files and 11.3 MB. Verified on emulator-5554: all tabs, the log
               sheet, the ingredient form and the label manager.
+
+  Rev153      Zero warnings, and the mirror moved to where it belongs.
+              Scrcpy\screen.ps1 replaces tools\screen.ps1, so tools\ holds the
+              deploy loop and the measuring script only. MainActivity dropped
+              two deprecated system-bar calls are kept behind a stated pragma,
+              so the warnings went with no behaviour change. docs/VERIFY.md
+              added: the checklist every
+              session completes before claiming success.
+
+  Rev154      The name is Scrcpy everywhere - task labels, the status bar
+              button, its detail text - and the tree is complete: no tracked
+              file is missing from LOCATIONS.md. images/delete-cross-01.svg was
+              deleted by the owner and its design kept as exchange/Cross.svg.
+
+  Rev155      Dead code removed, 164 lines. Nine handlers with zero XAML
+              references (the Pill and RoundUnits leftovers, the raw/cooked and
+              meal toggles the SlidingSegments replaced, the foods/recipes mode
+              taps), the NewFood and IsNewTile leftovers in EntryViewModels,
+              four Has*Target properties, the two unused Assistant settings,
+              RecipeService.GetAllAsync, LogService.GetDaysWithDataAsync and the
+              QC_Tile style. Two inconsistencies fixed: History's calendar scrim
+              was #33000000 against Entry's QC_Scrim #40000000, and the recipe
+              editor drew the letter x where the rest of the app uses U+00D7.
+              0 warnings, 0 errors, all four tabs render.
+
+  Rev156      Scrcpy\watch.ps1. The mirror starts when the phone is plugged in
+              and closes when it is unplugged, edge triggered, one window only,
+              and a second watcher exits on a named mutex. Runs at logon from a
+              Startup shortcut and on folder open from the Scrcpy (auto on plug)
+              task.
+
+  Rev157      The watcher retries a launch that never produced a window and
+              never reopens one the owner closed by hand. Polling is one second,
+              because adb usb makes the device absent for about 650 ms, which a
+              two second poll can miss. Verified with a fake adb driving each
+              transition on demand, then against the real phone.
 
 ================================================================================
 END
