@@ -8,7 +8,7 @@ param(
 $ErrorActionPreference = 'Continue'
 $Repo = Split-Path $PSScriptRoot -Parent
 
-$adb = 'C:\Program Files (x86)\Android\android-sdk\platform-tools\adb.exe'
+$adb = "$env:LOCALAPPDATA\Android\Sdk\platform-tools\adb.exe"; if (-not (Test-Path $adb)) { $adb = 'C:\Program Files (x86)\Android\android-sdk\platform-tools\adb.exe' }
 if (-not (Test-Path $adb)) { $adb = (Get-Command adb -EA 0).Source }
 if (-not $adb) { 'adb not found'; exit 2 }
 

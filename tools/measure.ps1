@@ -11,7 +11,7 @@ New-Item -ItemType Directory -Force $store | Out-Null
 $current = Join-Path $store 'current.txt'
 $base = Join-Path $store 'baseline.txt'
 
-$adb = 'C:\Program Files (x86)\Android\android-sdk\platform-tools\adb.exe'
+$adb = "$env:LOCALAPPDATA\Android\Sdk\platform-tools\adb.exe"; if (-not (Test-Path $adb)) { $adb = 'C:\Program Files (x86)\Android\android-sdk\platform-tools\adb.exe' }
 if (-not (Test-Path $adb)) { $adb = (Get-Command adb -EA 0).Source }
 if (-not $adb) { 'adb not found'; exit 2 }
 

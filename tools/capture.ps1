@@ -13,7 +13,7 @@ $Repo = Split-Path $PSScriptRoot -Parent
 if (-not $Out) { $Out = Join-Path $Repo '_scratch\master' }
 New-Item -ItemType Directory -Force -Path $Out | Out-Null
 
-$adb = 'C:\Program Files (x86)\Android\android-sdk\platform-tools\adb.exe'
+$adb = "$env:LOCALAPPDATA\Android\Sdk\platform-tools\adb.exe"; if (-not (Test-Path $adb)) { $adb = 'C:\Program Files (x86)\Android\android-sdk\platform-tools\adb.exe' }
 
 # Wake the screen if it is off, so the capture is not black.
 $wake = & $adb -s $Serial shell 'dumpsys power | grep mWakefulness='

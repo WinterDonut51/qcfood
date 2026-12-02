@@ -4,7 +4,7 @@
 # Usage: powershell -ep bypass -f tools\icon-test.ps1 -Serial emulator-5554
 param([string]$Serial = 'emulator-5554', [string]$Package = 'com.qcfood.tracker')
 
-$adb = 'C:\Program Files (x86)\Android\android-sdk\platform-tools\adb.exe'
+$adb = "$env:LOCALAPPDATA\Android\Sdk\platform-tools\adb.exe"; if (-not (Test-Path $adb)) { $adb = 'C:\Program Files (x86)\Android\android-sdk\platform-tools\adb.exe' }
 $out = Join-Path $env:TEMP 'icontest'
 New-Item -ItemType Directory -Force $out | Out-Null
 $pass = 0; $fail = 0

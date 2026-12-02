@@ -1,7 +1,7 @@
 ================================================================================
 QCFOOD TRACKER - HANDOFF
 Drag this file into a new chat to start work. One page, on purpose.
-Last updated: 2026-12-02 (Rev158)
+Last updated: 2026-12-03 (Rev162)
 ================================================================================
 
 1. WHAT THIS IS
@@ -52,17 +52,29 @@ Everything below is ON HOLD. Do not start any of it unprompted:
   AI integration, API key screen, Assistant and FAB, Recipe workflow,
   Barcode, Voice, ZIP backup, Ingredient picture, BLE scale.
 Long-press is DROPPED, so CommunityToolkit.Maui is not needed.
-Current work: the redesign in PLAN.txt (repo root). Start at its step 0.
+Current work: the redesign in PLAN.txt (repo root), section 10 "BUILD ORDER
+FROM REV162". Done: Rev160 food icons, Rev161 Today restyle and violet look,
+Rev162 safe phone testing. Next: section 10 step 2, the Create tab bar.
+DESIGN TARGET: AppMap.html (repo root) blended with what is already on the
+phone. Where the app already does something the owner likes, keep it.
+Decided 2026-12-03: three meals only (no Snacks); camera permission OK for
+recipe photos.
+
+TESTING THAT SAVES DATA, on the phone: never run it against the diary. Use
+  powershell -ep bypass -f tools\safe-test.ps1 -Serial RFCX80L46YA -Test <script>
+It backs up, clears, tests, restores, and proves every file identical.
 
 5. THE FIVE RULES THAT HAVE COST THE MOST TIME
 ----------------------------------------------
   1. Always build with -p:EmbedAssembliesIntoApk=true, or the phone runs old
-     code while adb says Success. tools\smoke.ps1 does build, install, launch
-     and a walk of all four tabs in one command.
+     code while adb says Success. tools\smoke.ps1 -Serial <serial> does build,
+     install, launch and a walk of all four tabs in one command. (Before Rev160
+     its adb calls ran empty, so older "smoke PASS" claims prove nothing.)
   2. Launch with am start, never adb shell monkey (it flips auto-rotate).
   3. ASCII only. docs/*.md are UTF-16LE; JOURNAL.md has eight BOMs, so append
      raw bytes and never rewrite its head. Check line endings per file.
-  4. Never delete a named XAML element, never touch the phone database, never
+  4. Never delete a named XAML element, never write to the phone database
+     except through tools\safe-test.ps1 or an additive app upgrade, never
      add a NuGet package without asking, never read
      C:\Users\Walter\Desktop\App-QCFood\ (live API keys).
   5. Keep both VS Code status bar buttons, Scrcpy and Emulator. Permanently.

@@ -61,6 +61,7 @@ public sealed class QcDatabase
             await MigrateAsync();
             await SeedAsync();
             await EnsureDemoAsync();
+            await CheckpointAsync();
 
             _ready = true;
         }
@@ -95,6 +96,23 @@ public sealed class QcDatabase
         catch (IOException)
         {
             // A failed copy must not stop the app opening; the upgrade itself is additive.
+        }
+    }
+
+    /// <summary>
+    /// Once per start-up, folds the write-ahead log back into qcfood.db3 and truncates it
+    /// (PLAN.txt 4.3). The phone's -wal had grown to 4,120,032 bytes. Every committed row is
+    /// kept: a checkpoint copies pages into the main file and changes no data. A failure is
+    /// harmless, because the log stays valid and SQLite simply keeps using it.
+    /// </summary>
+    private async Task CheckpointAsync()
+    {
+        try
+        {
+            await _connection!.ExecuteScalarAsync<int>("PRAGMA wal_checkpoint(TRUNCATE);");
+        }
+        catch (SQLiteException)
+        {
         }
     }
 

@@ -16,7 +16,7 @@ $ErrorActionPreference = 'Stop'
 $Repo  = Split-Path $PSScriptRoot -Parent
 $Shots = Join-Path $PSScriptRoot 'mastersheet-shots'
 $Spec  = Get-Content (Join-Path $PSScriptRoot 'mastersheet.json') -Raw | ConvertFrom-Json
-$adb   = 'C:\Program Files (x86)\Android\android-sdk\platform-tools\adb.exe'
+$adb = "$env:LOCALAPPDATA\Android\Sdk\platform-tools\adb.exe"; if (-not (Test-Path $adb)) { $adb = 'C:\Program Files (x86)\Android\android-sdk\platform-tools\adb.exe' }
 
 if ($Capture) {
     $ErrorActionPreference = 'Continue'

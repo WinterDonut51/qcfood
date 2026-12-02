@@ -391,8 +391,11 @@ No new NuGet packages are needed for any step. Ask the owner if that changes.
       - Real use after each build step: a few days on the phone, notes on
         anything slow, before the next step starts.
 9.4 OWNER DECISION 2026-12-02: stop growing AppMap.html; build the app directly.
-    AppMap.html stays as the frozen design reference (its sample data, icons and
-    layouts), but new work goes into the MAUI app, one feature per Rev, tested on
+    UPDATED 2026-12-03 (owner): "the latest file we are working to is
+    AppMap.html with a cross between what on my phone already". So AppMap.html
+    is the design TARGET, blended with what the phone app already does; keep
+    what already works there. It is still not edited further. New work goes
+    into the MAUI app, one feature per Rev, tested on
     the emulator first (tools/smoke.ps1 -Serial emulator-5554, plus a feature test
     such as tools/icon-test.ps1), then on the phone.
     First feature built: Rev160, automatic food icons (see journal).
@@ -418,6 +421,32 @@ No new NuGet packages are needed for any step. Ask the owner if that changes.
     delete + Undo, Recipe rows, Verified save, theme preset + Reset, average
     line and "Daily average" on all 4 charts, no sideways scroll on any
     screen, 56 + 100 icons, no script errors.
+
+
+10. BUILD ORDER FROM REV162 (owner approved 2026-12-03; replaces section 6)
+---------------------------------------------------------------------------
+Done: step 0 (auto-rotate reads 0), step 1 AppMap.html (Rev159), food icons
+and schema 8 (Rev160), Today restyle and violet palette (Rev161).
+Each step: emulator, then phone via tools\safe-test.ps1, commit, journal.
+  1  DONE Rev162. Safe phone testing (tools\safe-test.ps1), WAL checkpoint at
+     start-up (4.3), tools use the SDK adb, docs brought up to date.
+     Master sheet recapture deferred by the owner.
+  2  Custom tab bar with the beating gradient Create button (1.6) + C1.
+  3  One bottom sheet control (1.4); retires SheetOverlay and defect 8.
+  4  C2 food picker, 3-tap logging, used by Create, meal + and Today search.
+  5  Swipes (delete with Undo D5, copy to today, change day) and Back rules.
+  6  Database v9, additive only, with both backups: the rest of section 4.2
+     (calcium, potassium, phosphorus, IsVerified, VerifiedUtc, recipe photo,
+     link, rating, serves, ServingIsMl). Schema 8 was used for IconId.
+  7  Library L1-L6: label card, 14-field form, Verified switch and filter.
+  8  Recipes R1-R4: photo (camera permission approved), link, rating, log as
+     one entry "Recipe - 250 g".
+  9  History restyle (H1), average line kept.
+ 10  Profile P1-P3, live theme colours (DynamicResource), gallery renumbered.
+ 11  Rename to K8Foodie (9.1), diary moved by backup and restore.
+Decisions 2026-12-03: three meals only, no Snacks (the old Snacks entries were
+migrated to Dinner in schema 2); the two superseded exchange\ mock-ups
+(Cross.svg, entrypage-edit.svg) are deleted, still in git history.
 
 
 8. STILL OPEN
