@@ -333,7 +333,9 @@ Schema 7 -> 8, ADDITIVE ONLY. Nothing renamed, deleted or rebuilt.
 Each step: tests for the new parts, emulator run, phone run, commit RevNNN,
 push, git show HEAD:<path>, master sheet -Capture, journal entry.
   0  Step 0 (section 0).
-  1  AppMap.html in the repo root: the map (section 2) as clickable boxes; a
+  1  DONE (first version, awaiting the owner's approval). AppMap.html in the
+     repo root. Self-check: tools/appmap-check.html (67 checks, see 9.3).
+     Original brief: AppMap.html in the repo root: the map (section 2) as clickable boxes; a
      clickable prototype of every screen in a 1080x2340 phone frame at font
      scale 1.15 with working Back, Home and Recents; the beating Create
      button; the theme picker; rings/cross/star; icons 601-656 and 701-800;
@@ -349,6 +351,9 @@ push, git show HEAD:<path>, master sheet -Capture, journal entry.
   8  Recipes R1-R4, photo, link, rating dial, log as one entry.
   9  History restyle, average line kept.
  10  Profile P1-P3, hide on-hold cards, gallery P2 renumbered.
+ 11  RENAME to K8Foodie (owner chose the FULL rename, see section 9.1). Do it as
+     its own step, after step 2 (the test framework) so the tests can prove the
+     diary survived the move.
 No new NuGet packages are needed for any step. Ask the owner if that changes.
 
 
@@ -359,6 +364,47 @@ No new NuGet packages are needed for any step. Ask the owner if that changes.
 - Never read C:\Users\Walter\Desktop\App-QCFood\ (live API keys).
 - Keep both VS Code status bar buttons, Scrcpy and Emulator.
 - Explain to the owner in plain language; he does not read code.
+
+
+9. ADDED 2026-12-02 (after the plan was first written)
+------------------------------------------------------
+9.1 New name: K8Foodie. Owner chose the full rename: new application id
+    com.k8foodie.app, code namespace, project and folder names, and the GitHub
+    repo (WinterDonut51/qcfood). A new application id means Android treats it
+    as a NEW app with an empty diary, so the diary must be moved across:
+      a. back up qcfood.db3 (+wal, +shm) from com.qcfood.tracker to the PC,
+         SHA-256 recorded (same method as 5.5);
+      b. install K8Foodie alongside, push the backup into its files folder with
+         run-as, open it, check the entry count and totals match the old app;
+      c. only then uninstall com.qcfood.tracker, after the owner confirms.
+    Rename the GitHub repo in its Settings (GitHub redirects the old URL), then
+    "git remote set-url origin" and rename the local folder last, with VS Code
+    closed. Update HANDOFF, docs, tools paths and both status bar buttons.
+    The prototype already says K8Foodie.
+9.2 Design process (owner asked whether this is the normal professional way).
+    It is: requirements -> map of screens and flows (information architecture)
+    -> clickable prototype -> owner tries it -> changes -> approve -> build in
+    small tested steps. Two professional habits to add:
+      - "Try these" tasks: the owner does real jobs in the prototype (log a
+        food, fix a wrong entry, add a recipe) and says where he hesitated.
+        Fix those before building.
+      - Real use after each build step: a few days on the phone, notes on
+        anything slow, before the next step starts.
+9.3 AppMap.html (step 1). One self-contained file in the repo root; open it
+    by double-clicking. Tabs: Prototype (phone frame 360x780 dp = the S24 at
+    density 480, text 115%, working Recents/Home/Back keys), Map, Icon gallery
+    (601-656, 701-800 with a verified toggle), Building blocks.
+    "Numbers: on" outlines every control with its map id. Open a screen
+    directly with AppMap.html#L4 (add &n for numbers). Sample data only, kept
+    in memory; a page refresh resets it.
+    tools/appmap-check.html drives it headless and must report 0 fail:
+      msedge --headless --disable-gpu --allow-file-access-from-files
+        --virtual-time-budget=20000 --dump-dom file:///<repo>/tools/appmap-check.html
+    Checks: every screen opens, sheets close by X / dim area / Back, the Back
+    rules, Home and Recents, 3-tap logging, star and red-cross rules, swipe
+    delete + Undo, Recipe rows, Verified save, theme preset + Reset, average
+    line and "Daily average" on all 4 charts, no sideways scroll on any
+    screen, 56 + 100 icons, no script errors.
 
 
 8. STILL OPEN

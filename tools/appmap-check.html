@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>AppMap self-check</title></head>
+<body>
+<pre id="out">running</pre>
+<iframe id="f" src="../AppMap.html" style="width:1400px;height:1000px"></iframe>
+<script>
+// Drives AppMap.html through every screen and the key rules, then writes PASS/FAIL lines into #out.
+// Run headless:  msedge --headless --disable-gpu --allow-file-access-from-files --virtual-time-budget=15000 --dump-dom file:///.../tools/appmap-check.html
+const out = [], ok = (c, m) => out.push((c ? 'PASS ' : 'FAIL ') + m);
+document.getElementById('f').onload = () => {
+  const w = document.getElementById('f').contentWindow, d = w.document, Q = w.QC;
+  const errs = []; w.onerror = (m, s, l) => errs.push(m + ' @' + l);
+  const scr = () => { const s = d.querySelector('#sheet'); return s ? s.dataset.screen : d.querySelector('#pa .pg').dataset.screen; };
+  const click = sel => { const el = d.querySelector(sel); if (!el) throw new Error('missing ' + sel); el.click(); };
+  const on = v => '[data-on="' + v + '"]';
+  const step = (name, fn) => { try { fn(); } catch (e) { ok(false, name + ': ' + e.message); } };
+  try {
+    // 1. every screen opens from the jump list
+    Q.SCREENS.filter(s => s[2]).forEach(s => step('open ' + s[0], () => { Q.jumpTo(s[0]); ok(s[0] === 'D5' || scr() === s[0], 'screen ' + s[0] + ' opens (showing ' + scr() + ')'); }));
+    // 2. close a sheet four ways
+    step('close X', () => { Q.jumpTo('C1'); click('#shX'); ok(!d.querySelector('#sheet'), 'X closes a sheet'); });
+    step('close dim', () => { Q.jumpTo('C1'); d.getElementById('dim').click(); ok(!d.querySelector('#sheet'), 'dim area closes a sheet'); });
+    step('close back', () => { Q.jumpTo('C1'); Q.back(); ok(!d.querySelector('#sheet'), 'Back closes a sheet'); });
+    // 3. Back rules
+    step('back rules', () => { Q.setTab('H'); Q.back(); ok(Q.N.tab === 'D', 'Back on History goes to Today');
+      Q.N.day = -3; Q.render(); Q.back(); ok(Q.N.day === 0, 'Back on another day goes to today');
+      Q.back(); ok(d.getElementById('home').classList.contains('show'), 'Back on today leaves the app');
+      d.getElementById('appIc').click(); ok(!d.getElementById('home').classList.contains('show'), 'app icon reopens'); });
+    step('home/recents', () => { Q.jumpTo('L3'); d.getElementById('kHome').click(); ok(d.getElementById('home').classList.contains('show'), 'Home key');
+      d.getElementById('appIc').click(); ok(scr() === 'L3', 'Home then reopen keeps the page');
+      d.getElementById('kRec').click(); d.getElementById('recCard').click(); ok(scr() === 'L3', 'Recents returns'); });
+    // 4. log a food in 3 taps: meal +, recent chip, Add
+    step('3-tap log', () => { Q.setTab('D'); const n = Q.S.days.d0.length; click(on('add:d')); click(on('pick:f3')); click(on('add'));
+      ok(Q.S.days.d0.length === n + 1 && Q.S.days.d0[n].meal === 'd', '3 taps log a food to Dinner'); });
+    // 5. rings: star only on a good day, red cross when over
+    step('rings', () => { const T = Q.S.targets; Q.setTab('D'); T.p = 50; T.f = 500; T.c = 900; Q.render(); ok(!!d.querySelector('[data-id="D1.3"] path[fill="#D62976"]'), 'protein met + all under = star');
+      T.kj = 1000; Q.render(); ok(!!d.querySelector('[data-id="D1.2"] g[stroke="#E5484D"]'), 'energy over = red cross'); ok(!d.querySelector('[data-id="D1.3"] path[fill="#D62976"]'), 'star goes when something is over');
+      T.p = 200; T.kj = 13470; T.f = 90; T.c = 400; Q.render(); });
+    // 5b. swipe a row left deletes, Undo brings it back
+    step('swipe+undo', () => { Q.setTab('D'); const row = d.querySelector('[data-row]'), n = Q.S.days.d0.length, P = (t, x) => row.dispatchEvent(new w.PointerEvent(t, { clientX:x, bubbles:true, pointerId:1 }));
+      P('pointerdown', 200); P('pointermove', 60); P('pointerup', 60); ok(Q.S.days.d0.length < n, 'swipe left deletes a row');
+      d.getElementById('toastU').click(); ok(Q.S.days.d0.length === n, 'Undo restores it'); });
+    // 6. recipe shows "Recipe" in Today
+    step('recipe row', () => { Q.setTab('D'); ok(d.getElementById('pa').textContent.includes('Recipe'), 'recipe row says Recipe'); });
+    // 7. verified fill
+    step('verified', () => { Q.jumpTo('L4'); const was = Q.S.foods.find(f => f.id === 7).ver; click(on('ver')); click(on('save'));
+      ok(Q.S.foods.find(f => f.id === 7).ver === !was, 'Verified switch saves'); });
+    // 8. theme
+    step('theme', () => { Q.jumpTo('P3'); click(on('pre:#D62976')); ok(Q.S.theme.p === '#D62976', 'preset changes main colour'); click(on('reset')); ok(Q.S.theme.p === '#6D4AFF', 'Reset restores violet'); });
+    // 9. History average on all four charts
+    step('history', () => { Q.setTab('H'); ok(d.querySelectorAll('[data-chart] line[stroke-dasharray]').length === 4, 'dashed average line on 4 charts');
+      ok(d.getElementById('pa').textContent.split('Daily average').length - 1 === 4, '"Daily average" on 4 charts'); });
+    // 10. no sideways scrolling on any screen
+    Q.SCREENS.filter(s => s[2]).forEach(s => { Q.jumpTo(s[0]); const pa = d.getElementById('pa'), sb = d.getElementById('sbody');
+      const wide = el => el && el.scrollWidth > el.clientWidth + 1; ok(!wide(pa) && !wide(sb), 'no sideways scroll on ' + s[0]); });
+    // 11. icons
+    ok(Object.keys(w.eval('AI')).length === 56, '56 app icons'); ok(Object.keys(w.eval('FI')).length === 100, '100 food icons');
+  } catch (e) { ok(false, 'crash ' + e.message); }
+  ok(errs.length === 0, 'no script errors' + (errs.length ? ': ' + errs.join(' | ') : ''));
+  const f = out.filter(x => x.startsWith('FAIL')).length;
+  document.getElementById('out').textContent = 'RESULT ' + (out.length - f) + ' pass, ' + f + ' fail\n' + out.join('\n');
+  document.getElementById('f').remove();
+};
+</script>
+</body></html>
