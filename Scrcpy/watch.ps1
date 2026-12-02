@@ -9,7 +9,7 @@
 # cabled phone counts. The window size lives in screen.ps1, not here.
 
 param(
-    [int]$PollSeconds = 2,
+    [int]$PollSeconds = 1,
     [string]$AdbPath = 'C:\Program Files (x86)\Android\android-sdk\platform-tools\adb.exe'
 )
 
@@ -38,7 +38,30 @@ if (-not (Test-Path $screen)) {
     exit 2
 }
 
+# One watcher only. The Startup shortcut and the VS Code task can both fire,
+# and two pollers could race between the scrcpy check and the launch.
+$mutex = New-Object System.Threading.Mutex($false, 'Global\QCFoodScrcpyWatch')
+
+try {
+    $owned = $mutex.WaitOne(0)
+}
+catch [System.Threading.AbandonedMutexException] {
+    $owned = $true
+}
+
+if (-not $owned) {
+    Write-Host 'another watcher is already running; exiting.'
+    exit 0
+}
+
+# The wrapper that runs screen.ps1. Kept so a failed launch can be retried and
+# so the wrapper is not left behind when the phone goes away.
 $script:mirrorPid = 0
+
+# True once scrcpy has actually been seen running for the current launch. A
+# window that appears and is then closed by hand is a deliberate close, not a
+# failed launch, so it is not reopened until the next plug event.
+$script:mirrorSeen = $false
 
 # A cabled phone is a serial with no colon and no emulator- prefix, in the
 # "device" state. Unauthorized and offline devices do not count.
@@ -57,17 +80,27 @@ function Get-PhoneSerial {
     return $null
 }
 
+function Test-WrapperAlive {
+    if ($script:mirrorPid -le 0) { return $false }
+    return [bool](Get-Process -Id $script:mirrorPid -ErrorAction SilentlyContinue)
+}
+
 function Start-Mirror {
     if (Get-Process -Name scrcpy -ErrorAction SilentlyContinue) {
         Write-Host 'scrcpy is already open; not starting a second window.'
         return
     }
 
+    # A wrapper that is still starting has not produced scrcpy yet. Launching
+    # again here is what produced duplicate windows during testing.
+    if (Test-WrapperAlive) { return }
+
     $p = Start-Process -FilePath 'powershell' `
         -ArgumentList @('-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', "`"$screen`"") `
         -PassThru -WindowStyle Hidden
 
     $script:mirrorPid = $p.Id
+    $script:mirrorSeen = $false
     Write-Host "phone attached - started scrcpy (wrapper pid $($p.Id))" -ForegroundColor Green
 }
 
@@ -79,11 +112,12 @@ function Stop-Mirror {
         Write-Host 'phone detached - closed scrcpy' -ForegroundColor Yellow
     }
 
-    if ($script:mirrorPid -gt 0) {
-        $wrapper = Get-Process -Id $script:mirrorPid -ErrorAction SilentlyContinue
-        if ($wrapper) { Stop-Process -Id $script:mirrorPid -Force -ErrorAction SilentlyContinue }
-        $script:mirrorPid = 0
+    if (Test-WrapperAlive) {
+        Stop-Process -Id $script:mirrorPid -Force -ErrorAction SilentlyContinue
     }
+
+    $script:mirrorPid = 0
+    $script:mirrorSeen = $false
 }
 
 Write-Host "watching for the phone every $PollSeconds s. Ctrl+C to stop." -ForegroundColor Cyan
@@ -102,6 +136,20 @@ while ($true) {
     }
     elseif (-not $now -and $present) {
         Stop-Mirror
+    }
+    elseif ($now -and $present) {
+        $running = [bool](Get-Process -Name scrcpy -ErrorAction SilentlyContinue)
+
+        if ($running) {
+            $script:mirrorSeen = $true
+        }
+        elseif (-not $script:mirrorSeen -and -not (Test-WrapperAlive)) {
+            # The launch never produced a window and its wrapper has gone, so
+            # it failed. Retry. A window that was seen and then closed by hand
+            # is left closed until the next plug event.
+            Write-Host 'launch produced no window - retrying' -ForegroundColor Yellow
+            Start-Mirror
+        }
     }
 
     $present = $now
