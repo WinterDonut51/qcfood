@@ -1,210 +1,330 @@
 ================================================================================
-QCFOOD - REDESIGN PLAN
-Agreed with the owner (Walter) on 2026-12-02, base commit 64d869b (Rev158).
-This file is the brief for whoever builds it. Read HANDOFF.txt first.
+QCFOOD (K8Foodie) - REDESIGN PLAN
+Rewritten 2026-12-03 at Rev162 (commit 971b9fc) from the owner's decisions in
+the 2026-12-03 chat. Read HANDOFF.txt first. This file is the full brief.
+Sections: 0 Status, 1 Design system, 2 Screen map, 3 Icons, 4 Database,
+5 Testing, 6 Process, 7 Rename, 8 Build order, 9 AppMap reference,
+10 Decisions log, 11 Open items, 12 On hold, 13 Clean-up, 14 Rules.
 ================================================================================
 
 HOW TO USE THIS FILE
 --------------------
-- Work the steps in order. Each step ends with tests on the emulator, then on
-  the phone, then a commit (RevNNN), a journal entry and a master sheet refresh.
-- Every decision below is the owner's. Where a line says OPEN, ask him first.
-- Everything stays in KILOJOULES. No calories anywhere: no switch, no setting,
-  no conversion.
-- Owner's aim, in his words: "a professional grade, quick to use app",
-  "simple clean UX", "more like Instagram", "make it better, cleaner and simple".
+- Work section 8 in order. Each step: build, test on the emulator, then on the
+  phone, commit as RevNNN, push, confirm on GitHub, journal entry, update
+  HANDOFF.txt.
+- Design target: AppMap.html. Where this file says something different, THIS
+  FILE WINS (section 10 lists each change). Where neither covers it, ask Walter.
+- Everything stays in KILOJOULES. No calories anywhere.
+- Owner's aim: "a professional grade, quick to use app", "simple clean UX",
+  "more like Instagram", "make it better, cleaner and simple".
+- Screen ids (D1, C2, L4 ...) are stable: they are the map ids, the test ids
+  and the AutomationIds. Keep them.
 
 
-0. STEP 0 - BEFORE ANYTHING ELSE
---------------------------------
-0.1 Restore the phone's auto-rotate. On 2026-12-02 the assistant launched myAir
-    with "adb shell monkey", which HANDOFF forbids, and it turned the setting on.
-    It was 0 earlier that session and read 1 afterwards. Put it back:
-
-      adb -s RFCX80L46YA shell settings put system accelerometer_rotation 0
-
-    Then read it back and confirm 0. Record the mistake in docs/JOURNAL.md.
-0.2 Never use monkey again, for any app. Use "am start -n <package>/<activity>".
-    To start another app whose activity is unknown, resolve it first:
-      adb shell cmd package resolve-activity --brief <package>
-0.3 Note on screenshots: myAir and some other apps block capture (FLAG_SECURE),
-    so adb, scrcpy and the phone all see black. There is no workaround short of
-    rooting. Use the owner's photos or the myAir web site instead.
+0. STATUS AT REV162
+-------------------
+Done:
+  Step 0   Auto-rotate restored (accelerometer_rotation reads 0). Never use
+           "adb shell monkey" (it turned auto-rotate on); launch with
+           am start -n <pkg>/<activity>. For another app whose activity is
+           unknown: adb shell cmd package resolve-activity --brief <pkg>.
+           myAir and some other apps block capture (FLAG_SECURE): adb,
+           scrcpy and the phone all see black; use the owner's photos.
+  Rev159   AppMap.html prototype + tools/appmap-check.html self-check.
+  Rev160   Food icons 701-800 (Services/FoodIconCatalog.cs, generated),
+           automatic guess from the name, icon picker, schema 8 (IconId),
+           pre-upgrade copy qcfood.db3.pre-v8 on the phone.
+  Rev161   Today restyled: violet palette app-wide (QcPalette/QcTheme), Today
+           header, Nutrient Summary card with rings, meal cards, food icons on
+           rows. Most of this Today layout is replaced in steps 6-7.
+  Rev162   tools/safe-test.ps1 (backup, pm clear, test, restore, SHA-256
+           compare), PRAGMA wal_checkpoint(TRUNCATE) at start-up (phone WAL
+           4,120,032 -> 0 bytes), tools prefer the SDK adb.
+Not done: everything in section 8 from step 2.
+Already built that later steps rely on: all 100 food icons (701-800) with the
+  verified "inside fill" ability (Controls/FoodIconView.Filled); the cook
+  correction is already a decimal (FoodItem.CookedFactor is a double and the
+  form parses decimals) - step 10 only has to keep it so and show e.g. 0.75.
+Not built yet: app icons 601-656 (only drawn in AppMap.html).
+Phone data is reference material: tests may clear it; the app refills itself
+with 9 sample foods, a demo recipe and 24 days of history.
 
 
 1. DESIGN SYSTEM
 ----------------
-1.1 Colours (one set, used everywhere)
-    Primary (themeable) ...... violet #6D4AFF, pressed #5838E0
-    Primary tint ............. pale lilac #F0EBFF, derived from primary
-    Page ..................... white #FFFFFF
-    Soft surface ............. #EFEFEF  (secondary buttons, chips, search field)
-    Hairline ................. #E6E6E6  (card borders, dividers)
+1.1 Colours
+    Main colour (themeable) .. violet #6D4AFF, pressed #5838E0
+    Main tint ................ pale lilac #F0EBFF (active tab patch)
+    Page ..................... white #FFFFFF. No dark theme.
+    Soft surface ............. #EFEFEF (secondary buttons, chips, search, pills)
+    Hairline ................. #E6E6E6 (card borders, dividers)
     Text ..................... #1C1C1E, secondary #737373
-    Verified fill (themeable)  green #12B76A
-    Over limit ............... red #E5484D
-    Under limit .............. green #12B76A
-    Nutrients: Energy orange #FA7E1E, Protein pink #D62976,
-               Fat amber #E8A317, Carbs indigo #4F5BD5
-    Instagram gradient ....... #FEDA75 #FA7E1E #D62976 #962FBF #4F5BD5
-                               Used ONLY on the Create button and the rating dial.
-    The app is white. No dark theme at this stage.
+    Verified colour (themeable) green #12B76A: verified food icon fill, rating
+                               dial, calendar circle mark.
+    Theme red ................ #E5484D: calendar cross, over-target marks.
+    Nutrient colours (FIXED, never themed):
+      Energy orange #FA7E1E, Protein pink #D62976, Fat amber #E8A317,
+      Carbs indigo #4F5BD5.
+    Alert colours (FIXED, reserved for alerts; owner 2026-12-03):
+      alert red #FF1B0F, alert green #00C740. The Today figures do NOT change
+      colour for now (owner: "do away with the red and green colour change at
+      this point"), so these are not used on Today yet. Check that small green
+      text on white is readable before using #00C740.
+    The Instagram gradient is NOT used anywhere any more (see 1.6 and R2).
 
-1.2 Text: Open Sans. Both faces already ship: Resources/Images/Fonts
-    OpenSans-Regular.ttf ("OpenSansRegular") and OpenSans-Semibold.ttf
-    ("OpenSansSemibold"), registered in MauiProgram.cs.
-    Page titles and section titles: semi-bold. Everything else: regular.
-    Never extra-bold. At most one semi-bold item per row. Owner: "the text is
-    very bold in some cases" - this fixes that.
+1.2 Text: Open Sans, already shipped (Resources/Images/Fonts/
+    OpenSans-Regular.ttf "OpenSansRegular" and OpenSans-Semibold.ttf
+    "OpenSansSemibold", registered in MauiProgram.cs). Page and section
+    titles semi-bold, everything else regular, never extra-bold, at most
+    one semi-bold item per row. Owner: "the text is very bold in some
+    cases".
 
-1.3 One button family (owner approved "One button family set, great idea")
-    Primary ........ solid primary colour, white semi-bold text, 10 dp corners
+1.3 One button family, all one height
+    Main ........... solid main colour, white semi-bold text, 10 dp corners
     Secondary ...... soft grey #EFEFEF, no outline, dark text
-    Text button .... red text, for Delete
-    Chip ........... selected = soft grey fill, unselected = thin hairline outline
+    Delete ......... soft grey #EFEFEF pill, BLACK text, same height as Save,
+                     left of Save; looks like a selected meal chip (owner
+                     2026-12-03). Used in every sheet and form.
+    Chip ........... selected = soft grey fill, unselected = hairline outline
     Icon button .... small soft grey rounded square
-    All buttons one height. This closes open question 5 in HANDOVER.
+    Count chip ..... "x2", "x4": small soft grey rounded chip straight after
+                     the food name (owner's drawing 2026-12-03), the same on
+                     Today and in the Log food sheet.
 
-1.4 Bottom sheet (every pop-up, after the owner's Taskr reference)
-    White, 24 dp top corners, title left, round grey X right, small uppercase grey
-    section labels, chips, one full-width primary button pinned at the bottom.
-    Page behind dimmed. Extra details stay behind a "+" chip until needed.
-    Closes four ways: X, tap the dim area, swipe down, phone Back.
+1.4 Bottom sheet (every pop-up; owner's Taskr reference)
+    White, 24 dp top corners, grab handle, title left, round grey X right,
+    small uppercase grey section labels, page behind dimmed, one full-width
+    main button pinned at the bottom where there is one. Closes four ways:
+    X, tap the dim area, swipe down, phone Back.
 
-1.5 Layout rule: NO HORIZONTAL SCROLLING anywhere except the History charts.
-    Chip rows wrap onto a second line (FlexLayout Wrap, as the label chips
-    already do). Long text wraps or ends in an ellipsis.
-    Sideways SWIPES are kept: change day on Today, swipe a row to delete or copy.
+1.5 Layout: NO HORIZONTAL SCROLLING except the History charts. Chip rows wrap
+    (FlexLayout Wrap). Long text wraps or ends in an ellipsis. Sideways
+    swipes exist only on the Today page (change day) and the History charts.
 
-1.6 Create button: round, Instagram gradient inside, white plus.
-    Heartbeat: grows to about 106% then shrinks back, about once a second.
-    The gradient slowly turns inside it, about one cycle per 8 seconds.
-    No glow ring. Stops when the app is in the background, when Android
-    "Remove animations" is on, and while pressed. MAUI animations only.
+1.6 Create (+) button (owner 2026-12-03; replaces the Instagram gradient)
+    Round, white plus, ONE solid colour at a time. It dissolves (cross-fades)
+    from colour to colour: amber #E8A317 -> orange #FA7E1E -> pink #D62976 ->
+    main colour (#6D4AFF by default, follows the theme) -> indigo #4F5BD5,
+    then back the same way (ping-pong), so there is never a big colour jump.
+    About 1.5 s per colour (tune with the owner). Heartbeat: grows to about
+    106% and back about once a second. No glow ring. Stops while pressed,
+    when the app is in the background and when Android "Remove animations"
+    is on. MAUI animations only. (AppMap still shows the old gradient.)
 
-1.7 Theme picker (P3): white sheet like the owner's colour-wheel screenshot.
-    Two chips at the top: Main colour | Verified colour.
-    A hue ring with a draggable handle, a preview circle in the centre, a
-    lightness slider below, preset chips, Reset to default, Done.
-    Changes apply live, no restart. Saved in Preferences.
-    Only the primary colour and the verified colour change. The gradient,
-    nutrient colours and red/green limit marks are fixed.
-    Build note: colours are StaticResource today. Switch them to
-    DynamicResource (and QcPalette to read from the live resources) in step 3,
-    so every later page gets live theming for free.
+1.7 One animation style for the whole app (owner: "cute animation")
+    Out: small quarter spin, shrink, fade. In: pop from small, overshoot to
+    about 110%, settle with a little bounce. About 0.3 s. Used for: the
+    Library tag/sort icon swap, the Today sort header swap and its X, the
+    back icon after the day title. Rows reorder smoothly. Skipped when
+    animations are off. Build, record on the emulator, tune with the owner.
+
+1.8 Undo bar (owner 2026-12-03)
+    Black bar, white text, "Undo" on the right, shown for 4 seconds, after
+    every delete and every "Copied to today". There is NO "Are you sure?"
+    anywhere. Owner: "I may want multiples and they are easy to delete."
+
+1.9 Theme picker (P3): white sheet like the owner's colour-wheel screenshot.
+    Two chips at the top: Main colour | Verified colour. Hue ring with a
+    draggable handle, preview circle, lightness slider, preset chips, Reset
+    to default, Done. Live, no restart, saved in Preferences. Only the main
+    and verified colours change; nutrient, alert and theme-red colours are
+    fixed. Build note: colours are StaticResource today; switch to
+    DynamicResource (and QcPalette to read live resources) so every page
+    themes live.
 
 
-2. APPLICATION MAP
-------------------
-Screen ids are the test ids and the master sheet ids. Keep them stable.
-
+2. SCREEN MAP
+-------------
 TAB BAR: Today | Library | (+) Create | History | Profile
-  Labels under every icon. Active tab: primary colour on a lilac patch.
+  Labels under every icon. Active tab: main colour on the lilac patch.
+  Icons: AppMap's Today (601), Library (602), Profile (605). HISTORY KEEPS
+  THE CURRENT APP ICON (Resources/Images/tab_history.svg: three solid rounded
+  bars, middle one lighter), redrawn in the main colour / grey. Owner: "I
+  like my current history page icon more than the ones found there."
+  Build: hide the Shell tab bar and draw our own bar on the four tab pages
+  (approach A, owner approved). Shell routes //entry, //library, //history,
+  //profile keep working.
 
 D  TODAY
-D1 Today page - keep the card layout the owner liked: big "Today" title,
-   date, plain-colour rings, white meal cards with a "+" and the meal total,
-   text-only rows (name, then brand and amount in grey, then kJ). NO pictures
-   or food icons on Today (owner: "pictures don't need to come through in the
-   home"). exchange/2026-12-02 19-36-32.png is a generated mock-up with the
-   wrong layout and units (kcal, Snacks); do not build from it.
-     Swipe left/right ......... previous / next day
-     Tap title or date ........ D2 Calendar
-     Reset cross .............. back to today, or clear the sort
-     Tap energy/protein ring .. sort the day by that nutrient
-     Meal card + .............. C2 Food picker, meal preset
-     "Copy yesterday's <meal>"  chip on an empty meal, one tap
-     Tap a row ................ D3     Tap an "x4" row ... D4
-     Swipe row left ........... delete, then D5 Undo toast
-     Swipe row right .......... copy to today
-     Recipe rows .............. "Chicken Parmigiana" / "Recipe - 250 g"
-   RINGS (owner: going over is bad; protein is the only good one):
-     Energy, fat, carbs: fill while under the limit; over the limit the ring
-       turns into a RED CROSS.
-     Protein: fills; turns into a STAR only when protein is met AND energy,
-       fat and carbs are all still under. Otherwise it stays a full ring.
-     Short morph animation, reversible when an entry is removed.
-D2 Calendar sheet (shared with History): month arrows, day grid, chips Today /
-   This week, Done. Day marks follow the same rule: green ring = all under,
-   red cross = anything over, star = good day (replaces the flexed-arm emoji).
-D3 Edit entry sheet: amount, servings stepper, Raw/Cooked if the food has a
-   Cook Correction, meal chips, live totals, red Delete, Save.
-D4 Grouped entries sheet: one line per entry, tap opens D3, Delete all.
-D5 Undo toast, about 5 seconds. Replaces "are you sure" on deletes.
+D1 Today page
+   Header:
+     Day title: "Today", "Yesterday", "Tomorrow", otherwise the weekday spelt
+       in full ("Monday"). One fixed text size for every day, small enough to
+       fit the longest word plus the back icon.
+     On any day other than today, the back icon (617, curved arrow) follows
+       the title, e.g. "Yesterday <-". It pops in and out with the 1.7
+       animation. Tap it: back to today.
+     Date line under the title with a down chevron: "Wed 2 Dec 2026 v".
+       Tapping the title or the date opens D2 Calendar. No calendar icon.
+     NO day arrows (removed). NO "Back to today" chip.
+     Swipe anywhere on the page left/right: previous / next day.
+   Nutrient block under the header, full width, a 2 x 2 grid, each cell
+   left-aligned, icon then figures, single spaces:
+       [bolt] 1,200 / 13,470 kJ    [drop] 40 / 50 g
+       [drumstick] 160 / 200 g     [wheat] 150 / 200 g
+     Small regular text in the secondary grey (like AppMap's "Fat 71.7 / 90 g"
+     line). Icons 642-645 in their nutrient colours, slightly LARGER than the
+     text. Figures do not change colour for now. Shown on every day.
+     If the energy text is too wide for its column, fat moves down a line
+     first:
+       [bolt] 1,200 / 13,470 kJ
+       [drumstick] 160 / 200 g  [drop] 40 / 50 g
+       [wheat] 150 / 200 g
+     and if still too wide, four lines, one nutrient each.
+     Tap an icon: sort the day by that nutrient (see Sort below).
+   REMOVED from Today: rings, the Nutrient Summary card and any nutrient
+     slide-up, the search bar, the Breakfast/Lunch/Dinner chips, the
+     "Fat . Carbs" line, red cross / star on Today, the day arrows.
+   Meal cards (white, hairline, 16 dp): Breakfast, Lunch, Dinner, Snacks.
+     Header: meal icon (628 cup, 629 sun, 630 moon, a new Snacks icon), title,
+     "927 kJ . 8.2 g protein", round grey + on the right. The + is there on
+     EVERY day (past days too) and opens C2 for that meal and day.
+     Empty meal: "Copy yesterday's <meal>" chip (one tap), else
+     "Nothing logged".
+     Rows: food icon (food icons stay on Today), name + count chip "x2",
+     brand . amount in grey, figure on the right (kJ, or the sort nutrient).
+     Tap a row: D3. Tap an "x2"/"x4" row: D4. NO swipes on rows.
+     Past days only: a small inline + in front of the row's figure (whatever
+     figure is showing). Tap: copy that entry to today, Undo bar
+     "Copied to today".
+   Sort: tap a nutrient icon. All the day's foods merge into one list,
+     highest first. The first card's header changes with the 1.7 animation:
+     the meal icon becomes the nutrient icon, "Breakfast" becomes
+     "Energy (kJ)" / "Protein (g)" / "Fat (g)" / "Carbs (g)", followed by the
+     round grey X. Other cards fold away; rows reorder smoothly; the chosen
+     icon in the block is lightly highlighted. Leave the sort with the X, the
+     same icon again, or phone Back. A different icon switches the sort.
+     Food can still be added while sorted (the + stays).
+D2 Calendar sheet (shared with History): month arrows, day grid, chips
+   Today / This week, Done. Day marks, centred over the date number:
+     Cross (theme red) ... energy, fat or carbs over its target.
+     Star ................ protein over its goal and nothing over. Replaces
+                           the circle; slightly larger; soft rounded points;
+                           outline only, no fill; theme yellow close to the
+                           fat amber.
+     Circle (verified) ... energy, fat and carbs under, and protein within
+                           20% of its goal (80-99%).
+     No mark ............. otherwise (e.g. nothing over, protein under 80%).
+     Check order: cross, then star, then circle.
+D3 Edit entry sheet: food name and brand, amount box, servings stepper,
+   Raw/Cooked if the food has a cook correction, meal chips (Breakfast,
+   Lunch, Dinner, Snacks; wrap if needed), live totals (energy, protein, fat,
+   carbs), Delete pill (black text) left, Save right. Delete -> Undo bar.
+D4 Grouped entries sheet: one line per entry, tap opens D3, Delete all
+   (-> Undo bar).
+D5 Undo bar (1.8).
 
 C  CREATE
-C1 Create new sheet: Log food -> C2, New ingredient -> L4, New recipe -> R2.
-C2 Food picker, ONE sheet used by Log food, meal +, and recipe ingredients.
-   Search, RECENT chips, FREQUENT list (foods and recipes).
-   Pick one -> AMOUNT chips: last, 1 serve, 100 g, Custom.
-   WEIGHED chips Raw / Cooked, only when the food has a Cook Correction.
-   MEAL chips preset from the time of day; hidden inside a recipe.
-   Button "Add to <meal>" or "Add to recipe".
-   Target: a food you have had before is logged in 3 taps.
+C1 Create new sheet (from the + tab): Log food -> C2, New ingredient -> L4,
+   New recipe -> R2.
+C2 Log food sheet. ONE sheet for Create > Log food, every meal +, and recipe
+   ingredients (titled "Add ingredient" there).
+   Top, laid out like the top of Library (without the title):
+     Foods | Recipes switch, search ("Search foods and recipes"), location
+     chips that wrap, then the FREQUENT list. Frequent is ranked by the
+     number of ENTRIES, not by quantity eaten. Recipes are listed on the
+     Recipes side. No RECENT chips (dropped). No match: "+ New ingredient"
+     -> L4 with the search text as the name.
+   After picking a food (selected row: icon, name, brand, count chip, X):
+     AMOUNT: the amount box is ALWAYS open (the "Custom" chip is removed),
+       with quick chips: last amount, 1 serve, 100 g.
+     QUANTITY: - / + stepper. Quantity 2 logs two entries, shown as the "x2"
+       count chip straight after the food name (the red box on the owner's
+       screenshot), the same chip as on Today.
+     WEIGHED: Raw / Cooked chips, only when the food has a cook correction.
+     MEAL chips: Breakfast, Lunch, Dinner, Snacks, preset from the time of
+       day (Breakfast/Lunch/Dinner only; Snacks is never auto-picked). Hidden
+       inside a recipe.
+     Live totals (energy, protein, fat, carbs).
+     Button: "Add to <meal>" or "Add to recipe".
+   Target: a food logged before is logged in 3 taps.
 
-L  LIBRARY
-L1 Foods: Foods|Recipes switch, search, location chips (wrap), "Not verified"
-   chip. Rows show the food icon. Tap a food -> L3. Pencil -> L5.
-L2 Recipes: same top bar, recipe list. Tap -> R1.
-L3 Food label card, styled like the back of the pack. Icon at top,
-   "Verified 2 Dec 2026" when verified. Per serve and per 100 g columns,
-   14 fields, rounded for display. Location chips. Edit -> L4, Log this -> C2.
-L4 Ingredient form (new and edit). Fields, matching Easy Diet Diary's list:
+L  LIBRARY (owner: "this page is very good" - build as AppMap shows it)
+L1 Foods: title "Library" with two small grey square buttons (tag/sort,
+   then +), Foods | Recipes switch, grey search bar "Search foods", location
+   chips that wrap (Bag, Bench, Drinks, Freezer, Fridge, Meat, Pantry, Sups
+   ...) plus "Not verified". One white card of rows: food icon, name, brand .
+   amount in grey, kJ, chevron. VERIFIED FOODS: the inside of the icon fills
+   with the verified colour (owner: "retain the green icon verification
+   method"). Tap a food -> L3. + -> L4.
+   Top-right button on Foods: the TAG icon (622), which opens L5 Labels.
+L2 Recipes: same top. Rows: recipe photo, name, "Serves 4 . 999 kJ per
+   serve", star 8/10. Tap -> R1. Top-right button on Recipes: a new SORT
+   icon (621, up/down arrows) that opens a small sheet: A-Z, Last used,
+   Rating (highest first), Newest. The choice is remembered. Switching
+   Foods <-> Recipes swaps the tag and sort icons with the 1.7 animation.
+L3 Food label card, styled like the back of the pack, with a back arrow.
+   Icon at top, "Verified 2 Dec 2026" when verified. Per serve and per 100 g
+   columns, 14 fields, rounded for display. Location chips. Edit -> L4,
+   Log this -> C2.
+L4 Ingredient form (new and edit):
      Icon (tap -> L6)
      Name*  Brand  Serving size* (g / mL)  Energy* (kJ only)
      Protein  Fat total  Saturated fat  Carbohydrate  Sugars  Dietary fibre
      Sodium (mg)
      "+ More nutrients": Calcium (mg)  Potassium (mg)  Phosphorus (mg)
-     Cook Correction, location chips
+     Cook correction: a DECIMAL, e.g. 0.75 for chicken.
+     Location chips.
      Verified switch: "I've checked these values against the packet".
-       Manual only. It never switches itself off. Saves the date.
-     Save pinned, Delete in edit mode.
+       Manual only, never switches itself off, saves the date.
+     Save pinned; Delete pill (black text) in edit mode -> Undo bar.
    Type either per serve or per 100 g; the other column is worked out.
    Display rounding: 1 decimal, 2 for very small values. Never show float
    noise such as 3.5999999999999996 (Easy Diet Diary does).
 L5 Labels sheet: add, rename, delete. Bag is protected.
-L6 Icon picker: search box, 100 icons under 10 headings, vertical scroll only.
-   Typing a food name suggests a matching icon.
-
+L6 Icon picker: search box ("Search icons, e.g. avo"), then a row of
+   SELECTABLE HEADING CHIPS (Fruit, Vegetables, Meat and poultry, Animals,
+   Fish and seafood ..., wrapping), placed where the owner's arrow points:
+   tapping one jumps to / filters that heading. Then "No icon (plate)", then
+   the icons under their headings, vertical scroll only. The guess is
+   outlined; an "Automatic" chip undoes a manual pick. Typing a food name
+   suggests a matching icon.
 
 R  RECIPES
-R1 Recipe page, like an Instagram post: photo, name, rating dial (x/10),
-   source chip that opens TikTok / YouTube / Instagram / the browser, serves,
-   serving size, per-serve totals, ingredients, method. Edit -> R2, Log -> R4.
-R2 Recipe editor: photo slot (R3), name, link, rating dial (0-10, whole
-   numbers, drag round the ring), serving size (g / mL), serves stepper,
-   ingredients via C2 (each row shows amount and Raw/Cooked, from the food's
-   Cook Correction - owner: no separate cooked-weight field), method box,
-   Save pinned, Delete in edit mode.
+R1 Recipe page, like an Instagram post, back arrow: photo, name, rating
+   dial (x/10, verified colour), source chip that opens TikTok / YouTube /
+   Instagram / the browser (shows that site's mark, or a globe for any other
+   website), serves, serving size, per-serve totals, ingredients, method.
+   Edit -> R2, Log -> R4.
+R2 Recipe editor: photo slot (R3), name, link (paste any address: TikTok,
+   YouTube, Instagram or a website), rating dial (0-10 whole numbers, drag
+   round the ring, filled in the VERIFIED colour - no Instagram gradient),
+   serving size (g / mL), serves stepper, ingredients via C2 (each row shows
+   amount and Raw/Cooked from the food's cook correction; no separate
+   cooked-weight field), method box, Save pinned, Delete pill in edit mode.
    Per serve = recipe totals x serving size / sum of ingredient weights.
-R3 Photo source sheet: Take photo (MediaPicker.CapturePhotoAsync) or Choose
-   from gallery (MediaPicker.PickPhotoAsync). Copy the file into
-   AppDataDirectory so it survives deletion from the gallery.
-R4 Log recipe sheet: serves chips (1, 2, Custom), meal chips, Add.
-   Logged as ONE diary entry with RecipeId set; shows "Recipe - 250 g".
-   This takes "Recipe workflow" off hold.
-Later, not now: QCFood as an Android Share target, to save a TikTok link
-straight into a new recipe.
+R3 Photo source sheet: Take photo (MediaPicker.CapturePhotoAsync), Choose
+   from gallery (MediaPicker.PickPhotoAsync), Remove photo. Copy the file
+   into AppDataDirectory so it survives deletion from the gallery. Camera
+   permission approved by the owner.
+R4 Log recipe sheet: serves chips (1, 2, Custom), meal chips, Add. Logged as
+   ONE diary entry with RecipeId set; shows "Recipe - 250 g".
+R5 TikTok Share target (owner: "i do like saving recipes from TikTok's
+   Share menu idea"): QCFood appears in Android's Share list; sharing a
+   TikTok (or any) link opens R2 with the link filled in.
 
 H  HISTORY - keep what it has, restyle only (owner: "keep it simple and
    minimal like what we already have"). No myAir copy.
 H1 Range card (arrow back, range, tap -> D2). Energy, Protein, Fat, Carbs
-   charts. KEEP the dashed AVERAGE line and the "Daily average" figure on every
-   chart (owner: "make sure you have the average element built in").
-   Keep the target line, drag one day at a time, tap a bar to select, tap the
-   bubble to open that day in D1. Charts are the only horizontal movement.
-   No Week/Month switch, no extra nutrient chips.
+   charts in the FIXED NUTRIENT COLOURS (the app currently uses violet,
+   green, #C77700 and #7B61D3 in Pages/HistoryPage.xaml.cs lines 29-38;
+   change them), each title with its nutrient icon 642-645. KEEP the dashed
+   AVERAGE line and the "Daily average" figure on every chart. Keep the
+   target line, drag one day at a time, tap a bar to select, tap the bubble
+   to open that day in D1. Charts are the only horizontal movement. No
+   Week/Month switch, no extra nutrient chips. Over-target marks: theme red.
 
 P  PROFILE
-P1 Grouped cards: Daily targets (kJ, g), meal windows, week start,
-   Theme colour -> P3, Data (remove sample data), Developer -> P2.
-   On-hold features (AI connection, Backup) stay hidden until they exist.
-P2 Icon gallery: icons 601-656, food icons 701-800, every button, numbered.
-P3 Theme colour sheet (see 1.7).
+P1 Grouped cards: Daily targets (kJ, g; each row with its nutrient icon),
+   meal windows, week start, Theme colours -> P3, Data (remove sample data),
+   Developer -> P2. On-hold features (AI connection, Backup) stay hidden.
+P2 Icon gallery: icons 601-656, food icons 701-860, every button, numbered.
+P3 Theme colour sheet (1.9).
 
 GOING BACK
   Any sheet ........ X, dim area, swipe down and phone Back all close it
-  R1, R2, P2 ....... back arrow and phone Back return
+  L3, R1, R2, P2 ... back arrow and phone Back return
+  D1 sorted ........ phone Back clears the sort first
   D1 on another day  phone Back goes to today
   D1 on today ...... phone Back leaves the app (today it returns true and
                      does nothing - EntryPage.OnBackButtonPressed; fix)
@@ -213,12 +333,14 @@ GOING BACK
 
 3. ICONS
 --------
-One family: outline, 24 dp grid, 2 dp rounded strokes, #1C1C1E, primary colour
+One family: outline, 24 dp grid, 2 dp rounded strokes, #1C1C1E, main colour
 when active; tab icons also have a filled active version. Draw every icon as
 MAUI Path geometry or as SVG with NO <text> element (MAUIR0001 trap, Rev145).
 The owner's Banana sheets in exchange/ are references only; redraw cleanly.
 
-3.1 App icons 601-656 (replace the old 601-607 asset numbering)
+3.1 App icons 601-656 (replace the old 601-607 asset numbering). NOT BUILT
+    YET: they exist only in AppMap.html. Build each one when a step needs it;
+    all done by step 13. Exception: the History tab keeps the current icon.
  601 Today (book + bookmark)   602 Library (books on shelf)  603 Create (plus in circle)
  604 History (3 bars)          605 Profile (head+shoulders)  606 Back (arrow left)
  607 Close (X)                 608 Chevron left              609 Chevron right
@@ -238,11 +360,17 @@ The owner's Banana sheets in exchange/ are references only; redraw cleanly.
  649 Under limit (tick ring)   650 Over limit (X ring)       651 Good day (star)
  652 Meal windows (clock)      653 Settings (gear)           654 Data (cylinder)
  655 Info (i in circle)        656 Assistant (sparkles, on hold)
+    NEEDED, no number yet: a Snacks meal icon (same style as 628-630, e.g.
+    an apple or biscuit); give it the next free number when drawn.
+    617 is also the "back to today" icon after the day title (D1).
+    621 is the Library Recipes sort button; 622 the Foods tag button.
+    642-645 are used on Today (nutrient block), History titles and Profile.
 
-3.2 Food icons 701-800, two layers: OUTLINE and INSIDE. The inside fills with
-the verified colour when the food is verified; otherwise it is empty.
-Used in Library, label card, food picker, recipe ingredients. NOT on Today.
-Foods with no icon show a plain plate. Recipes use their photo, else 626.
+3.2 Food icons 701-800: BUILT (Rev160). Two layers: OUTLINE and INSIDE. The
+    inside fills with the verified colour when the food is verified;
+    otherwise it is empty. Used in Library, label card, food picker, recipe
+    ingredients AND on Today rows. Foods with no icon show a plain plate.
+    Recipes use their photo, else 626.
  701-710 Fruit: apple banana orange grapes strawberry blueberries watermelon
          mango pineapple avocado
  711-720 Vegetables: carrot broccoli potato tomato lettuce onion capsicum corn
@@ -263,199 +391,330 @@ Foods with no icon show a plain plate. Recipes use their photo, else 626.
          lollies popcorn muffin honey
  791-800 Drinks and extras: water coffee tea juice soft-drink alcohol
          protein-shake supplement sauce-bottle oil
-Store the choice as FoodItem.IconId (the number). Name-to-icon suggestion is a
-keyword table in code, e.g. "avocado" -> 710, "sourdough"/"bread" -> 751.
+Stored as FoodItem.IconId: 0 = automatic, guessed from the name every time it
+is drawn (Services/FoodIcons.Guess: longest whole-word match, name before
+brand). Any other value is the owner's pick and is never changed. Keywords:
+tools/gen/icon-keywords.ps1. Services/FoodIconCatalog.cs is GENERATED from
+the shapes in AppMap.html by tools/gen/gen-food-icons.ps1; edit the shapes
+or keywords there, then regenerate.
+
+3.3 New food icons 801-860 (owner 2026-12-03; step 8). Same two-layer style.
+    DRAW ALL 60 FIRST and show the owner a preview sheet (large and small,
+    plain and verified-filled) before they go into the app.
+ 801-810 Fruit (joins Fruit): pear lemon kiwifruit cherries peach plum
+         raspberry coconut passionfruit pomegranate
+ 811-820 Vegetables (joins Vegetables): cucumber zucchini eggplant peas
+         green-beans cauliflower spinach garlic sweet-potato beetroot
+ 821-830 Meat cuts (joins Meat and poultry): t-bone scotch-fillet rump
+         eye-fillet lamb-rack lamb-shank chicken-thigh chicken-wing
+         pork-belly pork-ribs
+ 831-840 Animals (NEW heading "Animals"): side-on outlines, body = inside:
+         bull(beef) dairy-cow(milk) sheep(lamb) pig(pork) kangaroo chicken
+         turkey duck goat deer(venison)
+ 841-860 Protein-focused, healthy, commonly eaten Western foods (owner: "with
+         the emphasis on protein healthy foods"), any heading:
+         whole-roast-chicken tuna-steak turkey-slices beef-jerky edamame
+         quinoa protein-bar meat-skewer meatballs boiled-egg kefir
+         protein-pancakes rice-cakes overnight-oats smoothie-bowl
+         burrito-bowl poke-bowl wholegrain-crispbread frozen-berries
+         protein-pudding. Check each against 701-800 when drawing; swap any
+         duplicate and show the owner the final list on the preview.
+    Keywords: "t-bone" -> t-bone, "kangaroo"/"roo" -> kangaroo, a cut word
+    beats an animal word ("lamb shank" -> lamb shank, "lamb" alone -> sheep).
+    Move to the new, more exact icons: lemon/lime (from orange 703), cherry
+    (from 706), peach (from 708), raspberry (from 705), garlic (from 716),
+    zucchini (from 720), cauliflower (from 712), sweet potato (from 713).
+    Generator: today it reads only 701-800 and works out the heading from the
+    number ((id-701)/10). Give it an explicit heading per icon, read 701-860,
+    add the "Animals" heading. tools/icon-test.ps1: expect 160 icons and the
+    new guesses. The L6 heading chips include Animals.
 
 
-4. DATABASE v8 (owner: "yes, rebuild in the most efficient stable way")
-------------------------------------------------------------------------
-Schema 7 -> 8, ADDITIVE ONLY. Nothing renamed, deleted or rebuilt.
-4.1 Safety, in this order:
-    a. Before install: pull the phone database to
-       %USERPROFILE%\qcfood-backup\RevNNN\ (run-as cat of files/qcfood.db3,
-       -wal and -shm, through cmd.exe so the bytes are not re-encoded).
-    b. In the app, before migrating: copy qcfood.db3 to qcfood.db3.v7-backup
-       in AppDataDirectory (after a checkpoint, so the copy is complete).
-    c. Test the migration on the emulator, then on a COPY of the phone
-       database on the PC, then on the phone.
-4.2 New columns (sqlite-net CreateTableAsync adds missing columns itself;
-    MigrateAsync only sets defaults):
+4. DATABASE
+-----------
+4.1 Safety, every schema change, in this order:
+    a. Before install: back up the phone app data with tools/safe-test.ps1
+       -BackupOnly (to %USERPROFILE%\qcfood-backup\RevNNN\).
+    b. In the app, before migrating: QcDatabase.BackupBeforeUpgrade copies
+       qcfood.db3 (+wal, +shm) to qcfood.db3.pre-v{N} once (built, Rev160).
+    c. Test the migration on the emulator, then on a COPY on the PC (sqlite3
+       -readonly), then on the phone.
+    ADDITIVE ONLY: nothing renamed, deleted or rebuilt. sqlite-net
+    CreateTableAsync adds missing columns itself; MigrateAsync only sets
+    defaults. The phone data is reference material, but keep the backups.
+4.2 Schema 8 - DONE (Rev160): FoodItem.IconId (int, 0 = automatic).
+4.3 Schema 9 (step 9):
       FoodItem ...... CalciumMg, PotassiumMg, PhosphorusMg (double, 0)
-                      IconId (int, 0 = none), IsVerified (bool, false),
-                      VerifiedUtc (DateTime?, null)
+                      IsVerified (bool, false), VerifiedUtc (DateTime?, null)
       Recipe ........ PhotoPath (string?), SourceUrl (string?),
                       Rating (int, 0 = unrated), Serves (int, 1),
                       ServingIsMl (bool, false)
-      FoodLogEntry .. none. RecipeId already exists and is unused - start
-                      filling it when a recipe is logged (R4).
+      FoodLogEntry .. no new column. RecipeId already exists and is unused -
+                      start filling it when a recipe is logged (R4).
+      MealCategory .. add Snacks = 3 (step 5). Schema 2 moved the old Snacks
+                      rows to Dinner; they stay in Dinner (cannot be told
+                      apart). Update the "three periods only" comment in
+                      Models/Nutrition.cs and AppSettings.MealFor (never
+                      returns Snacks).
     Already present, no change: FatSaturatedGrams, SugarsGrams,
-    DietaryFibreGrams, SodiumMg, Recipe.DefaultServingGrams (= serving size),
-    RecipeIngredient.IsCooked, FoodItem.CookedFactor.
-4.3 Checkpoint: the phone's qcfood.db3-wal was 4,120,032 bytes on 2026-12-02
-    (defect 7 was closed on emulator figures). Run
-    "PRAGMA wal_checkpoint(TRUNCATE);" once at start-up after the migration.
-    Removes nothing.
-4.4 NutritionTotals gains the new nutrients only where they are displayed;
+    DietaryFibreGrams, SodiumMg, Recipe.DefaultServingGrams (= serving
+    size), RecipeIngredient.IsCooked, FoodItem.CookedFactor (double: the
+    decimal cook correction, default 1.3).
+4.4 Checkpoint - DONE (Rev162): PRAGMA wal_checkpoint(TRUNCATE) once at
+    start-up (QcDatabase.CheckpointAsync). Phone WAL 4,120,032 -> 0 bytes.
+4.5 NutritionTotals gains the new nutrients only where they are displayed;
     targets and charts stay energy, protein, fat, carbs.
 
 
-5. TESTING (owner: test every button and feature on the emulator, then repeat
-   on the phone through scrcpy when it is plugged in)
+5. TESTING (owner: test every button and feature on the emulator, then
+   repeat on the phone through scrcpy; full automatic system APPROVED
+   2026-12-03, step 2)
 ------------------------------------------------------------------------------
 5.1 Every control gets AutomationId = its map id (D1.5, L4.Save, 601 ...).
     Built-in MAUI, no package. Tests find controls by id, not by position.
-    Today no control has an AutomationId.
+    Today only TodayTitle has one (D1.1).
 5.2 tools/uitest.json: every check as steps plus an expected result, written
-    from section 2. About 120 checks, one or more per numbered control. Must
-    include: every sheet closes by X, dim area, swipe down and Back; the Back
-    rules; no element wider than the screen and no horizontal scroll outside
-    the History charts; rings, cross and star rules; recipe log shows
-    "Recipe - 250 g"; label card shows all 14 fields rounded; verified fill;
-    theme change and Reset; History average line on all four charts.
-5.3 tools/uitest.ps1 -Device emulator|phone:
-      build with -p:EmbedAssembliesIntoApk=true, install, am start (never
-      monkey), drive with input tap/swipe, read with uiautomator dump, compare,
-      screenshot on failure, count crash.log entries before and after.
-    Writes TestReport.html: pass/fail per check, screenshot beside each fail.
-5.4 Order every build: emulator first (start Galaxy_S24_Sim with Quick Boot
-    if it is not up, -s emulator-5554), all checks must pass; then the phone
-    (-s RFCX80L46YA) while the owner watches in scrcpy.
-5.5 Protecting the owner's data on the phone (owner approved):
-      back up qcfood.db3 (+wal, +shm) to the PC, record SHA-256,
-      pm clear com.qcfood.tracker, run the tests on the sample data,
-      restore the files with run-as, compare SHA-256 - must match.
-    On the emulator just pm clear.
+    from section 2. About 120+ checks, one or more per numbered control.
+    Must include: every sheet closes by X, dim area, swipe down and Back; the
+    Back rules; no element wider than the screen and no horizontal scroll
+    outside the History charts; nutrient block layout and sort; calendar
+    cross / star / circle rules; Undo bar after delete and copy; x2 count
+    chip; recipe log shows "Recipe - 250 g"; label card shows all 14 fields
+    rounded; verified fill; theme change and Reset; History average line on
+    all four charts; the Create button changes colour over time.
+5.3 tools/uitest.ps1 -Device emulator|phone: build with
+    -p:EmbedAssembliesIntoApk=true, install, am start (never monkey), drive
+    with input tap/swipe, read with uiautomator dump, compare, screenshot on
+    failure, count crash.log entries before and after. Writes TestReport.html:
+    pass/fail per check, screenshot beside each fail.
+5.4 Order every build: emulator first (Galaxy_S24_Sim, Quick Boot,
+    -s emulator-5554), all checks must pass; then the phone (-s RFCX80L46YA)
+    while the owner watches in scrcpy.
+5.5 Phone data: tools/safe-test.ps1 (BUILT, Rev162) backs up, pm clears, runs
+    a test, restores and compares SHA-256. The data is reference material, so
+    it is optional, but use it when a test changes data.
 5.6 Both pass counts go in the journal for every build.
+5.7 Existing tests: tools/smoke.ps1 (all four tabs, crash count) and
+    tools/icon-test.ps1 (16 checks) stay until uitest.ps1 covers them.
+    tools/appmap-check.html checks the prototype (67 checks; it still tests
+    the OLD prototype rules such as swipe-delete and the gradient).
+5.8 Visual changes (animations, nutrient block, + colours, new icons): build,
+    show the owner a screenshot or screen recording, tune, then finish.
 
 
-6. BUILD ORDER
---------------
-Each step: tests for the new parts, emulator run, phone run, commit RevNNN,
-push, git show HEAD:<path>, master sheet -Capture, journal entry.
-  0  Step 0 (section 0).
-  1  DONE (first version, awaiting the owner's approval). AppMap.html in the
-     repo root. Self-check: tools/appmap-check.html (67 checks, see 9.3).
-     Original brief: AppMap.html in the repo root: the map (section 2) as clickable boxes; a
-     clickable prototype of every screen in a 1080x2340 phone frame at font
-     scale 1.15 with working Back, Home and Recents; the beating Create
-     button; the theme picker; rings/cross/star; icons 601-656 and 701-800;
-     verified fills. OWNER APPROVES SCREEN BY SCREEN BEFORE ANY APP CODE.
-  2  Test framework on the CURRENT app (5.1-5.3), proven on the emulator.
-  3  Design system: colours to DynamicResource, button family, sheet control,
-     text weights, theme picker P3. Replace SheetOverlay with the new sheet;
-     this also removes open defect 8 (HideNow during ShowAsync).
-  4  Database v8 (section 4), with both backups.
-  5  Create button + C1 + C2 food picker.
-  6  Today D1-D5, rings, swipes, Undo.
-  7  Library L1-L6, label card, 14 fields, icons, Verified.
-  8  Recipes R1-R4, photo, link, rating dial, log as one entry.
-  9  History restyle, average line kept.
- 10  Profile P1-P3, hide on-hold cards, gallery P2 renumbered.
- 11  RENAME to K8Foodie (owner chose the FULL rename, see section 9.1). Do it as
-     its own step, after step 2 (the test framework) so the tests can prove the
-     diary survived the move.
+6. PROCESS
+----------
+6.1 Design process (owner asked whether this is the normal professional way).
+    It is: requirements -> map of screens and flows -> clickable prototype ->
+    owner tries it -> changes -> approve -> build in small tested steps.
+    Two habits: "Try these" tasks (the owner does real jobs in the prototype
+    or app and says where he hesitated; fix those first), and real use after
+    each build step (a few days on the phone, notes on anything slow).
+6.2 OWNER DECISION 2026-12-02: stop growing AppMap.html; build the app
+    directly, one feature per Rev. 2026-12-03: AppMap.html is the design
+    TARGET ("AppMap is pretty good and got a good direction. AppMap wins, it
+    just far from complete"). It is not edited further except to add icon
+    shapes for the generator (3.3). Where this plan differs, this plan wins.
+6.3 Every build: -p:EmbedAssembliesIntoApk=true (or the phone runs old code),
+    emulator first, then the phone, am start (never monkey), crash.log count,
+    screenshot read back.
+
+
+7. RENAME TO K8FOODIE (step 14; owner chose the FULL rename)
+------------------------------------------------------------
+New application id com.k8foodie.app, code namespace, project and folder
+names, and the GitHub repo (WinterDonut51/qcfood). A new application id is a
+NEW app with empty data, so move the data across:
+  a. back up com.qcfood.tracker with tools/safe-test.ps1 -BackupOnly;
+  b. install K8Foodie alongside, push the backup into its files folder with
+     run-as, open it, check the entry count and totals match;
+  c. only then uninstall com.qcfood.tracker, after the owner confirms.
+Rename the GitHub repo in its Settings (GitHub redirects the old URL), then
+"git remote set-url origin", and rename the local folder last, with VS Code
+closed. Update HANDOFF, docs, tools paths (package name in smoke, safe-test,
+icon-test, mastersheet archive) and the Scrcpy button. The prototype already
+says K8Foodie.
+
+
+8. BUILD ORDER (owner approved 2026-12-03; priorities 1 = first)
+---------------------------------------------------------------
+Each step: build, emulator, phone, commit RevNNN, push, git show HEAD:<path>,
+journal entry, update HANDOFF.txt. Visual steps: show the owner, then finish.
+  0  DONE  Auto-rotate, AppMap.html (Rev159), food icons + schema 8 (Rev160),
+           Today restyle + violet palette (Rev161), safe testing + WAL
+           checkpoint (Rev162), handover docs refreshed (2026-12-03).
+PRIORITY 1 - foundations
+  2  Automatic test system (section 5): AutomationId = map id on every
+     existing control, tools/uitest.json, tools/uitest.ps1, TestReport.html.
+     Each later step adds its checks.
+  3  Tab bar + Create button: custom bar (approach A, 2 TAB BAR), icons
+     601/602/605 + the kept History icon, the colour-fading + (1.6), C1
+     Create new (Log food opens the current Library search until step 5).
+     Back from other tabs goes to Today.
+  4  Bottom sheet control (1.4) for every pop-up (retires
+     Controls/SheetOverlay.cs and defect 8: HideNow during ShowAsync), the
+     button family (1.3, Delete pill), text weights (1.2), the animation
+     style (1.7), the 4-second Undo bar (1.8, no confirmations), D2 calendar
+     in AppMap's look with the cross / star / circle marks.
+PRIORITY 2 - Today and logging (everyday use)
+  5  C2 Log food sheet (Foods|Recipes, search, location chips, Frequent by
+     entry count, amount box always open, quantity stepper with x2, Raw/
+     Cooked, meal chips) + Snacks as the fourth meal (MealCategory 3, Today
+     card, chips everywhere, never auto-picked).
+  6  Day navigation and rows: remove day arrows, swipe anywhere to change
+     day, day titles (Today/Yesterday/Tomorrow/full weekday, one size), the
+     617 back icon after the title with animation, date chevron opens D2,
+     Back rules (Today closes the app), no row swipes, x2 chip after the
+     name, D4 with Delete all, + on every meal every day, past-day inline +
+     copy with Undo, "Copy yesterday's <meal>".
+  7  Today rework: remove rings, Nutrient Summary card, search bar and meal
+     chips; the 2 x 2 nutrient block with its wrap rule; tap an icon to sort
+     (header swap animation, X, same icon or Back to leave); meal icons incl.
+     the new Snacks icon; meal totals line.
+PRIORITY 3 - icons, data and library
+  8  New food icons 801-860 (3.3): draw, show the preview, then generate,
+     keywords, Animals heading, tests.
+  9  Database schema 9 (4.3), with both backups.
+ 10  Library L1-L6: AppMap layout, verified fill, Not verified filter, tag /
+     sort button with the swap animation, sort sheet, label card, 14-field
+     form with the decimal cook correction and Verified switch, L6 heading
+     chips.
+PRIORITY 4 - recipes
+ 11  Recipes R1-R5: page, editor, photo (camera), any link, rating dial in
+     the verified colour, log as one entry "Recipe - 250 g", TikTok Share.
+PRIORITY 5 - polish
+ 12  History restyle (H1): nutrient colours and icons, average line kept.
+ 13  Profile P1-P3: grouped cards, live theme colours (1.9), gallery P2
+     renumbered (601-656, 701-860), on-hold cards hidden, remaining 601-656
+     icons finished.
+PRIORITY 6 - last
+ 14  Rename to K8Foodie (section 7).
+Any time (low priority): the clean-up in section 13.
 No new NuGet packages are needed for any step. Ask the owner if that changes.
 
 
-7. RULES THAT STILL BIND (from HANDOFF.txt and docs/SESSION-BRIEF.md)
----------------------------------------------------------------------
-- ASCII only in files you write. docs/*.md are UTF-16LE; append raw bytes.
+9. APPMAP.HTML REFERENCE
+------------------------
+One self-contained file in the repo root; open it by double-clicking. Tabs:
+Prototype (phone frame 360x780 dp = the S24 at density 480, text 115%,
+working Recents/Home/Back keys), Map, Icon gallery (601-656, 701-800 with a
+verified toggle), Building blocks. "Numbers: on" outlines every control with
+its map id. Open a screen directly with AppMap.html#L4 (add &n for numbers).
+Sample data only, kept in memory; a page refresh resets it.
+tools/appmap-check.html drives it headless and must report 0 fail:
+  msedge --headless --disable-gpu --allow-file-access-from-files
+    --virtual-time-budget=20000 --dump-dom file:///<repo>/tools/appmap-check.html
+AppMap items the owner has CHANGED (do not build them as AppMap shows):
+  rings, red cross and star on Today; row swipes (delete / copy); the "Back
+  to today" chip; day arrows; "no food pictures on Today"; three meals; the
+  Instagram gradient on Create and the rating dial; red Delete text; the
+  "Custom" amount chip; RECENT chips; tap a ring to sort.
+Prototype-only (not for the app): the phone frame, Recents/Home keys, Map
+tab, Numbers toggle, Jump list, sample-data reset.
+exchange/2026-12-02 19-36-32.png is a generated mock-up with the wrong layout
+and units (kcal); do not build from it. exchange/Today.png is the secondary
+Today reference (ignore its kcal and its X on meal titles).
+Checked 2026-12-03 against AppMap's own screen map (AppMap.html lines
+1188-1212): every remaining item is in section 2.
+
+
+10. DECISIONS LOG (owner's words where given)
+---------------------------------------------
+2026-12-02
+  - Long-press DROPPED, so CommunityToolkit.Maui is not needed.
+  - Kilojoules only; no calorie switch, setting or conversion.
+  - "One button family set, great idea." Primary #6D4AFF accepted.
+  - Full rename to K8Foodie (section 7).
+  - Stop growing AppMap.html; build the app directly.
+2026-12-03
+  - Design target is AppMap.html: "AppMap wins, it just far from complete."
+    Today.png (exchange\) is secondary; its X on meal titles is wrong.
+  - MasterSheet.html retired: move to an archive folder, "its good work".
+  - Phone data is reference material: "i just want some reference material
+    populated in the app". Tests may clear it.
+  - Tab bar: AppMap's bar, but keep the current History icon.
+  - Create + : the five-colour fade, ping-pong, no gradient (1.6).
+  - Rating dial: verified colour, not the Instagram gradient.
+  - SNACKS INCLUDED, after Dinner ("lets include snacks please"); never
+    auto-picked by the clock. (Reverses the earlier three-meals decision.)
+  - Today: no rings, no Nutrient Summary card or slide-up, no search bar or
+    meal chips, no day arrows, no Back-to-today chip; swipe the page to
+    change day; 2 x 2 nutrient block with goal figures, icons in nutrient
+    colours and slightly larger; "do away with the red and green colour
+    change at this point"; tap an icon to sort; header swap with X.
+  - Day titles Today / Yesterday / Tomorrow / full weekday, one size; 617
+    back icon after the title with a cute pop animation.
+  - No calendar icon: the date with its chevron opens the calendar.
+  - No row swipes. Past days: inline + before the row figure copies to
+    today with a black Undo bar. Keep the meal + on every day.
+  - Food icons stay on Today.
+  - Delete: soft grey pill, BLACK text. Every delete: 4-second Undo, never
+    "Are you sure?" ("I may want multiples and they are easy to delete").
+  - x2 count chip straight after the food name, on Today and in Log food.
+  - Log food sheet: Foods|Recipes, search, location tags, Frequent by entry
+    count; the Custom chip deleted, amount entry always open; - / +
+    quantity.
+  - Library: "this page is very good"; keep the verified green icon fill;
+    Recipes gets a sort button (A-Z, Last used, Rating, Newest) with a cute
+    icon-swap animation; Foods keeps the tag (labels).
+  - Cook correction is a decimal (e.g. 0.75 for chicken).
+  - Calendar marks: circle in the verified colour (all under and protein
+    within 20%), soft-pointed outline star replacing the circle (protein
+    over, nothing else over), cross (anything over), no mark otherwise;
+    colours match the theme.
+  - Nutrient colours fixed (orange, pink, amber, indigo) as in History.
+  - Alert colours #FF1B0F and #00C740 recorded for alerts.
+  - 60 new food icons incl. an Animals heading (section 3.3).
+  - Recipe link: any website as well as TikTok / YouTube / Instagram. TikTok
+    Share target back IN the plan.
+  - Camera permission OK for recipe photos.
+  - Full automatic test system: yes.
+  - tools\phone-button\ may go in a clean-up; KEEP Scrcpy\.
+  - The two superseded exchange mock-ups (Cross.svg, entrypage-edit.svg)
+    are deleted (bc20e17), still in git history.
+
+
+11. OPEN ITEMS (none blocking)
+------------------------------
+  - Star colour on the calendar: "match the app, might be similar to the fat
+    colour". Start with fat amber #E8A317; show the owner.
+  - The Snacks meal icon: draw a candidate (apple or biscuit); show the owner.
+  - Final list of the 20 extra icons (841-860): confirm on the preview.
+  - Create + colour timing (about 1.5 s per colour): tune on the emulator.
+  - Readability of #00C740 small text, when alert colours are first used.
+  - The lillinoservo button screenshot never uploaded; #6D4AFF was accepted
+    without it.
+  - Images in chat fail above about 1 MB: ask the owner to save them in
+    exchange\ and shrink copies before viewing.
+
+
+12. ON HOLD (do not start unprompted)
+-------------------------------------
+AI integration, API key screen, Assistant and FAB, voice logging, ZIP / cloud
+backup, barcode, BLE kitchen scale, ingredient picture.
+
+
+13. CLEAN-UP (any time, low priority)
+-------------------------------------
+  - Move MasterSheet.html, tools\mastersheet.ps1, tools\mastersheet.json,
+    tools\mastersheet.template.html, tools\mastersheet-shots\ and
+    tools\capture.ps1 into archive\MasterSheet\ (keep, do not delete).
+  - Delete tools\phone-button\ (source copy only; the buttons are installed
+    at %USERPROFILE%\.vscode\extensions\local.qcfood-phone-button-1.0.0).
+  - KEEP Scrcpy\ (the Scrcpy button runs Scrcpy\screen.ps1).
+  - Delete the old local branch "diag" (33b6484, 2026-11-30, never merged).
+
+
+14. RULES THAT STILL BIND
+-------------------------
+- ASCII only in files you write. docs/*.md are UTF-16LE; append raw bytes;
+  JOURNAL.md has inner BOMs, never rewrite its head.
 - Never delete a named XAML element; hide it instead.
 - Never read C:\Users\Walter\Desktop\App-QCFood\ (live API keys).
-- Keep both VS Code status bar buttons, Scrcpy and Emulator.
+- Never add a NuGet package without asking.
 - Explain to the owner in plain language; he does not read code.
-
-
-9. ADDED 2026-12-02 (after the plan was first written)
-------------------------------------------------------
-9.1 New name: K8Foodie. Owner chose the full rename: new application id
-    com.k8foodie.app, code namespace, project and folder names, and the GitHub
-    repo (WinterDonut51/qcfood). A new application id means Android treats it
-    as a NEW app with an empty diary, so the diary must be moved across:
-      a. back up qcfood.db3 (+wal, +shm) from com.qcfood.tracker to the PC,
-         SHA-256 recorded (same method as 5.5);
-      b. install K8Foodie alongside, push the backup into its files folder with
-         run-as, open it, check the entry count and totals match the old app;
-      c. only then uninstall com.qcfood.tracker, after the owner confirms.
-    Rename the GitHub repo in its Settings (GitHub redirects the old URL), then
-    "git remote set-url origin" and rename the local folder last, with VS Code
-    closed. Update HANDOFF, docs, tools paths and both status bar buttons.
-    The prototype already says K8Foodie.
-9.2 Design process (owner asked whether this is the normal professional way).
-    It is: requirements -> map of screens and flows (information architecture)
-    -> clickable prototype -> owner tries it -> changes -> approve -> build in
-    small tested steps. Two professional habits to add:
-      - "Try these" tasks: the owner does real jobs in the prototype (log a
-        food, fix a wrong entry, add a recipe) and says where he hesitated.
-        Fix those before building.
-      - Real use after each build step: a few days on the phone, notes on
-        anything slow, before the next step starts.
-9.4 OWNER DECISION 2026-12-02: stop growing AppMap.html; build the app directly.
-    UPDATED 2026-12-03 (owner): "the latest file we are working to is
-    AppMap.html with a cross between what on my phone already". So AppMap.html
-    is the design TARGET, blended with what the phone app already does; keep
-    what already works there. It is still not edited further. New work goes
-    into the MAUI app, one feature per Rev, tested on
-    the emulator first (tools/smoke.ps1 -Serial emulator-5554, plus a feature test
-    such as tools/icon-test.ps1), then on the phone.
-    First feature built: Rev160, automatic food icons (see journal).
-    Icon rule: FoodItem.IconId 0 = automatic, guessed from the name every time it
-    is drawn (Services/FoodIcons.Guess: longest whole-word match, name before
-    brand). Any other value is the owner's pick. The ingredient form shows the
-    guess, "Change" opens the picker (L6) with the guess outlined and an
-    "Automatic" chip to undo a manual pick.
-    Services/FoodIconCatalog.cs is GENERATED from the 701-800 shapes in
-    AppMap.html; edit the shapes there or the keyword list, then regenerate.
-9.3 AppMap.html (step 1). One self-contained file in the repo root; open it
-    by double-clicking. Tabs: Prototype (phone frame 360x780 dp = the S24 at
-    density 480, text 115%, working Recents/Home/Back keys), Map, Icon gallery
-    (601-656, 701-800 with a verified toggle), Building blocks.
-    "Numbers: on" outlines every control with its map id. Open a screen
-    directly with AppMap.html#L4 (add &n for numbers). Sample data only, kept
-    in memory; a page refresh resets it.
-    tools/appmap-check.html drives it headless and must report 0 fail:
-      msedge --headless --disable-gpu --allow-file-access-from-files
-        --virtual-time-budget=20000 --dump-dom file:///<repo>/tools/appmap-check.html
-    Checks: every screen opens, sheets close by X / dim area / Back, the Back
-    rules, Home and Recents, 3-tap logging, star and red-cross rules, swipe
-    delete + Undo, Recipe rows, Verified save, theme preset + Reset, average
-    line and "Daily average" on all 4 charts, no sideways scroll on any
-    screen, 56 + 100 icons, no script errors.
-
-
-10. BUILD ORDER FROM REV162 (owner approved 2026-12-03; replaces section 6)
----------------------------------------------------------------------------
-Done: step 0 (auto-rotate reads 0), step 1 AppMap.html (Rev159), food icons
-and schema 8 (Rev160), Today restyle and violet palette (Rev161).
-Each step: emulator, then phone via tools\safe-test.ps1, commit, journal.
-  1  DONE Rev162. Safe phone testing (tools\safe-test.ps1), WAL checkpoint at
-     start-up (4.3), tools use the SDK adb, docs brought up to date.
-     Master sheet recapture deferred by the owner.
-  2  Custom tab bar with the beating gradient Create button (1.6) + C1.
-  3  One bottom sheet control (1.4); retires SheetOverlay and defect 8.
-  4  C2 food picker, 3-tap logging, used by Create, meal + and Today search.
-  5  Swipes (delete with Undo D5, copy to today, change day) and Back rules.
-  6  Database v9, additive only, with both backups: the rest of section 4.2
-     (calcium, potassium, phosphorus, IsVerified, VerifiedUtc, recipe photo,
-     link, rating, serves, ServingIsMl). Schema 8 was used for IconId.
-  7  Library L1-L6: label card, 14-field form, Verified switch and filter.
-  8  Recipes R1-R4: photo (camera permission approved), link, rating, log as
-     one entry "Recipe - 250 g".
-  9  History restyle (H1), average line kept.
- 10  Profile P1-P3, live theme colours (DynamicResource), gallery renumbered.
- 11  Rename to K8Foodie (9.1), diary moved by backup and restore.
-Decisions 2026-12-03: three meals only, no Snacks (the old Snacks entries were
-migrated to Dinner in schema 2); the two superseded exchange\ mock-ups
-(Cross.svg, entrypage-edit.svg) are deleted, still in git history.
-
-
-8. STILL OPEN
--------------
-None blocking. The lillinoservo button screenshot never uploaded; #6D4AFF was
-accepted without it. Images in chat fail above about 1 MB - ask the owner to
-save them in exchange/ and shrink copies before viewing.
+- Full how-to: docs/SESSION-BRIEF.md and docs/VERIFY.md.
 
 ================================================================================
 END
 ================================================================================
-

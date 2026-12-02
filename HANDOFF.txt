@@ -1,95 +1,96 @@
 ================================================================================
-QCFOOD TRACKER - HANDOFF
-Drag this file into a new chat to start work. One page, on purpose.
-Last updated: 2026-12-03 (Rev162)
+QCFOOD TRACKER (to be renamed K8Foodie) - HANDOFF
+Drag this file into a new chat to start work. Read it first, then PLAN.txt.
+Last updated: 2026-12-03, at Rev162 (commit 971b9fc). Docs refreshed after.
 ================================================================================
 
 1. WHAT THIS IS
 ---------------
-A food tracker for Android. Log what you ate, see kJ and protein against daily
-targets, browse history, keep a library of ingredients and recipes.
+A food tracker for Android. Log what you ate, see kJ, protein, fat and carbs
+against daily targets, browse history, keep a library of foods and recipes.
 C# / .NET MAUI, net10.0-android only. App id com.qcfood.tracker.
 Repo github.com/WinterDonut51/qcfood, branch main.
 
 The owner is Walter. He does not read code and is new to coding. Speak plainly,
-one action per step, short answers, do the work yourself, verify on the phone.
+short answers, one action per step, do the work yourself, show him screenshots.
 His words: "I always want the script alternative please", "Check your own work
 before submitting".
 
-2. SEE THE WHOLE APP FIRST
---------------------------
-MasterSheet.html, in the repo root. Double-click it. Every screen and sheet as
-it really renders on the phone (1080x2340, density 480, font scale 1.15), with
-a toggle that outlines and numbers every button and area (E2.4 = screen E2,
-item 4; quote those numbers in chat). After any UI change, with the phone
-plugged in and unlocked, recapture and rebuild in one go (about 6 minutes):
+2. WHERE WE ARE
+---------------
+Latest release Rev162, commit 971b9fc. PC and GitHub match; nothing unsaved.
+("cline checkpoint" commits are the chat tool's save points, not releases.)
+  Rev159  AppMap.html, the clickable design prototype (repo root)
+  Rev160  100 food icons (701-800) picked from the food name, icon picker,
+          database schema 8 (FoodItem.IconId)
+  Rev161  Today restyled in the violet palette (Today.png look)
+  Rev162  tools\safe-test.ps1, start-up WAL checkpoint (the 4 MB file is gone)
+The data on the phone is REFERENCE MATERIAL so Walter has something to look at.
+Tests may clear it; the app refills itself with sample foods and 24 days.
 
-  powershell -ep bypass -f tools\mastersheet.ps1 -Capture
+3. THE DESIGN TARGET
+--------------------
+AppMap.html (repo root, double-click it) is the target for every screen. It is
+a good direction but far from complete: where it does not cover something, ASK
+Walter, do not guess. Where Walter has since decided differently, PLAN.txt wins
+(PLAN section 10 lists every such change). Today.png in exchange\ is secondary.
+MasterSheet.html is RETIRED (out of date); it is to be moved to archive\.
 
-The screen list and outlines are tools\mastersheet.json; the screenshots are
-tools\mastersheet-shots\. A new screen or button means a new entry there.
+4. NEXT STEP
+------------
+The handover docs were just refreshed. Ask Walter before starting anything.
+The agreed order is PLAN.txt section 8. The next build step is
+  Step 2: the automatic test system (every control gets its map id, tools\
+  uitest.json + uitest.ps1, TestReport.html), then
+  Step 3: the new tab bar with the round colour-fading Create button.
+Each step: build, test on the emulator, then on the phone, commit as RevNNN,
+push, confirm on GitHub, journal entry, update this file.
 
-3. WHERE EACH FACT LIVES (read in this order)
----------------------------------------------
-  docs/SESSION-BRIEF.md     How to work. Read before anything.
-  docs/VERIFY.md            Checklist to finish before claiming success.
-  docs/HANDOVER.md          State, binding decisions, defects, open questions.
-  docs/SCOPE.md             Done, next, on hold.
-  docs/LOCATIONS.md         Every path, build and deploy command.
-  docs/LAYOUT-BASELINE.md   Measured page geometry.
-  docs/MANIFEST-CONTROLS.md Control inventory, a 2026-11-30 snapshot.
-  docs/JOURNAL.md           Why things are as they are. Search it. The full
-                            trap list and the Rev119-157 history moved here in
-                            Rev158, under "Archived from HANDOFF.txt".
-  Convert_Page_SVG.txt      Only if asked for an SVG mockup.
+5. WALTER'S DECISIONS (do not ask again; details in PLAN.txt section 10)
+-----------------------------------------------------------------------
+  Kilojoules only, never calories.
+  Four meals: Breakfast, Lunch, Dinner, Snacks. Snacks is never auto-picked.
+  Today: no rings, no Nutrient Summary card, no search bar or meal chips, no
+    day arrows, no row swipes. Swipe the page to change day. Small 2x2 block
+    of nutrient icons and figures; tap an icon to sort the day.
+  Food icons stay on Today. Meal titles keep their + on every day.
+  Every delete: a 4-second Undo bar, never "Are you sure?".
+  Delete button: soft grey pill with BLACK text, same height as Save.
+  Nutrient colours are fixed: energy orange, protein pink, fat amber, carbs
+    indigo. The theme only changes the main colour and the verified colour.
+  Verified foods: the inside of the food icon fills with the verified colour.
+  Create (+) button fades through amber, orange, pink, main colour, indigo
+    and back again; no gradient. Rating dial uses the verified colour.
+  Camera permission OK for recipe photos. TikTok Share is in the plan.
+  60 new food icons (801-860) incl. an "Animals" heading: draw, preview first.
+  Full automatic test system approved. Long-press dropped.
+  On hold: AI and Assistant, voice, cloud/ZIP backup, barcode, BLE scale,
+    ingredient photo.
 
-If this file and the docs disagree, the docs win. If docs and code disagree,
-the code wins and the doc is a bug.
+6. RULES
+--------
+  Keep the Scrcpy\ folder: the VS Code "Scrcpy" button runs Scrcpy\screen.ps1.
+  The two VS Code buttons (Scrcpy, Emulator) are installed in VS Code itself;
+    tools\phone-button\ is only a source copy and may go in a clean-up.
+  Build, encoding and device rules: docs\SESSION-BRIEF.md and docs\VERIFY.md.
+  Devices: phone RFCX80L46YA, emulator Galaxy_S24_Sim (emulator-5554).
 
-4. CURRENT DIRECTION (owner, 2026-12-02)
-----------------------------------------
-Everything below is ON HOLD. Do not start any of it unprompted:
-  AI integration, API key screen, Assistant and FAB, Recipe workflow,
-  Barcode, Voice, ZIP backup, Ingredient picture, BLE scale.
-Long-press is DROPPED, so CommunityToolkit.Maui is not needed.
-Current work: the redesign in PLAN.txt (repo root), section 10 "BUILD ORDER
-FROM REV162". Done: Rev160 food icons, Rev161 Today restyle and violet look,
-Rev162 safe phone testing. Next: section 10 step 2, the Create tab bar.
-DESIGN TARGET: AppMap.html (repo root) blended with what is already on the
-phone. Where the app already does something the owner likes, keep it.
-Decided 2026-12-03: three meals only (no Snacks); camera permission OK for
-recipe photos.
+7. TOOLS (one line each, paths in docs\LOCATIONS.md)
+----------------------------------------------------
+  tools\smoke.ps1 -Serial <s>      build, install, open all four tabs, crashes
+  tools\safe-test.ps1 -Serial <s> -Test <script>
+                                   back up the phone, clear, test, restore
+  tools\icon-test.ps1 -Serial <s>  food icon and picker checks
+  adb  %LOCALAPPDATA%\Android\Sdk\platform-tools\adb.exe
 
-TESTING THAT SAVES DATA, on the phone: never run it against the diary. Use
-  powershell -ep bypass -f tools\safe-test.ps1 -Serial RFCX80L46YA -Test <script>
-It backs up, clears, tests, restores, and proves every file identical.
-
-5. THE FIVE RULES THAT HAVE COST THE MOST TIME
-----------------------------------------------
-  1. Always build with -p:EmbedAssembliesIntoApk=true, or the phone runs old
-     code while adb says Success. tools\smoke.ps1 -Serial <serial> does build,
-     install, launch and a walk of all four tabs in one command. (Before Rev160
-     its adb calls ran empty, so older "smoke PASS" claims prove nothing.)
-  2. Launch with am start, never adb shell monkey (it flips auto-rotate).
-  3. ASCII only. docs/*.md are UTF-16LE; JOURNAL.md has eight BOMs, so append
-     raw bytes and never rewrite its head. Check line endings per file.
-  4. Never delete a named XAML element, never write to the phone database
-     except through tools\safe-test.ps1 or an additive app upgrade, never
-     add a NuGet package without asking, never read
-     C:\Users\Walter\Desktop\App-QCFood\ (live API keys).
-  5. Keep both VS Code status bar buttons, Scrcpy and Emulator. Permanently.
-
-Devices: phone RFCX80L46YA (the acceptance test), emulator Galaxy_S24_Sim as
-emulator-5554 (Quick Boot, layout only). Always pass -s <serial>.
-
-6. HOW TO START A SESSION
+8. HOW TO START A SESSION
 -------------------------
-  1. Read SESSION-BRIEF, VERIFY, then HANDOVER section 5.
-  2. git log --oneline -5 and git status. Commit anything left over.
-  3. Ask the owner what he wants. Do not pick for him.
-  4. Record the sha, edit by script, run tools\smoke.ps1, read the screen.
+  1. Read HANDOFF.txt (this file).
+  2. Read PLAN.txt (status, design, build order, decisions, open items).
+  3. Ask Walter what he wants. Do not pick for him.
+  4. Build it, test on the emulator, then on the phone.
   5. Commit as RevNNN, push, confirm with git show HEAD:<path>.
-  6. Append to docs/JOURNAL.md. Rebuild MasterSheet.html if the UI changed.
+  6. Append to docs\JOURNAL.md and update this file.
 
 ================================================================================
 END
