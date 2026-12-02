@@ -18,8 +18,6 @@ public sealed class AppSettings
 
     private const string KeyAiProvider = "qc_ai_provider";
     private const string KeyAiModel = "qc_ai_model";
-    private const string KeyAssistantIdle = "qc_assistant_idle_minutes";
-    private const string KeyNudges = "qc_nudges_enabled";
 
     private const string SecureAiKey = "qc_ai_api_key";
 
@@ -48,11 +46,6 @@ public sealed class AppSettings
         get => Preferences.Default.Get(KeyCarbs, 0d);
         set => Preferences.Default.Set(KeyCarbs, value);
     }
-
-    public bool HasEnergyTarget => EnergyTargetKj > 0;
-    public bool HasProteinTarget => ProteinTargetG > 0;
-    public bool HasFatTarget => FatTargetG > 0;
-    public bool HasCarbsTarget => CarbsTargetG > 0;
 
     // ---------- Calendar ----------
 
@@ -96,18 +89,6 @@ public sealed class AppSettings
     }
 
     // ---------- Assistant & AI ----------
-
-    public int AssistantIdleMinutes
-    {
-        get => Preferences.Default.Get(KeyAssistantIdle, 5);
-        set => Preferences.Default.Set(KeyAssistantIdle, value);
-    }
-
-    public bool MissedMealNudgesEnabled
-    {
-        get => Preferences.Default.Get(KeyNudges, true);
-        set => Preferences.Default.Set(KeyNudges, value);
-    }
 
     public string AiProvider
     {

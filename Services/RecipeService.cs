@@ -8,11 +8,6 @@ public sealed class RecipeService
 {
     private static SQLiteAsyncConnection Db => QcDatabase.Instance.Connection;
 
-    public async Task<List<Recipe>> GetAllAsync()
-    {
-        return await Db.QueryAsync<Recipe>("SELECT * FROM Recipe ORDER BY Name COLLATE NOCASE");
-    }
-
     public async Task<Recipe?> GetAsync(int recipeId)
     {
         return await Db.Table<Recipe>().FirstOrDefaultAsync(r => r.Id == recipeId);

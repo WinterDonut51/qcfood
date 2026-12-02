@@ -149,7 +149,7 @@ public partial class RecipeEditorPage : ContentPage
 
         var remove = new Label
         {
-            Text = "x",
+            Text = "\u00D7",
             FontSize = 16,
             WidthRequest = 24,
             TextColor = Color.FromArgb("#D32F2F"),

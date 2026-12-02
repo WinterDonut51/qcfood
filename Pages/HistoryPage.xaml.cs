@@ -2,6 +2,7 @@ using QCFood.Charts;
 using QCFood.Controls;
 using QCFood.Models;
 using QCFood.Services;
+using QCFood.Resources.Styles;
 
 namespace QCFood.Pages;
 
@@ -84,8 +85,6 @@ public partial class HistoryPage : ContentPage, IQueryAttributable
         ProteinChart.Drawable = _protein;
         FatChart.Drawable = _fat;
         CarbsChart.Drawable = _carbs;
-
-        CalendarOverlay.BackgroundColor = Color.FromArgb("#33000000");
 
         var dismiss = new TapGestureRecognizer();
         dismiss.Tapped += (_, _) =>

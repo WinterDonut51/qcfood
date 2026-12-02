@@ -740,26 +740,6 @@ public partial class EntryPage : ContentPage, IQueryAttributable
 
     private void OnEditGramsChanged(object sender, TextChangedEventArgs e) => RecalcEdit();
 
-    private void OnEditRawTapped(object sender, TappedEventArgs e)
-    {
-        _editCooked = false;
-        ApplyEditSegments();
-        RecalcEdit();
-    }
-
-    private void OnEditCookedTapped(object sender, TappedEventArgs e)
-    {
-        if (_editFood is null) return;
-
-        _editCooked = true;
-        ApplyEditSegments();
-        RecalcEdit();
-    }
-
-    private void OnEditMealBreakfast(object sender, TappedEventArgs e) { _editMeal = MealCategory.Breakfast; ApplyEditSegments(); }
-    private void OnEditMealLunch(object sender, TappedEventArgs e) { _editMeal = MealCategory.Lunch; ApplyEditSegments(); }
-    private void OnEditMealDinner(object sender, TappedEventArgs e) { _editMeal = MealCategory.Dinner; ApplyEditSegments(); }
-
     private void ApplyEditSegments()
     {
         EditCookedToggle.SelectedIndex = _editCooked ? 1 : 0;

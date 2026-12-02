@@ -63,7 +63,6 @@ public sealed class FilterChip : INotifyPropertyChanged
 /// </summary>
 public sealed class LibraryTile
 {
-    public bool IsNewTile { get; init; }
     public bool IsFood { get; init; }
     public bool IsRecipe { get; init; }
 
@@ -75,8 +74,6 @@ public sealed class LibraryTile
     public string Subtitle { get; init; } = string.Empty;
     public string EnergyText { get; init; } = string.Empty;
     public double Opacity { get; init; } = 1.0;
-
-    public static LibraryTile NewFood() => new() { IsNewTile = true };
 
     public static LibraryTile FromFood(FoodItem food, bool archived, double serving)
     {
@@ -118,11 +115,6 @@ public sealed class LibraryGroup : List<LibraryTile>
     public string Subtitle { get; }
 
     public bool HasHeader => !string.IsNullOrWhiteSpace(Title);
-    public bool HasSubtitle => !string.IsNullOrWhiteSpace(Subtitle);
-
-    public Thickness HeaderPadding => HasHeader
-        ? new Thickness(0, 10, 0, 6)
-        : new Thickness(0);
 
     public LibraryGroup(string title, string subtitle, IEnumerable<LibraryTile> items) : base(items)
     {

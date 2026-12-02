@@ -241,18 +241,6 @@ public sealed class LogService
         return result;
     }
 
-    public async Task<HashSet<DateTime>> GetDaysWithDataAsync(DateTime from, DateTime to)
-    {
-        var start = from.Date;
-        var end = to.Date;
-
-        var rows = await Db.Table<FoodLogEntry>()
-            .Where(e => e.Timestamp >= start && e.Timestamp < end)
-            .ToListAsync();
-
-        return rows.Select(r => r.Timestamp.Date).ToHashSet();
-    }
-
     public async Task DeleteEntryAsync(int entryId)
     {
         await Db.DeleteAsync<FoodLogEntry>(entryId);

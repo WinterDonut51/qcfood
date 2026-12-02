@@ -214,10 +214,6 @@ public partial class LibraryPage : ContentPage, IQueryAttributable
 
     // ===================== Mode =====================
 
-    private void OnFoodsModeTapped(object sender, TappedEventArgs e) => SetMode(foodMode: true);
-
-    private void OnRecipesModeTapped(object sender, TappedEventArgs e) => SetMode(foodMode: false);
-
     private void SetMode(bool foodMode)
     {
         IsFoodMode = foodMode;

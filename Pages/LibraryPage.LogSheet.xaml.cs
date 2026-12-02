@@ -85,20 +85,6 @@ public partial class LibraryPage
         UnitMlLabel.TextColor = _logUsesMl ? Colors.White : Color.FromArgb("#15202B");
     }
 
-    private void OnLogRawTapped(object sender, TappedEventArgs e)
-    {
-        _logCooked = false;
-        ApplyLogSegmentState();
-        RecalcLog();
-    }
-
-    private void OnLogCookedTapped(object sender, TappedEventArgs e)
-    {
-        _logCooked = true;
-        ApplyLogSegmentState();
-        RecalcLog();
-    }
-
     private void ApplyLogSegmentState()
     {
         LogCookedToggle.SelectedIndex = _logCooked ? 1 : 0;
