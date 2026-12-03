@@ -1,7 +1,7 @@
 ================================================================================
 QCFOOD TRACKER (to be renamed K8Foodie) - HANDOFF
 Drag this file into a new chat to start work. Read it first, then PLAN.txt.
-Last updated: 2026-12-03, at Rev162 (commit 971b9fc). Docs refreshed after.
+Last updated: 2026-12-03, at Rev163 (commit 88f6bab). Docs refreshed after.
 ================================================================================
 
 1. WHAT THIS IS
@@ -18,33 +18,49 @@ before submitting".
 
 2. WHERE WE ARE
 ---------------
-Latest release Rev162, commit 971b9fc. PC and GitHub match; nothing unsaved.
-("cline checkpoint" commits are the chat tool's save points, not releases.)
+Latest release Rev163, commit 88f6bab, pushed with this docs update.
   Rev159  AppMap.html, the clickable design prototype (repo root)
-  Rev160  100 food icons (701-800) picked from the food name, icon picker,
-          database schema 8 (FoodItem.IconId)
-  Rev161  Today restyled in the violet palette (Today.png look)
-  Rev162  tools\safe-test.ps1, start-up WAL checkpoint (the 4 MB file is gone)
-The data on the phone is REFERENCE MATERIAL so Walter has something to look at.
-Tests may clear it; the app refills itself with sample foods and 24 days.
+  Rev160  100 food icons (701-800), icon picker, schema 8 (FoodItem.IconId)
+  Rev161  Today restyled in the violet palette
+  Rev162  tools\safe-test.ps1, start-up WAL checkpoint
+  Rev163  (overnight, 2026-12-03) app icons 601-656 + 657 Snacks generated
+          from AppMap; own tab bar with the colour-fading round +; C1 Create
+          new sheet; every pop-up slides up from the bottom; 4-second Undo
+          bar; one button family; Snacks as the 4th meal; Today rework (2x2
+          nutrient block, day titles, back icon, swipe days, copy to today).
+REV163 IS ONLY PARTLY TESTED: build 0 warnings 0 errors, two emulator
+screenshots (Today, Create sheet). Sort, swipe, Back, copy-to-today, the +
+colour fade and the bottom-sheet gestures were NOT tapped through. Never on the
+phone. Much of the plan is NOT done - see PLAN.txt section 0 for the honest,
+item-by-item status from the 2026-12-03 re-check.
+The data on the phone is REFERENCE MATERIAL. Tests may clear it; the app
+refills itself with sample foods and 24 days.
 
 3. THE DESIGN TARGET
 --------------------
-AppMap.html (repo root, double-click it) is the target for every screen. It is
-a good direction but far from complete: where it does not cover something, ASK
-Walter, do not guess. Where Walter has since decided differently, PLAN.txt wins
-(PLAN section 10 lists every such change). Today.png in exchange\ is secondary.
-MasterSheet.html is RETIRED (out of date); it is to be moved to archive\.
+AppMap.html (repo root, double-click it) is the target for every screen. Where
+it does not cover something, ASK Walter, do not guess. Where Walter has since
+decided differently, PLAN.txt wins (PLAN section 10). Today.png in exchange\
+is secondary. MasterSheet.html is RETIRED, to be moved to archive\.
+Do not edit AppMap.html (only add icon shapes for the generator, PLAN 3.3).
+The app still differs from AppMap on: the inside of every pop-up, the
+calendar, Log food (not built), Library, Recipes, History colours, Profile.
 
-4. NEXT STEP
-------------
-The handover docs were just refreshed. Ask Walter before starting anything.
-The agreed order is PLAN.txt section 8. The next build step is
-  Step 2: the automatic test system (every control gets its map id, tools\
-  uitest.json + uitest.ps1, TestReport.html), then
-  Step 3: the new tab bar with the round colour-fading Create button.
-Each step: build, test on the emulator, then on the phone, commit as RevNNN,
-push, confirm on GitHub, journal entry, update this file.
+4. NEXT STEP (agreed order, details in PLAN.txt section 0)
+----------------------------------------------------------
+  1. Make Rev163 safe: on the emulator tap through sort, swipe, Back rules,
+     copy-to-today + Undo, the + colour fade, sheet close by X / dim / swipe /
+     Back. Fix what fails. Journal it.
+  2. Step 2: the automatic test system (uitest.json, uitest.ps1, report).
+  3. Finish Step 4: inside every pop-up (title + X, chips, Delete pill), the
+     5 remaining "Are you sure?" -> Undo, the calendar cross/star/circle.
+  4. Step 5-7 leftovers: the C2 Log food sheet first, then the D4 grouped
+     sheet, the D3 edit sheet, the sort header animation.
+  5. Steps 8-13 in order; show Walter icon previews before they go in.
+  6. Step 14 (rename), then the 15-design app icon HTML page (PLAN 11).
+Each step: build, test on the emulator, then the phone, commit RevNNN, push,
+confirm on GitHub, journal entry, update this file.
+Waiting on Walter: OK for the Snacks biscuit icon (657).
 
 5. WALTER'S DECISIONS (do not ask again; details in PLAN.txt section 10)
 -----------------------------------------------------------------------
@@ -74,19 +90,29 @@ push, confirm on GitHub, journal entry, update this file.
     tools\phone-button\ is only a source copy and may go in a clean-up.
   Build, encoding and device rules: docs\SESSION-BRIEF.md and docs\VERIFY.md.
   Devices: phone RFCX80L46YA, emulator Galaxy_S24_Sim (emulator-5554).
+  BUILT IS NOT DONE (2026-12-03): a feature is done only when it has been
+    tapped through on the emulator and its screen compared with AppMap by
+    screenshot. Otherwise report "built, untested". Never claim more.
+  Pages\EntryPage.xaml has mixed line endings, so the edit tool cannot match
+    it. Splice it with a short PowerShell script (JOURNAL, Rev163).
 
 7. TOOLS (one line each, paths in docs\LOCATIONS.md)
 ----------------------------------------------------
   tools\smoke.ps1 -Serial <s>      build, install, open all four tabs, crashes
+                                   (written for the old Shell tab bar; recheck)
   tools\safe-test.ps1 -Serial <s> -Test <script>
                                    back up the phone, clear, test, restore
   tools\icon-test.ps1 -Serial <s>  food icon and picker checks
+  tools\shot.ps1 -Name <n> [-NoInstall]
+                                   install, restart, save _scratch\shots\<n>.png
+  tools\gen\gen-app-icons.ps1      AppMap 601-656 -> Controls\AppIconCatalog.cs
+  tools\gen\gen-food-icons.ps1     AppMap 701-800 -> Services\FoodIconCatalog.cs
   adb  %LOCALAPPDATA%\Android\Sdk\platform-tools\adb.exe
 
 8. HOW TO START A SESSION
 -------------------------
   1. Read HANDOFF.txt (this file).
-  2. Read PLAN.txt (status, design, build order, decisions, open items).
+  2. Read PLAN.txt: section 0 is the status, 8 the build order, 10 decisions.
   3. Ask Walter what he wants. Do not pick for him.
   4. Build it, test on the emulator, then on the phone.
   5. Commit as RevNNN, push, confirm with git show HEAD:<path>.

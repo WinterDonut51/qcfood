@@ -1,7 +1,7 @@
 ================================================================================
 QCFOOD (K8Foodie) - REDESIGN PLAN
-Rewritten 2026-12-03 at Rev162 (commit 971b9fc) from the owner's decisions in
-the 2026-12-03 chat. Read HANDOFF.txt first. This file is the full brief.
+Rewritten 2026-12-03 at Rev162 (commit 971b9fc); section 0 updated at Rev163
+(commit 88f6bab) after the honest re-check. Read HANDOFF.txt first.
 Sections: 0 Status, 1 Design system, 2 Screen map, 3 Icons, 4 Database,
 5 Testing, 6 Process, 7 Rename, 8 Build order, 9 AppMap reference,
 10 Decisions log, 11 Open items, 12 On hold, 13 Clean-up, 14 Rules.
@@ -21,9 +21,17 @@ HOW TO USE THIS FILE
   and the AutomationIds. Keep them.
 
 
-0. STATUS AT REV162
--------------------
-Done:
+0. STATUS AT REV163 (honest re-check, 2026-12-03)
+-------------------------------------------------
+Legend: DONE = built and checked on the emulator by screenshot.
+        BUILT = in the code, compiles, NOT yet tapped through on a device.
+        PARTIAL = some of it built. NOT STARTED = nothing in the code.
+Rev163 (88f6bab) was built overnight without the owner. Build 0 warnings,
+0 errors. Emulator: two screenshots only (Today, the Create sheet). Never
+installed on the phone. The owner's verdict: "the app design is very
+different to the AppMap still". Correct: see the table at the end.
+
+Done before Rev163:
   Step 0   Auto-rotate restored (accelerometer_rotation reads 0). Never use
            "adb shell monkey" (it turned auto-rotate on); launch with
            am start -n <pkg>/<activity>. For another app whose activity is
@@ -34,20 +42,183 @@ Done:
   Rev160   Food icons 701-800 (Services/FoodIconCatalog.cs, generated),
            automatic guess from the name, icon picker, schema 8 (IconId),
            pre-upgrade copy qcfood.db3.pre-v8 on the phone.
-  Rev161   Today restyled: violet palette app-wide (QcPalette/QcTheme), Today
-           header, Nutrient Summary card with rings, meal cards, food icons on
-           rows. Most of this Today layout is replaced in steps 6-7.
-  Rev162   tools/safe-test.ps1 (backup, pm clear, test, restore, SHA-256
-           compare), PRAGMA wal_checkpoint(TRUNCATE) at start-up (phone WAL
-           4,120,032 -> 0 bytes), tools prefer the SDK adb.
-Not done: everything in section 8 from step 2.
-Already built that later steps rely on: all 100 food icons (701-800) with the
-  verified "inside fill" ability (Controls/FoodIconView.Filled); the cook
-  correction is already a decimal (FoodItem.CookedFactor is a double and the
-  form parses decimals) - step 10 only has to keep it so and show e.g. 0.75.
-Not built yet: app icons 601-656 (only drawn in AppMap.html).
+  Rev161   Today restyled in the violet palette (most of it replaced in 163).
+  Rev162   tools/safe-test.ps1, PRAGMA wal_checkpoint(TRUNCATE) at start-up
+           (phone WAL 4,120,032 -> 0 bytes), tools prefer the SDK adb.
+  Docs     Handover docs refreshed (d75e9b2) and again at Rev163.
+Already built that later steps rely on: all 100 food icons with the verified
+  "inside fill" (Controls/FoodIconView.Filled); the cook correction is a
+  decimal (FoodItem.CookedFactor is a double and the form parses decimals) -
+  step 10 only has to keep it so and show e.g. 0.75.
 Phone data is reference material: tests may clear it; the app refills itself
 with 9 sample foods, a demo recipe and 24 days of history.
+
+PRIORITY 1 - foundations
+Step 2  Automatic test system ................................ NOT STARTED
+  - About 34 controls carry an AutomationId (target: every control, 120+).
+  - tools/uitest.json, tools/uitest.ps1 and TestReport.html do not exist.
+  - smoke.ps1 finds tabs by text; it predates the custom tab bar (recheck).
+Step 3  Tab bar + Create button ...................................... DONE
+  - DONE: five tabs with labels, lilac patch, AppMap icons 601/602/605,
+    History keeps its three bars (Controls/QcTabBar.cs); Shell tab bar
+    hidden (AppShell.xaml Shell.TabBarIsVisible=False); bar added to each
+    tab page by Controls/TabHost.cs; C1 Create new sheet
+    (Controls/CreateSheet.cs) checked by screenshot.
+  - BUILT: the five-colour ping-pong fade and heartbeat
+    (QcTabBar.Create.cs); not watched over time (screenshot caught pink).
+  - NOT DONE: the + does not stop while pressed; the app going to the
+    background is not wired to QcTabBar.SetRunning.
+  - C1 > Log food opens the old Library search until step 5 (as planned).
+  - Back from Library / History / Profile goes to Today (already so).
+Step 4  Sheets, buttons, text, animation, Undo, calendar ........... PARTIAL
+  - BUILT: every pop-up docks to the bottom, white, 24 dp top corners, grab
+    handle, dimmed page (Controls/SheetOverlay.cs + SheetOverlay.Prepare.cs,
+    applied the first time a card is shown). Defect 8 (HideNow during
+    ShowAsync) fixed in code by numbering every show/hide; untested.
+  - NOT DONE inside the sheets: only C1 has the title + round grey X (no
+    page uses SheetOverlay.MakeCloseButton or OnDismiss yet); the sheets
+    still use SlidingSegments toggles instead of chips, red Delete text,
+    old field layout. Swipe-down works only on the 28 dp grab-handle strip.
+    Dim-area tap untested.
+  - BUILT: button family in QcTheme.xaml (QC_ButtonPrimary, _Secondary,
+    _Delete pill with black text, all 44 dp; QC_ButtonGhost now = grey).
+    NOT DONE: pages still set TextColor=QC_Danger on Delete (7 places in
+    XAML) - switch them to QC_ButtonDelete.
+  - PARTIAL text: QC_H2 is semi-bold; many labels still FontAttributes=Bold
+    (Library, edit sheet, label manager, recipe detail).
+  - BUILT: animation style 1.7 in Controls/QcUi.cs (PopOut/PopIn/Swap);
+    used only for the 617 back icon. Not yet on the sort header or the
+    Library tag/sort swap.
+  - PARTIAL Undo (Controls/UndoBar.cs, added to every tab page by TabHost):
+    Today's edit-sheet Delete, D4 Delete all, copy-to-today and Copy
+    yesterday use it. Still "Are you sure?" in: LibraryPage.Form.xaml.cs
+    (delete ingredient), LibraryPage.Labels.xaml.cs (delete label),
+    LibraryPage.xaml.cs (delete recipe), RecipeEditorPage.xaml.cs (delete
+    recipe), ProfilePage.xaml.cs (remove sample data).
+  - NOT STARTED: D2 calendar in AppMap's look with the cross / star /
+    circle marks. Controls/CalendarBuilder.cs still draws green/red discs
+    and the flexed-arm emoji; the sheets are the old centred cards
+    restyled as bottom sheets; buttons are Today / Close, not the chips
+    Today / This week + Done.
+
+PRIORITY 2 - Today and logging
+Step 5  C2 Log food sheet + Snacks ................................. PARTIAL
+  - DONE: Snacks = MealCategory 3 (Models/Nutrition.cs, Meals.All and
+    Meals.Icon), its own Today card with + (screenshot), Snacks in the edit
+    and Library meal toggles, AppSettings.MealFor never returns Snacks.
+    Old Snacks rows stay in Dinner. No schema change was needed.
+  - WAITING ON THE OWNER: the Snacks icon 657 (a biscuit with a bite and
+    three chips) was drawn without showing him first.
+  - NOT STARTED: the C2 sheet itself - Foods | Recipes switch, search,
+    location chips, Frequent by entry count, amount box always open, quick
+    chips (last, 1 serve, 100 g), - / + quantity stepper with x2, Raw /
+    Cooked, meal chips, live totals, "Add to <meal>" / "Add to recipe",
+    "+ New ingredient" on no match. Every meal + still opens the old
+    Library page.
+Step 6  Day navigation and rows .................................... PARTIAL
+  - DONE (screenshot): day arrows and the reset cross gone; title
+    Today / Yesterday / Tomorrow / weekday; date line "Thu 3 Dec 2026" with
+    a down chevron; title and date open the calendar; + on every meal; no
+    row swipes; "Copy yesterday's <meal>" chip on an empty meal.
+  - BUILT: swipe the page left / right to change day (SwipeGestureRecognizer
+    on PageContent, a short slide animation); 617 back icon after the title
+    with pop in / out; phone Back clears a sort, then returns to today, then
+    leaves the app (MoveTaskToBack); past days' inline + copies a row to
+    today with Undo "Copied to today"; Copy yesterday with Undo; x2 chip
+    straight after the name (soft grey).
+  - NOT DONE: the day title is a fixed 26 sp, not checked against the
+    longest word ("Wednesday" + back icon); the D4 grouped sheet is still
+    Android's DisplayActionSheet list (needs a real sheet: one line per
+    entry, tap opens D3, Delete all pill); the D3 edit sheet keeps its old
+    layout (needs servings stepper, Raw / Cooked chips, meal chips with
+    Snacks, totals card, Delete pill + Save).
+Step 7  Today rework ............................................... PARTIAL
+  - DONE (screenshot): rings, Nutrient Summary card, search bar and meal
+    chips gone (old elements kept hidden, never deleted); the 2 x 2 nutrient
+    block with icons 642-645 in the fixed colours, grey figures, with the
+    3-line and 4-line fallback (Pages/EntryPage.Today.xaml.cs); meal cards
+    with meal icons 628 / 629 / 630 / 657 and "927 kJ . 8.2 g protein".
+  - BUILT: tap a nutrient icon to sort - one merged card, header becomes
+    the nutrient icon + "Energy (kJ)" etc. with a round grey X, the chosen
+    cell lightly highlighted, rows highest first; same icon again, X or Back
+    leaves; a different icon switches; the + stays while sorted.
+  - NOT DONE: the header swap animation (1.7), the other cards folding
+    away, the rows reordering smoothly.
+
+PRIORITY 3 - icons, data and library
+Step 8  Food icons 801-860 ..................................... NOT STARTED
+  - No shapes drawn, no preview sheet, no "Animals" heading, generator and
+    icon-test still at 701-800. (The generator's path parser was fixed in
+    Rev163, see below, and all 100 food icons regenerated.)
+Step 9  Schema 9 ............................................... NOT STARTED
+  - QcDatabase.CurrentSchemaVersion is still 8. None of the FoodItem or
+    Recipe columns in 4.3 exist. RecipeId is still never filled.
+Step 10 Library L1-L6 (biggest visible gap from AppMap) ........ NOT STARTED
+  - The page is unchanged: no "Library" title, still a SlidingSegments
+    "Ingredients | Recipes" toggle, a pencil button and a search button
+    instead of the grey search bar, no "Not verified" chip, no tag / sort
+    button swap, no sort sheet, no L3 label card page (a food opens the old
+    log sheet), the L4 form has only the 4 nutrient rows (target 14 + More
+    nutrients), no Verified switch, no verified fill in rows, the L6 picker
+    has no heading chips and no "No icon (plate)" chip.
+PRIORITY 4 - recipes
+Step 11 Recipes R1-R5 .......................................... NOT STARTED
+  - Still the old recipe detail card and editor. No photo / camera, link,
+    rating dial, serves, serving size. Logging a recipe still writes one
+    entry per ingredient, not one "Recipe - 250 g" entry. No TikTok Share.
+PRIORITY 5 - polish
+Step 12 History H1 ............................................. NOT STARTED
+  - Charts still #6D4AFF / #12B76A / #C77700 / #7B61D3
+    (Pages/HistoryPage.xaml.cs); no nutrient icons by the titles; calendar
+    as in step 4. The new tab bar is on the page (done).
+Step 13 Profile P1-P3 .......................................... NOT STARTED
+  - Unchanged: AI connection and Backup cards still shown (on hold, should
+    be hidden), no grouped cards with icons, no theme picker P3, colours are
+    still StaticResource (live theming needs DynamicResource), gallery P2
+    not renumbered to 601-656 / 701-860.
+PRIORITY 6
+Step 14 Rename to K8Foodie ..................... NOT STARTED (last, correct)
+Clean-up (section 13) .......................................... NOT STARTED
+  - MasterSheet.html and its tools not yet in archive\MasterSheet\;
+    tools\phone-button\ still there; branch "diag" still exists. Scrcpy\ is
+    kept, as agreed.
+Owner request 2026-12-03 ....................................... NOT STARTED
+  - A new HTML page of 15 app (launcher) icon designs: see section 11.
+
+Built in Rev163 that is not a step of its own:
+  - App icons 601-656 generated from AppMap.html by tools/gen/gen-app-icons.ps1
+    into Controls/AppIconCatalog.cs, drawn by Controls/AppIconView.cs
+    (1.8 dp round strokes, fixed nutrient colours, Fill for solid shapes).
+  - Path parser fix: AppMap path data uses implicit repeated commands
+    ("M13 3 5 13.5", "m6 9 6 6 6-6") that MAUI's PathBuilder misreads (the
+    bolt and the date chevron drew wrongly). Both generators now spell out
+    every command. Food icons 701-800 regenerated the same way (68 lines
+    changed in Services/FoodIconCatalog.cs; not yet checked on screen).
+  - Controls/QcUi.cs: shared chips, chip rows that wrap, count chip, icon
+    button, section label, the 1.7 animation.
+  - tools/shot.ps1: install, restart, screenshot to _scratch\shots\.
+
+ALIGNMENT WITH APPMAP (with PLAN's changes), screen by screen
+  Tab bar and C1 ...... yes
+  Today D1 ............ close (as the owner changed it); D3, D4, sort
+                        animation and the calendar still differ
+  Every sheet ......... outer shape only; the insides are the old design
+  C2 Log food ......... no (not built)
+  Library L1-L6 ....... no (unchanged)
+  Recipes R1-R5 ....... no (unchanged)
+  History H1 .......... mostly ("keep what we have"); colours, icons to do
+  Profile P1-P3 ....... no (unchanged)
+
+AGREED ORDER FROM HERE (owner 2026-12-03)
+  1. Make Rev163 safe: tap through sort, swipe, Back rules, copy + Undo, the
+     + fade, sheet close by X / dim / swipe / Back on the emulator; fix;
+     journal. (Rev163 is pushed together with the docs.)
+  2. Step 2, the test system.
+  3. Finish step 4 (sheet insides, remaining Undo, calendar marks).
+  4. Step 5-7 leftovers: C2 first, then D4, D3, the sort animation.
+  5. Steps 8-13 in order, each screen checked against AppMap by screenshot;
+     icon previews shown to the owner first.
+  6. Step 14, then the 15-design app icon page.
 
 
 1. DESIGN SYSTEM
@@ -338,9 +509,14 @@ when active; tab icons also have a filled active version. Draw every icon as
 MAUI Path geometry or as SVG with NO <text> element (MAUIR0001 trap, Rev145).
 The owner's Banana sheets in exchange/ are references only; redraw cleanly.
 
-3.1 App icons 601-656 (replace the old 601-607 asset numbering). NOT BUILT
-    YET: they exist only in AppMap.html. Build each one when a step needs it;
-    all done by step 13. Exception: the History tab keeps the current icon.
+3.1 App icons 601-656 (replace the old 601-607 asset numbering). BUILT in
+    Rev163: tools/gen/gen-app-icons.ps1 reads them from AppMap.html into
+    Controls/AppIconCatalog.cs; Controls/AppIconView.cs draws them (Icon,
+    Size, Colour; nutrient icons keep their fixed colour). Not yet used in
+    most screens: each step swaps its old glyphs and images for them. The
+    History tab keeps the current three-bar icon (drawn in QcTabBar.cs).
+    657 Snacks (biscuit with a bite and three chips) is added by the
+    generator itself, not AppMap; WAITING for the owner's OK.
  601 Today (book + bookmark)   602 Library (books on shelf)  603 Create (plus in circle)
  604 History (3 bars)          605 Profile (head+shoulders)  606 Back (arrow left)
  607 Close (X)                 608 Chevron left              609 Chevron right
@@ -498,6 +674,10 @@ or keywords there, then regenerate.
     tools/icon-test.ps1 (16 checks) stay until uitest.ps1 covers them.
     tools/appmap-check.html checks the prototype (67 checks; it still tests
     the OLD prototype rules such as swipe-delete and the gradient).
+    smoke.ps1 finds the tabs by their text; recheck it against the Rev163
+    tab bar (labels still read Today / Library / History / Profile).
+    tools/shot.ps1 (Rev163): install, restart, screenshot to
+    _scratch\shots\<name>.png; -NoInstall for a shot of the current screen.
 5.8 Visual changes (animations, nutrient block, + colours, new icons): build,
     show the owner a screenshot or screen recording, tune, then finish.
 
@@ -543,6 +723,8 @@ journal entry, update HANDOFF.txt. Visual steps: show the owner, then finish.
   0  DONE  Auto-rotate, AppMap.html (Rev159), food icons + schema 8 (Rev160),
            Today restyle + violet palette (Rev161), safe testing + WAL
            checkpoint (Rev162), handover docs refreshed (2026-12-03).
+  Status of every step below at Rev163: section 0 (Step 3 done; 4, 5, 6, 7
+  partial; everything else not started).
 PRIORITY 1 - foundations
   2  Automatic test system (section 5): AutomationId = map id on every
      existing control, tools/uitest.json, tools/uitest.ps1, TestReport.html.
@@ -672,13 +854,39 @@ Checked 2026-12-03 against AppMap's own screen map (AppMap.html lines
   - tools\phone-button\ may go in a clean-up; KEEP Scrcpy\.
   - The two superseded exchange mock-ups (Cross.svg, entrypage-edit.svg)
     are deleted (bc20e17), still in git history.
+2026-12-03 (second session, Rev163)
+  - "do all steps, no checking from me as its pretty well documented ...
+    simulate all on the emulator please." Rev163 was the result; only part
+    of the plan was reached (section 0).
+  - Confirmed again: kilojoules only; four meals, Snacks never auto-picked;
+    every delete a 4-second Undo, never "Are you sure?", Delete a grey pill
+    with black text; nutrient colours fixed; AI, voice, backup, barcode and
+    the kitchen scale stay on hold.
+  - "AppMap is very good, now we are just improving your excellent work."
+  - Do not rebuild the html file (AppMap.html); go straight to the app.
+  - After the app work: a new html page of 15 app icon designs (section 11).
+  - The owner's check: "it looks like you've missed a lot and the app design
+    is very different to the AppMap still". Agreed; honest status written
+    into section 0, and the rule BUILT IS NOT DONE added (section 14).
 
 
 11. OPEN ITEMS (none blocking)
 ------------------------------
   - Star colour on the calendar: "match the app, might be similar to the fat
     colour". Start with fat amber #E8A317; show the owner.
-  - The Snacks meal icon: draw a candidate (apple or biscuit); show the owner.
+  - The Snacks meal icon: candidate 657 (biscuit) drawn in Rev163 and in use
+    on Today; show the owner, offer an apple if he prefers.
+  - 15 app (launcher) icon designs, owner 2026-12-03: a NEW html page (do
+    not rebuild AppMap.html), built after the app work. Suits the app and
+    its purpose; the food pictures are a main part of it. Owner's idea:
+    the drawn broccoli cut down the middle showing only its left half and
+    the drawn avocado cut down the middle showing only its right half,
+    with a black line down the middle that runs just past the images (not
+    top to bottom); broccoli filled in the verified green, avocado in the
+    fat amber including where the pip is (the seed could be removed). 3-4
+    variations of that concept, and other concepts people would enjoy.
+    The current launcher icon is the stock blue MAUI one (QCFood.csproj
+    MauiIcon Color #0072CE).
   - Final list of the 20 extra icons (841-860): confirm on the preview.
   - Create + colour timing (about 1.5 s per colour): tune on the emulator.
   - Readability of #00C740 small text, when alert colours are first used.
@@ -712,6 +920,9 @@ backup, barcode, BLE kitchen scale, ingredient picture.
 - Never delete a named XAML element; hide it instead.
 - Never read C:\Users\Walter\Desktop\App-QCFood\ (live API keys).
 - Never add a NuGet package without asking.
+- BUILT IS NOT DONE (2026-12-03): report a feature as done only after it has
+  been tapped through on the emulator and its screen compared with AppMap
+  by screenshot. Say "built, untested" otherwise.
 - Explain to the owner in plain language; he does not read code.
 - Full how-to: docs/SESSION-BRIEF.md and docs/VERIFY.md.
 
