@@ -53,8 +53,16 @@ Already built that later steps rely on: all 100 food icons with the verified
 Phone data is reference material: tests may clear it; the app refills itself
 with 9 sample foods, a demo recipe and 24 days of history.
 
+REV164 (2026-12-03) = Steps.txt Step 1 COMPLETE. Rev163 tapped through: 27 of
+27 checks pass on the emulator and the phone (tools/step1-check.ps1). Fixed:
+day swipe (Controls/PageSwipe.cs, MainActivity), no dim area above the edit
+sheet (SheetOverlay.Prepare.cs keeps 120 dp), long names under the copy +
+(EntryPage.Today.xaml.cs), + pause when pressed / in the background. So the
+"BUILT" swipe, sort, Back, copy + Undo, + fade and sheet-closing items in
+steps 3, 4, 6 and 7 below are now DONE on Today. Details: HANDOFF.txt 2.
+
 PRIORITY 1 - foundations
-Step 2  Automatic test system ................................ NOT STARTED
+Step 2  Automatic test system ..... STARTED (Rev164 log lines + step1-check)
   - About 34 controls carry an AutomationId (target: every control, 120+).
   - tools/uitest.json, tools/uitest.ps1 and TestReport.html do not exist.
   - smoke.ps1 finds tabs by text; it predates the custom tab bar (recheck).

@@ -125,4 +125,22 @@ public partial class EntryPage
         await GoToDayAsync(0, DateTime.Today);
 
     private async void OnSortCloseTapped(object sender, TappedEventArgs e) => await ClearSortAsync();
+
+    /// <summary>
+    /// Keeps a row's name inside its own column. The name had a fixed 190 dp cap, so with a
+    /// wide figure ("482,151 kJ") it ran under the copy + (Rev164 test). Now the cap is the
+    /// column's real width less the x2 chip, and the name ends in an ellipsis.
+    /// </summary>
+    private void OnNameColumnSizeChanged(object? sender, EventArgs e)
+    {
+        if (sender is not VerticalStackLayout { Width: > 0 } column) return;
+        if (column.Children.FirstOrDefault() is not HorizontalStackLayout line) return;
+        if (line.Children.FirstOrDefault() is not Label name) return;
+
+        var chip = line.Children.Count > 1 && line.Children[1] is View { IsVisible: true } c
+            ? c.Measure(double.PositiveInfinity, double.PositiveInfinity).Width + line.Spacing
+            : 0;
+        var cap = Math.Max(40, column.Width - chip);
+        if (Math.Abs(name.MaximumWidthRequest - cap) > 0.5) name.MaximumWidthRequest = cap;
+    }
 }

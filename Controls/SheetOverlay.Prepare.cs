@@ -7,6 +7,7 @@ namespace QCFood.Controls;
 public static partial class SheetOverlay
 {
     private const double SwipeCloseDistance = 80;
+    private const double MinDimStrip = 120;
 
     private static readonly HashSet<View> Prepared = new();
 
@@ -22,6 +23,18 @@ public static partial class SheetOverlay
         card.StrokeShape = new RoundRectangle { CornerRadius = new CornerRadius(24, 24, 0, 0) };
         card.BackgroundColor = Colors.White;
         card.Padding = new Thickness(16, 0, 16, Math.Max(card.Padding.Bottom, 14));
+
+        // Always leave a dim strip above the sheet to tap (Rev164 test: the edit sheet
+        // reached the status bar, so "tap the dim area" had nothing to tap).
+        var designMax = card.MaximumHeightRequest;
+        void Cap()
+        {
+            if (overlay.Height <= 0) return;
+            var room = overlay.Height - MinDimStrip;
+            card.MaximumHeightRequest = double.IsInfinity(designMax) || designMax <= 0 ? room : Math.Min(designMax, room);
+        }
+        overlay.SizeChanged += (_, _) => Cap();
+        Cap();
 
         if (card.Content is View inner)
         {

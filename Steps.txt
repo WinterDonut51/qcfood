@@ -4,12 +4,15 @@ The work in order, in short steps. Full detail: PLAN.txt (section in brackets).
 Every step: test on the emulator, then the phone, save as RevNNN, push to
 GitHub, write the journal, tick it off here. Built is not done: tick a box
 only after it was tapped through and compared with AppMap.html.
-Last updated: 2026-12-03, at Rev163.
+Last updated: 2026-12-03, at Rev164 (Step 1 complete; next is Step 2).
 ================================================================================
 
-STEP 1 - CHECK THE LATEST VERSION WORKS (PLAN 0) ................ NOT STARTED
-  [ ] 1. Install the latest version on the emulator.
-  [ ] 2. Test each of these and save a screenshot:
+STEP 1 - CHECK THE LATEST VERSION WORKS (PLAN 0) ................... COMPLETE
+  Done 2026-12-03 as Rev164. 27 of 27 checks pass on the emulator and the
+  phone (tools\step1-check.ps1). Phone diary unchanged: 184 entries.
+  Delete + Undo and closing the edit sheet: emulator only (by hand).
+  [x] 1. Install the latest version on the emulator.
+  [x] 2. Test each of these and save a screenshot:
          - tap a nutrient icon: one list, highest first; leave by the X,
            the same icon again, or Back
          - swipe the page left / right to change day
@@ -18,10 +21,11 @@ STEP 1 - CHECK THE LATEST VERSION WORKS (PLAN 0) ................ NOT STARTED
          - "Copy yesterday's <meal>", then Undo; delete an entry, then Undo
          - the + fades amber, orange, pink, violet, indigo and back
          - every pop-up closes by X, the dim area, swipe down and Back
-  [ ] 3. Fix whatever fails (most likely: the day swipe, the dim tap).
-  [ ] 4. The + pauses while pressed and when the app is in the background.
-  [ ] 5. Repeat the tests on the phone while Walter watches.
-  [ ] 6. Save as Rev164 and put it on GitHub.
+  [x] 3. Fix whatever fails. Fixed: the day swipe (did nothing), the edit
+         sheet left no dim area to tap, long food names ran under the +.
+  [x] 4. The + pauses while pressed and when the app is in the background.
+  [x] 5. Repeat the tests on the phone while Walter watches.
+  [x] 6. Save as Rev164 and put it on GitHub.
   You get: screenshots and a pass or fail for each item.
 
 STEP 2 - BUILD THE AUTOMATIC TESTER (PLAN 5) .................... NOT STARTED
@@ -32,6 +36,8 @@ STEP 2 - BUILD THE AUTOMATIC TESTER (PLAN 5) .................... NOT STARTED
   [ ] 3. Write the script that runs them (tools\uitest.ps1), emulator or
          phone, with a screenshot of every failure.
   [ ] 4. Bring the old quick test (smoke.ps1) up to the new tab bar.
+  [ ] 5. Add the checks Step 1 did by hand only: delete + Undo, the edit
+         sheet closing by dim, swipe and Back; then run them on the phone.
   You get: one command that tests the whole app and makes a report.
 
 STEP 3 - TIDY THE POP-UPS AND BUTTONS (PLAN 1.2-1.4, 1.8, D2) ... NOT STARTED

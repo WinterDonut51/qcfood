@@ -2,7 +2,7 @@
 QCFOOD TRACKER (to be renamed K8Foodie) - HANDOFF
 Drag this file into a new chat to start work. Read it first, then Steps.txt,
 then PLAN.txt.
-Last updated: 2026-12-03, at Rev163 (commit 88f6bab). Docs refreshed after.
+Last updated: 2026-12-03, at Rev164 (Steps.txt Step 1 COMPLETE).
 ================================================================================
 
 1. WHAT THIS IS
@@ -19,7 +19,7 @@ before submitting".
 
 2. WHERE WE ARE
 ---------------
-Latest release Rev163, commit 88f6bab, pushed with this docs update.
+Latest release Rev164 (Steps.txt Step 1), on GitHub.
   Rev159  AppMap.html, the clickable design prototype (repo root)
   Rev160  100 food icons (701-800), icon picker, schema 8 (FoodItem.IconId)
   Rev161  Today restyled in the violet palette
@@ -29,11 +29,50 @@ Latest release Rev163, commit 88f6bab, pushed with this docs update.
           new sheet; every pop-up slides up from the bottom; 4-second Undo
           bar; one button family; Snacks as the 4th meal; Today rework (2x2
           nutrient block, day titles, back icon, swipe days, copy to today).
-REV163 IS ONLY PARTLY TESTED: build 0 warnings 0 errors, two emulator
-screenshots (Today, Create sheet). Sort, swipe, Back, copy-to-today, the +
-colour fade and the bottom-sheet gestures were NOT tapped through. Never on the
-phone. Much of the plan is NOT done - see PLAN.txt section 0 for the honest,
-item-by-item status from the 2026-12-03 re-check.
+  Rev164  Step 1: Rev163 tapped through and made safe. 27 of 27 checks pass
+          on the emulator AND the phone (tools\step1-check.ps1). Build 0
+          warnings 0 errors. Crash log unchanged (emulator 0, phone 14 old).
+          Phone diary backed up before and after: 184 entries, 111,986 kJ,
+          identical (%USERPROFILE%\qcfood-backup\Rev164 and Rev164-after).
+REV164 STEP 1 RESULTS (what is now proven on both devices, Today page):
+  - Swipe left / right changes day; the 617 back icon returns to today.
+  - Tap a nutrient icon: one merged list, highest first; the same icon, the
+    X or Back leaves; another icon switches. All four nutrients checked.
+  - Back: clears a sort, then goes to today, then leaves the app.
+  - Past-day + copies a row to today with "Copied to today" + Undo; "Copy
+    yesterday's <meal>" + Undo.
+  - Create sheet closes by X, dim tap, swipe down and Back. Calendar closes
+    by dim tap, swipe down and Back.
+  EMULATOR ONLY (tapped by hand, screenshots s1-16 to s1-23; not yet in the
+  script, so not run on the phone): delete in the edit sheet + Undo; the edit
+  sheet closing by dim tap (after fix 2), swipe down and Back. Add these to
+  the Step 2 test list.
+  - The + fades through its colours, stops while pressed, pauses in the
+    background and starts again on return.
+FIXED IN REV164 (found by the Step 1 tests):
+  1. Day swipe did nothing (the meal list swallowed it). Now MainActivity
+     watches every touch (Controls\PageSwipe.cs), only Today listens.
+  2. The edit sheet filled the screen, so there was no dim area to tap.
+     Every sheet now leaves at least 120 dp dimmed (SheetOverlay.Prepare.cs).
+  3. Long food names ran under the copy + and the figure. The name now fits
+     its column and ends in "..." (EntryPage.Today.xaml.cs).
+  4. The + did not stop while pressed or in the background (QcTabBar.Create.cs,
+     App.xaml.cs window Stopped / Resumed).
+ADDED FOR TESTING (no change on screen): the app writes "QCFOOD ..." lines to
+the Android log - Today redraws, sheets opening / closing, the Undo bar, the +
+pause, and the on-screen position of every control with a test label
+(Controls\TestTrace.cs). tools\step1-check.ps1 reads them (adb logcat) and taps
+the real positions, so it works on any screen and any data. This is the start
+of Step 2.
+SEEN BUT NOT PART OF STEP 1 (left for the step that owns it):
+  - Calendar still has the old green / red discs and the flexed-arm emoji,
+    and Today / Close buttons (Step 3.5).
+  - Edit sheet: old layout, sliding meal toggle, red Delete text (Step 3, 4).
+  - Repeated foods (x2) still open Android's plain list (Step 4.2).
+  - uiautomator "dump" fails while the + animates (never idle); use the
+    QCFOOD log lines instead. Very detailed screenshots can be too big to read
+    back; shrink them (_scratch\small.ps1) or use the log.
+Much of the plan is still NOT done - see Steps.txt and PLAN.txt section 0.
 The data on the phone is REFERENCE MATERIAL. Tests may clear it; the app
 refills itself with sample foods and 24 days.
 
@@ -51,10 +90,11 @@ calendar, Log food (not built), Library, Recipes, History colours, Profile.
 ----------------------------------------------------------
 The short version of the order is Steps.txt (repo root): six steps, each
 with ticked sub-steps. Tick them off there as they are done.
-  1. Make Rev163 safe: on the emulator tap through sort, swipe, Back rules,
-     copy-to-today + Undo, the + colour fade, sheet close by X / dim / swipe /
-     Back. Fix what fails. Journal it.
-  2. Step 2: the automatic test system (uitest.json, uitest.ps1, report).
+  1. DONE in Rev164 (Steps.txt Step 1 COMPLETE).
+  2. NEXT - Steps.txt Step 2: the automatic test system (uitest.json,
+     uitest.ps1, report). Build it on tools\step1-check.ps1 and the QCFOOD
+     log lines; give every control a test label (33 today, 120+ needed);
+     bring tools\smoke.ps1 up to the new tab bar.
   3. Finish Step 4: inside every pop-up (title + X, chips, Delete pill), the
      5 remaining "Are you sure?" -> Undo, the calendar cross/star/circle.
   4. Step 5-7 leftovers: the C2 Log food sheet first, then the D4 grouped
@@ -106,8 +146,12 @@ Waiting on Walter: OK for the Snacks biscuit icon (657).
   tools\safe-test.ps1 -Serial <s> -Test <script>
                                    back up the phone, clear, test, restore
   tools\icon-test.ps1 -Serial <s>  food icon and picker checks
-  tools\shot.ps1 -Name <n> [-NoInstall]
+  tools\shot.ps1 -Name <n> [-NoInstall] [-Serial <s>]
                                    install, restart, save _scratch\shots\<n>.png
+  tools\step1-check.ps1 -Serial <s> -Prefix <p>
+                                   Rev164: 27 Today checks, PASS/FAIL each, a
+                                   screenshot per check; install first with
+                                   shot.ps1. Undoes its own copies.
   tools\gen\gen-app-icons.ps1      AppMap 601-656 -> Controls\AppIconCatalog.cs
   tools\gen\gen-food-icons.ps1     AppMap 701-800 -> Services\FoodIconCatalog.cs
   adb  %LOCALAPPDATA%\Android\Sdk\platform-tools\adb.exe

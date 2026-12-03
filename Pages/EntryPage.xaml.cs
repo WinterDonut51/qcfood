@@ -115,17 +115,26 @@ public partial class EntryPage : ContentPage, IQueryAttributable
         ProteinBar.SizeChanged += (_, _) => ProteinBar.Invalidate();
 
         // Swipe anywhere on the page sideways: previous / next day (D1). Rows have no swipes.
-        var left = new SwipeGestureRecognizer { Direction = SwipeDirection.Left, Threshold = 60 };
-        left.Swiped += async (_, _) => await GoToDayAsync(1);
-        var right = new SwipeGestureRecognizer { Direction = SwipeDirection.Right, Threshold = 60 };
-        right.Swiped += async (_, _) => await GoToDayAsync(-1);
-        PageContent.GestureRecognizers.Add(left);
-        PageContent.GestureRecognizers.Add(right);
+        // Detected in MainActivity (Controls/PageSwipe.cs): the list swallowed MAUI swipes.
+    }
+
+    private async void OnPageSwiped(int direction)
+    {
+        if (_tabs.Create.IsVisible || EditOverlay.IsVisible || CalendarOverlay.IsVisible) return;
+        await GoToDayAsync(direction);
+    }
+
+    protected override void OnDisappearing()
+    {
+        base.OnDisappearing();
+        PageSwipe.Swiped -= OnPageSwiped;
     }
 
     protected override async void OnAppearing()
     {
         base.OnAppearing();
+        PageSwipe.Swiped -= OnPageSwiped;
+        PageSwipe.Swiped += OnPageSwiped;
         if (CrashLog.Take() is { } lastCrash)
         {
             await Microsoft.Maui.ApplicationModel.DataTransfer.Clipboard.Default.SetTextAsync(lastCrash);
@@ -337,6 +346,11 @@ public partial class EntryPage : ContentPage, IQueryAttributable
 
         PaintBars();
         PaintSummary();
+
+        // One line per redraw for the test scripts (adb logcat | QCFOOD); no effect on screen.
+        Console.WriteLine($"QCFOOD today title={DayTitle} date={_viewDate:yyyy-MM-dd} sort={SortMode} " +
+            $"cards={MealSections.Count} rows={MealSections.Sum(s => s.Rows.Count)} kj={totals.Kj:0}");
+        TestTrace.Positions(this);
     }
 
     private void PaintBars()

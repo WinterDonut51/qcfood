@@ -60,8 +60,7 @@ public sealed partial class QcTabBar : ContentView
         Content = grid;
         Paint();
 
-        Loaded += (_, _) => StartAnimation();
-        Unloaded += (_, _) => StopAnimation();
+        WireAnimation();
     }
 
     private void AddTab(Grid grid, int column, string route, string title, int icon)

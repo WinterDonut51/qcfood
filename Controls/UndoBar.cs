@@ -59,6 +59,7 @@ public sealed class UndoBar : ContentView
     {
         _action = undo;
         _text.Text = message;
+        Console.WriteLine($"QCFOOD undo-bar \"{message}\" undo={(undo is not null)}");
         _undo.IsVisible = undo is not null;
 
         _cts?.Cancel();

@@ -17,6 +17,41 @@ public sealed partial class QcTabBar
     private const uint StepMs = 1500;
 
     private bool _animating;
+    private bool _onScreen;
+    private bool _pressed;
+
+    private static bool _appRunning = true;
+    private static event Action? AppStateChanged;
+
+    /// <summary>Called by App when the window goes to the background or comes back.</summary>
+    public static void SetAppRunning(bool running)
+    {
+        if (_appRunning == running) return;
+        _appRunning = running;
+        Console.WriteLine($"QCFOOD create-fade app-running={running}"); // read by the test (adb logcat)
+        AppStateChanged?.Invoke();
+    }
+
+    /// <summary>Runs the + only while its bar is on screen, the app is in front and it is not pressed.</summary>
+    private void UpdateAnimation()
+    {
+        if (_onScreen && _appRunning && !_pressed) StartAnimation();
+        else StopAnimation();
+    }
+
+    private void WireAnimation()
+    {
+        Loaded += (_, _) => { _onScreen = true; UpdateAnimation(); };
+        Unloaded += (_, _) => { _onScreen = false; UpdateAnimation(); };
+        AppStateChanged += () => MainThread.BeginInvokeOnMainThread(UpdateAnimation);
+
+        // The + stops while a finger is on it (PLAN 1.6).
+        var pointer = new PointerGestureRecognizer();
+        pointer.PointerPressed += (_, _) => { _pressed = true; UpdateAnimation(); };
+        pointer.PointerReleased += (_, _) => { _pressed = false; UpdateAnimation(); };
+        pointer.PointerExited += (_, _) => { if (_pressed) { _pressed = false; UpdateAnimation(); } };
+        _create.GestureRecognizers.Add(pointer);
+    }
 
     /// <summary>Exposed for the test system: the + colour right now.</summary>
     public Color CreateColour => _create.BackgroundColor;

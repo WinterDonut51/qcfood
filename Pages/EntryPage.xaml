@@ -208,7 +208,7 @@
                         </Border.GestureRecognizers>
                         <Grid ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="10">
                           <controls:FoodIconView Size="26" Icon="{Binding Icon}" VerticalOptions="Center" />
-                          <VerticalStackLayout Grid.Column="1" Spacing="0" VerticalOptions="Center">
+                          <VerticalStackLayout Grid.Column="1" Spacing="0" SizeChanged="OnNameColumnSizeChanged" VerticalOptions="Center">
                             <HorizontalStackLayout Spacing="6">
                               <Label Text="{Binding Name}" FontSize="15" FontAttributes="{Binding NameFontAttributes}" TextColor="{Binding NameColor}" LineBreakMode="TailTruncation" MaximumWidthRequest="190" />
                               <Border IsVisible="{Binding HasCount}" BackgroundColor="{StaticResource QC_Track}" StrokeThickness="0" StrokeShape="RoundRectangle 8" Padding="6,0" VerticalOptions="Center">

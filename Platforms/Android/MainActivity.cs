@@ -9,6 +9,31 @@ namespace QCFood
     public class MainActivity : MauiAppCompatActivity
     {
 
+    private float _downX, _downY;
+    private long _downTime;
+
+    // Sees every touch before any view (the CollectionView would take it), and reports a
+    // quick, clearly sideways swipe to QCFood.Controls.PageSwipe. The touch still goes on.
+    public override bool DispatchTouchEvent(Android.Views.MotionEvent? e)
+    {
+        if (e is not null)
+        {
+            if (e.ActionMasked == Android.Views.MotionEventActions.Down)
+            {
+                _downX = e.RawX; _downY = e.RawY; _downTime = e.EventTime;
+            }
+            else if (e.ActionMasked == Android.Views.MotionEventActions.Up)
+            {
+                var density = Resources?.DisplayMetrics?.Density ?? 3f;
+                var dx = (e.RawX - _downX) / density;
+                var dy = (e.RawY - _downY) / density;
+                if (Math.Abs(dx) > 80 && Math.Abs(dx) > 2 * Math.Abs(dy) && e.EventTime - _downTime < 700)
+                    QCFood.Controls.PageSwipe.Raise(dx < 0 ? 1 : -1);
+            }
+        }
+        return base.DispatchTouchEvent(e);
+    }
+
     protected override void OnCreate(Android.OS.Bundle? savedInstanceState)
     {
         base.OnCreate(savedInstanceState);

@@ -46,7 +46,12 @@ public static partial class SheetOverlay
         if (!Current(overlay, g)) return;
         overlay.Opacity = 1;
         if (card is not null) card.TranslationY = 0;
+        Trace(overlay, card, "open");
     }
+
+    // One line per open / close for the test scripts (adb logcat | QCFOOD).
+    private static void Trace(View overlay, View? card, string what) =>
+        Console.WriteLine($"QCFOOD sheet {what} {card?.AutomationId ?? card?.StyleId ?? overlay.GetType().Name}");
 
     public static async Task HideAsync(View overlay, View? card = null, double slideTo = 0)
     {
@@ -61,6 +66,7 @@ public static partial class SheetOverlay
         overlay.IsVisible = false;
         overlay.Opacity = 1;
         if (card is not null) card.TranslationY = 0;
+        Trace(overlay, card, "closed");
     }
 
     /// <summary>Hides a sheet immediately, for the back button and page resets.</summary>
@@ -70,6 +76,7 @@ public static partial class SheetOverlay
         overlay.AbortAnimation("FadeTo");
         overlay.IsVisible = false;
         overlay.Opacity = 1;
+        Trace(overlay, null, "closed-now");
     }
 
     private static Task Dismiss(View overlay, View card) =>
