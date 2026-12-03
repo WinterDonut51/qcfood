@@ -1,7 +1,8 @@
 ================================================================================
 QCFOOD (K8Foodie) - REDESIGN PLAN
 Rewritten 2026-12-03 at Rev162 (commit 971b9fc); section 0 updated at Rev163
-(commit 88f6bab) after the honest re-check. Read HANDOFF.txt first.
+(commit 88f6bab) after the honest re-check, and at Rev164 (Step 1 complete).
+Read HANDOFF.txt first, then Steps.txt.
 Sections: 0 Status, 1 Design system, 2 Screen map, 3 Icons, 4 Database,
 5 Testing, 6 Process, 7 Rename, 8 Build order, 9 AppMap reference,
 10 Decisions log, 11 Open items, 12 On hold, 13 Clean-up, 14 Rules.
@@ -218,10 +219,10 @@ ALIGNMENT WITH APPMAP (with PLAN's changes), screen by screen
   Profile P1-P3 ....... no (unchanged)
 
 AGREED ORDER FROM HERE (owner 2026-12-03)
-  1. Make Rev163 safe: tap through sort, swipe, Back rules, copy + Undo, the
-     + fade, sheet close by X / dim / swipe / Back on the emulator; fix;
-     journal. (Rev163 is pushed together with the docs.)
-  2. Step 2, the test system.
+  The same order, as six ticked steps: Steps.txt (repo root).
+  1. DONE Rev164: Rev163 made safe - tapped through on the emulator and the
+     phone (27/27), four faults fixed, journal written.
+  2. NEXT: Step 2, the test system.
   3. Finish step 4 (sheet insides, remaining Undo, calendar marks).
   4. Step 5-7 leftovers: C2 first, then D4, D3, the sort animation.
   5. Steps 8-13 in order, each screen checked against AppMap by screenshot;
@@ -686,6 +687,11 @@ or keywords there, then regenerate.
     tab bar (labels still read Today / Library / History / Profile).
     tools/shot.ps1 (Rev163): install, restart, screenshot to
     _scratch\shots\<name>.png; -NoInstall for a shot of the current screen.
+    tools/step1-check.ps1 (Rev164): 27 Today checks on -Serial, PASS / FAIL
+    each with a screenshot. It reads the app's "QCFOOD ..." log lines (adb
+    logcat) and taps controls at their logged positions (Controls/
+    TestTrace.cs), never at fixed points. uitest.ps1 should grow from it.
+    uiautomator dump fails while the + animates; use the log lines instead.
 5.8 Visual changes (animations, nutrient block, + colours, new icons): build,
     show the owner a screenshot or screen recording, tune, then finish.
 
@@ -731,8 +737,9 @@ journal entry, update HANDOFF.txt. Visual steps: show the owner, then finish.
   0  DONE  Auto-rotate, AppMap.html (Rev159), food icons + schema 8 (Rev160),
            Today restyle + violet palette (Rev161), safe testing + WAL
            checkpoint (Rev162), handover docs refreshed (2026-12-03).
-  Status of every step below at Rev163: section 0 (Step 3 done; 4, 5, 6, 7
-  partial; everything else not started).
+  Status of every step below at Rev164: section 0 (Step 3 done; Today's
+  swipe, sort, Back, copy + Undo and sheet closing done in Rev164; 4, 5, 6,
+  7 otherwise partial; step 2 started; everything else not started).
 PRIORITY 1 - foundations
   2  Automatic test system (section 5): AutomationId = map id on every
      existing control, tools/uitest.json, tools/uitest.ps1, TestReport.html.
@@ -876,6 +883,15 @@ Checked 2026-12-03 against AppMap's own screen map (AppMap.html lines
   - The owner's check: "it looks like you've missed a lot and the app design
     is very different to the AppMap still". Agreed; honest status written
     into section 0, and the rule BUILT IS NOT DONE added (section 14).
+2026-12-03 (third session, Rev164)
+  - "can we break this down in clean concise steps?" -> Steps.txt, six steps
+    with ticked sub-steps, referenced from HANDOFF.txt.
+  - "lets complete step one ... when complete mark NOT STARTED as COMPLETE
+    please. do not remove the step 1 from steps.txt as i want to work
+    through them methodically. After every step we update the handoff with
+    all detail." Rule: a finished step stays in Steps.txt, marked COMPLETE.
+  - Phone tests run with the owner's OK after plugging in ("Test on the
+    phone, then finish Step 1").
 
 
 11. OPEN ITEMS (none blocking)

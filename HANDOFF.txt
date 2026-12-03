@@ -165,6 +165,12 @@ Waiting on Walter: OK for the Snacks biscuit icon (657).
   5. Build it, test on the emulator, then on the phone.
   6. Commit as RevNNN, push, confirm with git show HEAD:<path>.
   7. Append to docs\JOURNAL.md, update this file and tick Steps.txt.
+     A finished step stays in Steps.txt, marked COMPLETE (Walter's rule).
+  8. Update every handover doc after each step: HANDOFF.txt, Steps.txt,
+     PLAN.txt (sections 0, 8, 10), docs\HANDOVER.md, docs\SCOPE.md,
+     docs\LOCATIONS.md, docs\SESSION-BRIEF.md when a working rule changes,
+     and docs\JOURNAL.md. The docs\*.md files are UTF-16; keep each file's
+     own line endings (HANDOVER and SCOPE use LF).
 
 ================================================================================
 END
