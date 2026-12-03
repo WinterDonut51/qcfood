@@ -1,6 +1,7 @@
 ================================================================================
 QCFOOD TRACKER (to be renamed K8Foodie) - HANDOFF
-Drag this file into a new chat to start work. Read it first, then PLAN.txt.
+Drag this file into a new chat to start work. Read it first, then Steps.txt,
+then PLAN.txt.
 Last updated: 2026-12-03, at Rev163 (commit 88f6bab). Docs refreshed after.
 ================================================================================
 
@@ -48,6 +49,8 @@ calendar, Log food (not built), Library, Recipes, History colours, Profile.
 
 4. NEXT STEP (agreed order, details in PLAN.txt section 0)
 ----------------------------------------------------------
+The short version of the order is Steps.txt (repo root): six steps, each
+with ticked sub-steps. Tick them off there as they are done.
   1. Make Rev163 safe: on the emulator tap through sort, swipe, Back rules,
      copy-to-today + Undo, the + colour fade, sheet close by X / dim / swipe /
      Back. Fix what fails. Journal it.
@@ -59,7 +62,7 @@ calendar, Log food (not built), Library, Recipes, History colours, Profile.
   5. Steps 8-13 in order; show Walter icon previews before they go in.
   6. Step 14 (rename), then the 15-design app icon HTML page (PLAN 11).
 Each step: build, test on the emulator, then the phone, commit RevNNN, push,
-confirm on GitHub, journal entry, update this file.
+confirm on GitHub, journal entry, update this file, tick it in Steps.txt.
 Waiting on Walter: OK for the Snacks biscuit icon (657).
 
 5. WALTER'S DECISIONS (do not ask again; details in PLAN.txt section 10)
@@ -112,11 +115,12 @@ Waiting on Walter: OK for the Snacks biscuit icon (657).
 8. HOW TO START A SESSION
 -------------------------
   1. Read HANDOFF.txt (this file).
-  2. Read PLAN.txt: section 0 is the status, 8 the build order, 10 decisions.
-  3. Ask Walter what he wants. Do not pick for him.
-  4. Build it, test on the emulator, then on the phone.
-  5. Commit as RevNNN, push, confirm with git show HEAD:<path>.
-  6. Append to docs\JOURNAL.md and update this file.
+  2. Read Steps.txt: the next unticked step is the work.
+  3. Read PLAN.txt: section 0 is the status, 8 the build order, 10 decisions.
+  4. Ask Walter what he wants. Do not pick for him.
+  5. Build it, test on the emulator, then on the phone.
+  6. Commit as RevNNN, push, confirm with git show HEAD:<path>.
+  7. Append to docs\JOURNAL.md, update this file and tick Steps.txt.
 
 ================================================================================
 END

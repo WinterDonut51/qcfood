@@ -1,0 +1,52 @@
+================================================================================
+QCFOOD (K8Foodie) - STEPS
+The work in order, in short steps. Details for each step are in PLAN.txt.
+Every step: test on the emulator, then the phone, save as RevNNN, push to
+GitHub, write the journal, tick it off here.
+Last updated: 2026-12-03, at Rev163.
+================================================================================
+
+STEP 1 - CHECK THE LATEST VERSION WORKS ......................... NOT STARTED
+  [ ] 1. Install the latest version on the emulator.
+  [ ] 2. Test sorting, swiping days, Back, Copy to today, Undo, the +
+         colours and closing pop-ups.
+  [ ] 3. Fix whatever fails.
+  [ ] 4. Repeat the tests on the phone while Walter watches.
+  [ ] 5. Save as Rev164 and put it on GitHub.
+  You get: screenshots and a pass or fail for each item.
+
+STEP 2 - BUILD THE AUTOMATIC TESTER ............................. NOT STARTED
+  [ ] 1. Give every button a test label.
+  [ ] 2. Write the list of checks.
+  [ ] 3. Write the script that runs them.
+  You get: one command that tests the whole app and makes a report.
+
+STEP 3 - TIDY THE POP-UPS ....................................... NOT STARTED
+  [ ] 1. Give every pop-up a title and a round X.
+  [ ] 2. Make every Delete button a grey pill with black text.
+  [ ] 3. Replace the 5 "Are you sure?" questions with Undo.
+  [ ] 4. Redraw the calendar with the cross, star and circle marks.
+
+STEP 4 - LOGGING FOOD ........................................... NOT STARTED
+  [ ] 1. Build the new Log food sheet.
+  [ ] 2. Build the sheet for repeated foods (x2).
+  [ ] 3. Redo the edit entry sheet.
+
+STEP 5 - THE OTHER SCREENS, ONE AT A TIME ....................... NOT STARTED
+  [ ] 1. The 60 new food icons (Walter sees a preview first).
+  [ ] 2. The database update.
+  [ ] 3. Library.
+  [ ] 4. Recipes.
+  [ ] 5. History colours.
+  [ ] 6. Profile.
+
+STEP 6 - FINISH ................................................. NOT STARTED
+  [ ] 1. Rename the app to K8Foodie.
+  [ ] 2. Make the page of 15 app icon designs.
+
+WAITING ON WALTER
+  - Snacks icon: is the biscuit OK, or would he prefer an apple?
+
+================================================================================
+END
+================================================================================
