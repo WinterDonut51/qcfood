@@ -26,10 +26,24 @@ public static class TestTrace
         });
     }
 
+    /// <summary>
+    /// Step 2: called when a page appears. Logs "QCFOOD page &lt;name&gt;" and then the
+    /// positions, so a test knows which screen it is on.
+    /// </summary>
+    public static void Page(ContentPage page, string name)
+    {
+        Console.WriteLine($"QCFOOD page {name}");
+        Positions(page, 700);
+    }
+
     private static void Walk(Element e)
     {
         if (e is VisualElement { IsVisible: false }) return;
-        if (e is View v && !string.IsNullOrEmpty(v.AutomationId)) Log(v);
+        if (e is View v)
+        {
+            if (!string.IsNullOrEmpty(v.AutomationId)) Log(v);
+            Wide(v);
+        }
         foreach (var child in ((IElementController)e).LogicalChildren) Walk(child);
     }
 
@@ -40,6 +54,27 @@ public static class TestTrace
         var at = new int[2];
         pv.GetLocationOnScreen(at);
         Console.WriteLine($"QCFOOD at {v.AutomationId} {at[0] + pv.Width / 2} {at[1] + pv.Height / 2}");
+#endif
+    }
+
+    /// <summary>
+    /// "No sideways scrolling" check: logs any shown view that sticks out past the
+    /// left or right screen edge ("QCFOOD wide &lt;id or type&gt; left right"). Views
+    /// inside a sheet that is sliding are skipped by the caller's delay.
+    /// </summary>
+    private static void Wide(View v)
+    {
+#if ANDROID
+        if (v.Handler?.PlatformView is not Android.Views.View pv || pv.Width == 0 || !pv.IsShown) return;
+        var screen = pv.Resources?.DisplayMetrics?.WidthPixels ?? 0;
+        if (screen <= 0) return;
+        var at = new int[2];
+        pv.GetLocationOnScreen(at);
+        if (at[0] < -2 || at[0] + pv.Width > screen + 2)
+        {
+            var id = string.IsNullOrEmpty(v.AutomationId) ? v.GetType().Name : v.AutomationId;
+            Console.WriteLine($"QCFOOD wide {id} {at[0]} {at[0] + pv.Width}");
+        }
 #endif
     }
 }

@@ -47,11 +47,17 @@ public static partial class SheetOverlay
         overlay.Opacity = 1;
         if (card is not null) card.TranslationY = 0;
         Trace(overlay, card, "open");
+        TestTrace.Positions(overlay, 150);
     }
 
     // One line per open / close for the test scripts (adb logcat | QCFOOD).
-    private static void Trace(View overlay, View? card, string what) =>
-        Console.WriteLine($"QCFOOD sheet {what} {card?.AutomationId ?? card?.StyleId ?? overlay.GetType().Name}");
+    private static void Trace(View overlay, View? card, string what)
+    {
+        var id = !string.IsNullOrEmpty(card?.AutomationId) ? card!.AutomationId
+            : !string.IsNullOrEmpty(overlay.AutomationId) ? overlay.AutomationId
+            : card?.StyleId ?? overlay.GetType().Name;
+        Console.WriteLine($"QCFOOD sheet {what} {id}");
+    }
 
     public static async Task HideAsync(View overlay, View? card = null, double slideTo = 0)
     {
@@ -67,6 +73,13 @@ public static partial class SheetOverlay
         overlay.Opacity = 1;
         if (card is not null) card.TranslationY = 0;
         Trace(overlay, card, "closed");
+        if (overlay.Parent is Element page) TestTrace.Positions(Root(page), 150);
+    }
+
+    private static Element Root(Element e)
+    {
+        while (e.Parent is Element p && e is not Page) e = p;
+        return e;
     }
 
     /// <summary>Hides a sheet immediately, for the back button and page resets.</summary>
@@ -77,6 +90,7 @@ public static partial class SheetOverlay
         overlay.IsVisible = false;
         overlay.Opacity = 1;
         Trace(overlay, null, "closed-now");
+        if (overlay.Parent is Element page) TestTrace.Positions(Root(page), 150);
     }
 
     private static Task Dismiss(View overlay, View card) =>

@@ -18,21 +18,6 @@ function Adb { param([string]$Cmd, [string]$Dest)
     if ($Dest) { cmd /s /c "`"$adb`" $sel$Cmd > `"$Dest`" 2>&1" } else { cmd /s /c "`"$adb`" $sel$Cmd >nul 2>&1" }
 }
 
-function Dump { param([string]$Path)
-    Adb "shell uiautomator dump /sdcard/d.xml"
-    Adb "pull /sdcard/d.xml `"$Path`""
-    if (Test-Path $Path) {
-        try { [xml](Get-Content $Path -Raw) } catch { $null }
-    } else { $null }
-}
-
-function Center { param($Node)
-    if ($Node.bounds -match '\[(\d+),(\d+)\]\[(\d+),(\d+)\]') {
-        return @([int]( ([int]$Matches[1] + [int]$Matches[3]) / 2 ), [int]( ([int]$Matches[2] + [int]$Matches[4]) / 2 ))
-    }
-    return $null
-}
-
 function CrashCount {
     $p = Join-Path $env:TEMP 'smoke-crash.log'
     if (Test-Path $p) { Remove-Item $p -Force }
@@ -66,51 +51,46 @@ $before = CrashCount
 "[4] crash entries before: $before"
 
 Adb "shell am force-stop $Package"
+Adb "logcat -c"
 Adb "shell am start -n $Package/crc6432c305f17d1b41a3.MainActivity"
 Start-Sleep -Seconds $Wait
 
+# Rev165 (Steps.txt Step 2.4): the app's own tab bar is found by its test labels
+# (T.entry, T.library, T.history, T.profile) from the "QCFOOD at" log lines, and each
+# page is confirmed by its "QCFOOD page <name>" line. uiautomator is not used any more:
+# it fails while the + animates.
+$sel = if ($Serial) { @('-s', $Serial) } else { @() }
+function LogLines { @((& $adb @sel logcat -d -s DOTNET:I 2>$null) | Where-Object { $_ -match 'QCFOOD ' } | ForEach-Object { ($_ -split 'QCFOOD ', 2)[1].Trim() }) }
+function TabAt([string]$id) {
+    $hit = LogLines | Where-Object { $_ -match "^at $([regex]::Escape($id)) (\d+) (\d+)$" } | Select-Object -Last 1
+    if ($hit -and $hit -match ' (\d+) (\d+)$') { return @([int]$Matches[1], [int]$Matches[2]) }
+    $null
+}
+function WaitLine([string]$pattern, [int]$seconds) {
+    for ($k = 0; $k -lt $seconds * 2; $k++) { if (LogLines | Where-Object { $_ -match $pattern }) { return $true }; Start-Sleep -Milliseconds 500 }
+    $false
+}
+
 $tabs = @(
-    @{ Name='Today';    Expect='Breakfast|Lunch|Dinner|Nutrient Summary' }
-    @{ Name='Library';  Expect='Ingredients|Recipes' }
-    @{ Name='History';  Expect='kJ|Latest|protein|Protein' }
-    @{ Name='Profile';  Expect='Target|Energy|Protein' }
+    @{ Name = 'Library'; Id = 'T.library'; Page = 'library' }
+    @{ Name = 'History'; Id = 'T.history'; Page = 'history' }
+    @{ Name = 'Profile'; Id = 'T.profile'; Page = 'profile' }
+    @{ Name = 'Today';   Id = 'T.entry';   Page = 'entry' }
 )
 
 $results = @()
-$i = 0
+$ok = WaitLine '^positions end' 30
+$results += ("    {0,-8} {1}" -f 'start', $(if ($ok) { 'ok' } else { 'CONTENT CHECK FAILED (Today never drew)' }))
 
 foreach ($tab in $tabs) {
-    $i++
-    $doc = Dump (Join-Path $env:TEMP "smoke-$i.xml")
-    if (-not $doc) { $results += "    $($tab.Name): could not dump screen"; continue }
-
-    $node = $null
-    foreach ($n in $doc.SelectNodes('//node')) {
-        $label = "$($n.text) $($n.'content-desc')"
-        if ($label -match "\b$($tab.Name)\b") { $node = $n; break }
-    }
-
-    if (-not $node) { $results += "    $($tab.Name): tab not found on screen"; continue }
-
-    $c = Center $node
-    if (-not $c) { $results += "    $($tab.Name): no bounds"; continue }
-
+    $c = TabAt $tab.Id
+    if (-not $c) { $results += "    $($tab.Name): CONTENT CHECK FAILED (tab $($tab.Id) not on screen)"; continue }
+    & $adb @sel logcat -c 2>$null
     Adb "shell input tap $($c[0]) $($c[1])"
-    Start-Sleep -Seconds $Wait
-
-    $after = Dump (Join-Path $env:TEMP "smoke-$i-after.xml")
-    $texts = @()
-    if ($after) {
-        $texts = $after.SelectNodes('//node') |
-                 ForEach-Object { if ($_.text) { $_.text } } |
-                 Where-Object { $_ -match '\S' }
-    }
-
-    $hit = ($texts -match $tab.Expect).Count -gt 0
-    $verdict = if ($hit) { 'ok' } else { 'CONTENT CHECK FAILED' }
-    $sample = ($texts | Select-Object -First 5) -join ' | '
-
-    $results += ("    {0,-8} {1,-20} {2}" -f $tab.Name, $verdict, $sample)
+    $seen = WaitLine "^page $($tab.Page)`$" ($Wait + 6)
+    $null = WaitLine '^positions end' 4
+    $verdict = if ($seen) { 'ok' } else { 'CONTENT CHECK FAILED' }
+    $results += ("    {0,-8} {1}" -f $tab.Name, $verdict)
 }
 
 "[5] walks"

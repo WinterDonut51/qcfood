@@ -53,6 +53,7 @@ public partial class RecipeEditorPage : ContentPage
                 Title = "New recipe";
 
             RenderLines();
+            QCFood.Controls.TestTrace.Page(this, "recipe-editor");
 
             if (Sheet == "picker") OnAddIngredient(this, new TappedEventArgs(null));
         }
@@ -149,6 +150,7 @@ public partial class RecipeEditorPage : ContentPage
 
         var remove = new Label
         {
+            AutomationId = "R2.7.del",
             Text = "\u00D7",
             FontSize = 16,
             WidthRequest = 24,
@@ -214,12 +216,16 @@ public partial class RecipeEditorPage : ContentPage
         PickerOverlay.Opacity = 0;
         PickerOverlay.IsVisible = true;
         _ = PickerOverlay.FadeToAsync(1, 170, Easing.CubicOut);
+        Console.WriteLine("QCFOOD sheet open R3");
+        QCFood.Controls.TestTrace.Positions(this, 400);
     }
 
     private void OnPickerDone(object sender, EventArgs e)
     {
         PickerOverlay.IsVisible = false;
         PickerOverlay.Opacity = 1;
+        Console.WriteLine("QCFOOD sheet closed R3");
+        QCFood.Controls.TestTrace.Positions(this, 300);
     }
 
     private void OnPickerSearchChanged(object sender, TextChangedEventArgs e) =>
@@ -289,6 +295,7 @@ public partial class RecipeEditorPage : ContentPage
 
             var wrapper = new Border
             {
+                AutomationId = "R3.row",
                 Padding = new Thickness(0, 7),
                 BackgroundColor = Colors.Transparent,
                 StrokeThickness = 0,

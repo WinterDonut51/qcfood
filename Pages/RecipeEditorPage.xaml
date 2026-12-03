@@ -12,13 +12,13 @@
 
                 <VerticalStackLayout Spacing="3">
                     <Label Text="Name" Style="{StaticResource QC_Caption}" />
-                    <Entry x:Name="NameEntry" Style="{StaticResource QC_Entry}"
+                    <Entry x:Name="NameEntry" AutomationId="R2.2" Style="{StaticResource QC_Entry}"
                            Placeholder="Chicken parmigiana" />
                 </VerticalStackLayout>
 
                 <VerticalStackLayout Spacing="3">
                     <Label Text="Method" Style="{StaticResource QC_Caption}" />
-                    <Editor x:Name="MethodEditor"
+                    <Editor x:Name="MethodEditor" AutomationId="R2.9"
                             HeightRequest="90"
                             FontSize="13"
                             BackgroundColor="{StaticResource QC_White}"
@@ -29,7 +29,7 @@
                 <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8" Margin="0,4,0,0">
                     <Label Text="Ingredients" Style="{StaticResource QC_H2}"
                            VerticalOptions="Center" />
-                    <Border Grid.Column="1"
+                    <Border Grid.Column="1" AutomationId="R2.8"
                             WidthRequest="30" HeightRequest="30"
                             BackgroundColor="{StaticResource QC_AccentSoft}"
                             StrokeThickness="0"
@@ -52,7 +52,7 @@
                         Style="{StaticResource QC_Card}"
                         Padding="14"
                         IsVisible="False">
-                    <VerticalStackLayout x:Name="LineRows" Spacing="0" />
+                    <VerticalStackLayout x:Name="LineRows" AutomationId="R2.7" Spacing="0" />
                 </Border>
 
                 <Label x:Name="EmptyHint"
@@ -88,27 +88,27 @@
         </ScrollView>
 
         <Grid Grid.Row="1" Padding="16,0,16,14" ColumnDefinitions="*,*" ColumnSpacing="16">
-            <Button x:Name="DeleteButton" Text="Delete recipe"
+            <Button x:Name="DeleteButton" AutomationId="R2.del" Text="Delete recipe"
                     Style="{StaticResource QC_ButtonGhost}"
                     TextColor="{StaticResource QC_Danger}"
                     IsVisible="False"
                     Clicked="OnDelete" />
-            <Button Grid.Column="1" Text="Save recipe" Style="{StaticResource QC_ButtonPrimary}"
+            <Button Grid.Column="1" AutomationId="R2.save" Text="Save recipe" Style="{StaticResource QC_ButtonPrimary}"
                     Clicked="OnSave" />
         </Grid>
 
-        <Grid x:Name="PickerOverlay" Grid.RowSpan="2" IsVisible="False"
+        <Grid x:Name="PickerOverlay" AutomationId="R3" Grid.RowSpan="2" IsVisible="False"
               BackgroundColor="{StaticResource QC_PageBackground}">
 
             <Grid RowDefinitions="Auto,*" Padding="16,10,16,0">
 
                 <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
-                    <SearchBar x:Name="PickerSearch"
+                    <SearchBar x:Name="PickerSearch" AutomationId="R3.1"
                                Placeholder="Search ingredients"
                                BackgroundColor="{StaticResource QC_White}"
                                CancelButtonColor="{StaticResource QC_Accent}"
                                TextChanged="OnPickerSearchChanged" />
-                    <Button Grid.Column="1" Text="Done"
+                    <Button Grid.Column="1" AutomationId="R3.done" Text="Done"
                             FontSize="12" HeightRequest="38" Padding="12,0"
                             CornerRadius="10"
                             BackgroundColor="{StaticResource QC_AccentSoft}"
@@ -118,7 +118,7 @@
                 </Grid>
 
                 <ScrollView Grid.Row="1" Margin="0,4,0,0">
-                    <VerticalStackLayout x:Name="PickerRows" Spacing="0" Padding="0,0,0,24" />
+                    <VerticalStackLayout x:Name="PickerRows" AutomationId="R3.rows" Spacing="0" Padding="0,0,0,24" />
                 </ScrollView>
             </Grid>
         </Grid>

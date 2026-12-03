@@ -18,7 +18,7 @@
                     <Border Style="{StaticResource QC_Card}" Padding="4,10">
                         <Grid ColumnDefinitions="56,*,56">
 
-                            <Border Grid.Column="0"
+                            <Border Grid.Column="0" AutomationId="H1.prev"
                                     BackgroundColor="Transparent"
                                     StrokeThickness="0"
                                     Padding="0"
@@ -32,7 +32,7 @@
                                        TextColor="{StaticResource QC_Accent}" />
                             </Border>
 
-                            <VerticalStackLayout Grid.Column="1" Spacing="1"
+                            <VerticalStackLayout Grid.Column="1" AutomationId="H1.1" Spacing="1"
                                                  Padding="2,6"
                                                  VerticalOptions="Center">
                                 <VerticalStackLayout.GestureRecognizers>
@@ -52,7 +52,7 @@
                             </VerticalStackLayout>
 
                             <!-- Gone once the window reaches today -->
-                            <Border Grid.Column="2"
+                            <Border Grid.Column="2" AutomationId="H1.next"
                                     IsVisible="{Binding CanGoForward}"
                                     BackgroundColor="Transparent"
                                     StrokeThickness="0"
@@ -81,7 +81,7 @@
                                        HorizontalTextAlignment="End"
                                        VerticalOptions="End" />
                             </Grid>
-                            <GraphicsView x:Name="EnergyChart"
+                            <GraphicsView x:Name="EnergyChart" AutomationId="H1.kj"
                                           HeightRequest="150"
                                           StartInteraction="OnChartStart"
                                           DragInteraction="OnChartDrag"
@@ -101,7 +101,7 @@
                                        HorizontalTextAlignment="End"
                                        VerticalOptions="End" />
                             </Grid>
-                            <GraphicsView x:Name="ProteinChart"
+                            <GraphicsView x:Name="ProteinChart" AutomationId="H1.p"
                                           HeightRequest="150"
                                           StartInteraction="OnChartStart"
                                           DragInteraction="OnChartDrag"
@@ -121,7 +121,7 @@
                                        HorizontalTextAlignment="End"
                                        VerticalOptions="End" />
                             </Grid>
-                            <GraphicsView x:Name="FatChart"
+                            <GraphicsView x:Name="FatChart" AutomationId="H1.f"
                                           HeightRequest="150"
                                           StartInteraction="OnChartStart"
                                           DragInteraction="OnChartDrag"
@@ -141,7 +141,7 @@
                                        HorizontalTextAlignment="End"
                                        VerticalOptions="End" />
                             </Grid>
-                            <GraphicsView x:Name="CarbsChart"
+                            <GraphicsView x:Name="CarbsChart" AutomationId="H1.c"
                                           HeightRequest="150"
                                           StartInteraction="OnChartStart"
                                           DragInteraction="OnChartDrag"
@@ -154,10 +154,10 @@
         </Grid>
 
         <!-- Dark wash so the card reads as a sheet over the page -->
-        <Grid x:Name="CalendarOverlay" IsVisible="False"
+        <Grid x:Name="CalendarOverlay" AutomationId="H2.dim" IsVisible="False"
               BackgroundColor="{StaticResource QC_Scrim}">
 
-            <Border x:Name="CalendarPanel"
+            <Border x:Name="CalendarPanel" AutomationId="H2"
                     VerticalOptions="Center"
                     HorizontalOptions="Fill"
                     Margin="18,0"
@@ -169,7 +169,7 @@
                 <VerticalStackLayout Spacing="8">
 
                     <Grid ColumnDefinitions="40,*,40">
-                        <Border WidthRequest="40" HeightRequest="40"
+                        <Border AutomationId="H2.1" WidthRequest="40" HeightRequest="40"
                                 BackgroundColor="Transparent" StrokeThickness="0" Padding="0">
                             <Border.GestureRecognizers>
                                 <TapGestureRecognizer Tapped="OnPrevMonth" />
@@ -186,7 +186,7 @@
                                HorizontalTextAlignment="Center"
                                VerticalOptions="Center" />
 
-                        <Border Grid.Column="2" WidthRequest="40" HeightRequest="40"
+                        <Border Grid.Column="2" AutomationId="H2.2" WidthRequest="40" HeightRequest="40"
                                 BackgroundColor="Transparent" StrokeThickness="0" Padding="0">
                             <Border.GestureRecognizers>
                                 <TapGestureRecognizer Tapped="OnNextMonth" />
@@ -197,16 +197,16 @@
                         </Border>
                     </Grid>
 
-                    <Grid x:Name="CalendarGrid" RowSpacing="3" ColumnSpacing="0" />
+                    <Grid x:Name="CalendarGrid" AutomationId="H2.3" RowSpacing="3" ColumnSpacing="0" />
 
                     <Grid ColumnDefinitions="*,*" ColumnSpacing="16" Margin="0,6,0,0">
-                        <Button Grid.Column="0" Text="Today"
+                        <Button Grid.Column="0" AutomationId="H2.4" Text="Today"
                                 FontSize="13" HeightRequest="40" CornerRadius="10"
                                 BackgroundColor="{StaticResource QC_Accent}"
                                 TextColor="White"
                                 Clicked="OnCalendarTodayClicked" />
 
-                        <Button Grid.Column="1" Text="Close"
+                        <Button Grid.Column="1" AutomationId="H2.X" Text="Close"
                                 FontSize="13" HeightRequest="40" CornerRadius="10"
                                 BackgroundColor="{StaticResource QC_White}"
                                 TextColor="{StaticResource QC_Accent}"

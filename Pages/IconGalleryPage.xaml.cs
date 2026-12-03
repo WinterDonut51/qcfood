@@ -414,6 +414,12 @@ public partial class IconGalleryPage : ContentPage
         if (sender is VisualElement v) _ = v.ScaleToAsync(1.0, 260, Easing.SpringOut);
     }
 
+    protected override void OnAppearing()
+    {
+        base.OnAppearing();
+        QCFood.Controls.TestTrace.Page(this, "icon-gallery");
+    }
+
     private async void OnBackTapped(object sender, TappedEventArgs e)
     {
         await Shell.Current.GoToAsync("..");

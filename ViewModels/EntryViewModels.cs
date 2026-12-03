@@ -171,6 +171,9 @@ public sealed class LogRow
 
     public int FirstEntryId => Entries.Count > 0 ? Entries[0].Id : 0;
 
+    /// <summary>Test label of the row: "D1.row" for one entry, "D1.rowx" for a repeated (x2) row.</summary>
+    public string RowId => Entries.Count > 1 ? "D1.rowx" : "D1.row";
+
     public double Fat { get; init; }
     public double Carbs { get; init; }
 

@@ -71,6 +71,7 @@ public sealed class UndoBar : ContentView
         IsVisible = true;
         _ = this.FadeToAsync(1, 150);
         _ = this.TranslateToAsync(0, 0, 150, Easing.CubicOut);
+        TestTrace.Positions(this, 300);
 
         try
         {

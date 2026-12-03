@@ -132,6 +132,8 @@ public partial class HistoryPage : ContentPage, IQueryAttributable
 
         await LoadAsync();
 
+        TestTrace.Page(this, "history");
+
         if (_pendingSelect >= 0)
         {
             SetSelection(_pendingSelect);
@@ -172,7 +174,9 @@ public partial class HistoryPage : ContentPage, IQueryAttributable
             return true;
         }
 
-        if (!CanGoForward || _rangeStart.Date != DateTime.Today.AddDays(-6).Date)
+        // An earlier window returns to the latest one first (Rev165 test H1.7: the old
+        // "!CanGoForward ||" was true on the latest window, so Back never left History).
+        if (_rangeStart.Date != DateTime.Today.AddDays(-6).Date)
         {
             _ = ResetToTodayAsync();
             return true;
@@ -367,6 +371,7 @@ public partial class HistoryPage : ContentPage, IQueryAttributable
         OnPropertyChanged(nameof(FatAverage));
         OnPropertyChanged(nameof(CarbsAverage));
         OnPropertyChanged(nameof(CanGoForward));
+        Console.WriteLine($"QCFOOD history start={_rangeStart:yyyy-MM-dd} rel={RelativeLine}"); // read by tools\uitest.ps1
     }
 
     private string AverageText(Func<NutritionTotals, double> valueOf, string unit)
@@ -428,6 +433,7 @@ public partial class HistoryPage : ContentPage, IQueryAttributable
     {
         _selectedIndex = index;
         _lastSelectTicks = Environment.TickCount64;
+        Console.WriteLine($"QCFOOD history select={index}"); // read by tools\uitest.ps1
 
         foreach (var chart in Charts) chart.SelectedIndex = index;
 
@@ -439,6 +445,7 @@ public partial class HistoryPage : ContentPage, IQueryAttributable
         if (_selectedIndex < 0) return;
 
         _selectedIndex = -1;
+        Console.WriteLine("QCFOOD history select=-1"); // read by tools\uitest.ps1
 
         foreach (var chart in Charts) chart.SelectedIndex = -1;
 

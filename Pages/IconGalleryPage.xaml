@@ -2,7 +2,7 @@
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui" xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml" xmlns:shapes="clr-namespace:Microsoft.Maui.Controls.Shapes;assembly=Microsoft.Maui.Controls" xmlns:controls="clr-namespace:QCFood.Controls" x:Class="QCFood.Pages.IconGalleryPage" Shell.NavBarIsVisible="False" Title="Icons" BackgroundColor="{StaticResource QC_PageBackground}">
   <Grid RowDefinitions="Auto,*">
     <Grid ColumnDefinitions="Auto,*" Padding="16,10,16,4">
-      <Border WidthRequest="34" HeightRequest="34" BackgroundColor="Transparent" StrokeThickness="0" Padding="0" VerticalOptions="Center">
+      <Border AutomationId="P2.back" WidthRequest="34" HeightRequest="34" BackgroundColor="Transparent" StrokeThickness="0" Padding="0" VerticalOptions="Center">
         <Border.GestureRecognizers>
           <TapGestureRecognizer Tapped="OnBackTapped" />
         </Border.GestureRecognizers>

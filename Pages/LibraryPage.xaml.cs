@@ -98,6 +98,8 @@ public partial class LibraryPage : ContentPage, IQueryAttributable
 
             await ReloadAsync();
 
+            TestTrace.Page(this, IsFoodMode ? "library" : "library-recipes");
+
             await OpenPendingSheetAsync();
         }
         catch (Exception ex)
@@ -238,6 +240,8 @@ public partial class LibraryPage : ContentPage, IQueryAttributable
         FoodsToggle.SelectedIndex = foodMode ? 0 : 1;
         RenderChips();
         Rebuild();
+        Console.WriteLine($"QCFOOD library mode={(foodMode ? "foods" : "recipes")}");
+        TestTrace.Positions(this, 700);
     }
 
     // ===================== Chips =====================
@@ -265,6 +269,7 @@ public partial class LibraryPage : ContentPage, IQueryAttributable
     {
         var border = new Border
         {
+            AutomationId = chip.IsBag ? "L1.5.bag" : "L1.5.chip",
             StrokeThickness = 1,
             StrokeShape = new Microsoft.Maui.Controls.Shapes.RoundRectangle { CornerRadius = 15 },
             Padding = new Thickness(12, 5),
@@ -317,6 +322,7 @@ public partial class LibraryPage : ContentPage, IQueryAttributable
         RefreshChipSelection();
         RenderChips();
         Rebuild();
+        TestTrace.Positions(this, 500);
     }
 
     private void RefreshChipSelection()
@@ -356,6 +362,7 @@ public partial class LibraryPage : ContentPage, IQueryAttributable
         SearchOverlay.Opacity = 0;
         SearchOverlay.IsVisible = true;
         _ = SearchOverlay.FadeToAsync(1, 170, Easing.CubicOut);
+        Console.WriteLine("QCFOOD sheet open L1.search");
 
         Dispatcher.DispatchDelayed(TimeSpan.FromMilliseconds(150), () => QuickSearch.Focus());
     }
@@ -365,6 +372,8 @@ public partial class LibraryPage : ContentPage, IQueryAttributable
         SearchOverlay.IsVisible = false;
         SearchOverlay.Opacity = 1;
         QuickSearch.Unfocus();
+        Console.WriteLine("QCFOOD sheet closed L1.search");
+        TestTrace.Positions(this, 300);
     }
 
     private void OnQuickSearchTextChanged(object sender, TextChangedEventArgs e)
@@ -471,6 +480,7 @@ public partial class LibraryPage : ContentPage, IQueryAttributable
         RecipeCard.IsVisible = false;
 
         EmptyLabel.IsVisible = fresh.Count == 0 && stale.Count == 0;
+        Console.WriteLine($"QCFOOD library rows={fresh.Count + stale.Count} all={_allSelected}"); // read by tools\uitest.ps1
     }
 
     private void BuildIngredientRows(
@@ -528,6 +538,7 @@ public partial class LibraryPage : ContentPage, IQueryAttributable
 
             var wrapper = new Border
             {
+                AutomationId = archived ? "L1.7.old" : "L1.7.row",
                 Padding = new Thickness(0, 5),
                 BackgroundColor = Colors.Transparent,
                 StrokeThickness = 0,
@@ -604,6 +615,7 @@ public partial class LibraryPage : ContentPage, IQueryAttributable
 
             var wrapper = new Border
             {
+                AutomationId = "L2.1.row",
                 Padding = new Thickness(0, 6),
                 BackgroundColor = Colors.Transparent,
                 StrokeThickness = 0,
@@ -762,6 +774,7 @@ public partial class LibraryPage : ContentPage, IQueryAttributable
 
             var tile = new Border
             {
+                AutomationId = "R1.4.tile",
                 BackgroundColor = Color.FromArgb("#FFFFFF"),
                 Stroke = Color.FromArgb("#E6E6E6"),
                 StrokeThickness = 1,

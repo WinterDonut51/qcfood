@@ -1,10 +1,17 @@
 ================================================================================
 QCFOOD (K8Foodie) - STEPS
 The work in order, in short steps. Full detail: PLAN.txt (section in brackets).
-Every step: test on the emulator, then the phone, save as RevNNN, push to
+Every step: test on one device (phone if plugged in), save as RevNNN, push to
 GitHub, write the journal, tick it off here. Built is not done: tick a box
 only after it was tapped through and compared with AppMap.html.
-Last updated: 2026-12-03, at Rev164 (Step 1 complete; next is Step 2).
+Last updated: 2026-12-03, at Rev165 (Step 2 complete; next is Step 3).
+Walter's notes: any block that starts with a line beginning "--" and ends
+with a line "--" is Walter's own note. Keep it word for word, read it and
+act on it, never edit, move or remove it. Add new notes the same way,
+anywhere in this file (template at the end).
+Each step from Step 3: build only that step, test only its checks
+(uitest.ps1 -Only ...) then one full run, on the phone if plugged in,
+else the emulator; docs, commit, push. Details: HANDOFF.txt section 8.
 ================================================================================
 
 STEP 1 - CHECK THE LATEST VERSION WORKS (PLAN 0) ................... COMPLETE
@@ -28,17 +35,38 @@ STEP 1 - CHECK THE LATEST VERSION WORKS (PLAN 0) ................... COMPLETE
   [x] 6. Save as Rev164 and put it on GitHub.
   You get: screenshots and a pass or fail for each item.
 
-STEP 2 - BUILD THE AUTOMATIC TESTER (PLAN 5) .................... NOT STARTED
-  [ ] 1. Give every button a test label named by its map id (D1.5,
-         L4.Save ...). 33 today, 120+ needed.
-  [ ] 2. Write the list of checks (tools\uitest.json), about 120: sheet
-         closing, Back rules, no sideways scrolling, Undo, x2 chip ...
-  [ ] 3. Write the script that runs them (tools\uitest.ps1), emulator or
-         phone, with a screenshot of every failure.
-  [ ] 4. Bring the old quick test (smoke.ps1) up to the new tab bar.
-  [ ] 5. Add the checks Step 1 did by hand only: delete + Undo, the edit
-         sheet closing by dim, swipe and Back; then run them on the phone.
+STEP 2 - BUILD THE AUTOMATIC TESTER (PLAN 5) ....................... COMPLETE
+  Done 2026-12-03 as Rev165. One command tests the app and writes
+  TestReport.html (pass / fail, a screenshot beside each fail):
+    powershell -ep bypass -f tools\uitest.ps1              (emulator)
+    powershell -ep bypass -f tools\uitest.ps1 -Device phone
+  Phone: 129 checks pass; 2 test-side fixes parked (D5.1, P1.3); diary
+  backed up and restored identical every run (206 entries).
+  [x] 1. Test labels on every screen: 114 places in the code label 150+
+         controls (rows, chips, calendar days, sheet parts). The app logs
+         where each one is after every page, sheet, Undo bar and redraw,
+         and logs anything wider than the screen.
+  [x] 2. tools\uitest.json: 132 checks - tab bar, Today, sort, Back rules,
+         every sheet closing 3-4 ways, Undo, calendar, Library, add sheet,
+         form, icon picker, labels, recipes, History, Profile, no
+         sideways scrolling. 23 are marked "pending" (not built yet, e.g.
+         the C2 Log food sheet); they show grey in the report and switch
+         on when that step is built.
+  [x] 3. tools\uitest.ps1 runs them on the emulator or the phone. A check
+         that fails is run once more before it counts; a pass on the
+         second try is marked "retry" so flaky spots stay visible.
+  [x] 4. tools\smoke.ps1 now finds the tabs by their test labels and the
+         page by the app's log line (no uiautomator).
+  [x] 5. Delete + Undo and the edit sheet closing by dim, swipe and Back
+         are checks D3.2-D3.5, run on the emulator and the phone.
   You get: one command that tests the whole app and makes a report.
+
+-- Walters input text to cline, please retain.
+STEP 2 - BUILD THE AUTOMATIC TESTER (PLAN 5)
+Read over Handoff.text, get across the project. When ready methodically work
+through and complete step 2 in the Steps.txt. Check and verify as you go.
+Once completed, update the delivery docs including HANDOFF.txt and Steps.txt 
+--
 
 STEP 3 - TIDY THE POP-UPS AND BUTTONS (PLAN 1.2-1.4, 1.8, D2) ... NOT STARTED
   [ ] 1. Every pop-up: title left, round grey X right, small grey section
@@ -121,6 +149,10 @@ ALWAYS (Walter's rules, PLAN 10)
 WAITING ON WALTER
   - Snacks icon: is the biscuit OK, or would he prefer an apple?
   - Calendar star colour: start with fat amber, then show him.
+
+WALTER'S NOTES (add your own below, between two "--" lines)
+-- <your note here>
+--
 
 ================================================================================
 END

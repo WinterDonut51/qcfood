@@ -78,6 +78,9 @@ public sealed class SlidingSegments : ContentView
                 TextColor = Muted
             };
 
+            // Test label per segment: "<toggle id>.<index>", e.g. L1.3.1 = Recipes.
+            if (!string.IsNullOrEmpty(AutomationId)) label.AutomationId = $"{AutomationId}.{i}";
+
             Grid.SetColumn(label, i);
             _grid.Children.Add(label);
             _labels[i] = label;

@@ -62,6 +62,7 @@ public static class CalendarBuilder
         Action<DateTime> onPick)
     {
         var monthStart = new DateTime(month.Year, month.Month, 1);
+        Console.WriteLine($"QCFOOD calendar month={monthStart:yyyy-MM}"); // read by tools\uitest.ps1
 
         host.Children.Clear();
         host.RowDefinitions.Clear();
@@ -157,6 +158,15 @@ public static class CalendarBuilder
             Grid.SetColumn(cell, slot % 7);
             host.Children.Add(cell);
         }
+
+        // New cells, new positions (tests tap days by their label).
+        if (host.IsVisible && host.Parent is Element p) TestTrace.Positions(Top(p), 300);
+    }
+
+    private static Element Top(Element e)
+    {
+        while (e.Parent is Element p && e is not Page) e = p;
+        return e;
     }
 
     private static View MakeCell(
@@ -167,7 +177,8 @@ public static class CalendarBuilder
         bool isToday,
         Action<DateTime> onPick)
     {
-        var root = new Grid { HeightRequest = CellHeight };
+        // Test label: today's cell is "D2.today", the others "D2.day.<day of month>".
+        var root = new Grid { HeightRequest = CellHeight, AutomationId = isToday ? "D2.today" : $"D2.day.{date.Day}" };
 
         var hasEnergyGoal = goals.EnergyKj > 0;
         var underGoal = hasEnergyGoal && totals.Kj <= goals.EnergyKj;

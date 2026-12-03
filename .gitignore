@@ -17,3 +17,6 @@ scratch/
 # Backup copies of source files
 _backup/
 backup-*/
+
+# Written by tools\uitest.ps1 on every run (screenshots inside); never commit.
+TestReport.html

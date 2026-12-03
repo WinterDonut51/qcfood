@@ -104,6 +104,7 @@ public partial class LibraryPage
         // Pencil chip last: a shortcut into the label manager without leaving the form.
         var pencil = new Border
             {
+                AutomationId = "L4.lab.edit",
                 WidthRequest = 30,
                 HeightRequest = 30,
                 StrokeThickness = 1,
@@ -146,6 +147,7 @@ public partial class LibraryPage
 
         var border = new Border
         {
+            AutomationId = "L4.lab.chip",
             StrokeThickness = 1,
             StrokeShape = new Microsoft.Maui.Controls.Shapes.RoundRectangle { CornerRadius = 15 },
             Padding = new Thickness(11, 6),

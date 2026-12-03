@@ -16,7 +16,7 @@ function Tap($x, $y) { A shell input tap $x $y; Start-Sleep -Milliseconds 1100 }
 function Swipe($x1, $y1, $x2, $y2) { A shell input swipe $x1 $y1 $x2 $y2 200; Start-Sleep -Milliseconds 1400 }
 function Back { A shell input keyevent 4; Start-Sleep -Milliseconds 1100 }
 function Shot { $script:n++; $f = Join-Path $shots ('{0}-{1:D2}.png' -f $Prefix, $script:n); cmd /s /c "`"$adb`" -s $Serial exec-out screencap -p > `"$f`"" }
-function Clear { A logcat -c }
+function ClearLog { A logcat -c }
 function Log { (A logcat -d -s DOTNET:I) | Where-Object { $_ -match 'QCFOOD' } | ForEach-Object { ($_ -split 'QCFOOD ', 2)[1] } }
 function Last($pattern) { Log | Where-Object { $_ -match $pattern } | Select-Object -Last 1 }
 function Check([string]$name, [bool]$ok, [string]$seen) {
@@ -27,7 +27,7 @@ function Crashes { $t = A exec-out run-as $Package cat files/crash.log; if (-not
 function Launch { A shell am start -n "$Package/crc6432c305f17d1b41a3.MainActivity" | Out-Null }
 
 # Where a labelled control is right now, from the app's last "QCFOOD at <id> x y" block
-# (Controls/TestTrace.cs). Read it BEFORE Clear. -Nth picks the 1st, 2nd ... match.
+# (Controls/TestTrace.cs). Read it BEFORE ClearLog. -Nth picks the 1st, 2nd ... match.
 function Pos([string]$id, [int]$Nth = 1) {
     $lines = @(Log)
     $start = [array]::LastIndexOf($lines, 'positions begin')
@@ -40,7 +40,7 @@ function Pos([string]$id, [int]$Nth = 1) {
 function TapId([string]$id, [int]$Nth = 1) {
     $p = Pos $id $Nth
     if (-not $p) { "        (no position for $id)"; return }
-    Clear; Tap $p[0] $p[1]
+    ClearLog; Tap $p[0] $p[1]
 }
 
 "Step 1 check on $Serial"
@@ -50,11 +50,11 @@ Launch
 Start-Sleep 6
 
 # 1 day swipe and the back icon
-Clear; Swipe 200 1300 900 1300; $l = Last 'today title'
+ClearLog; Swipe 200 1300 900 1300; $l = Last 'today title'
 Check 'swipe right -> Yesterday' ($l -match 'title=Yesterday') $l
-Clear; Swipe 900 1300 200 1300; $l = Last 'today title'
+ClearLog; Swipe 900 1300 200 1300; $l = Last 'today title'
 Check 'swipe left -> Today' ($l -match 'title=Today') $l
-Clear; Swipe 900 1300 200 1300; $l = Last 'today title'
+ClearLog; Swipe 900 1300 200 1300; $l = Last 'today title'
 Check 'swipe left -> Tomorrow' ($l -match 'title=Tomorrow') $l
 TapId 'D1.back'; $l = Last 'today title'
 Check 'back icon after title -> Today' ($l -match 'title=Today') $l
@@ -76,11 +76,11 @@ Check 'sort X -> sort off' ($l -match 'sort=None') $l
 
 # 3 Back rules and the background pause
 TapId 'D1.n642'
-Clear; Back; $l = Last 'today title'
+ClearLog; Back; $l = Last 'today title'
 Check 'Back while sorted -> sort off, same day' ($l -match 'sort=None' -and $l -match 'title=Yesterday') $l
-Clear; Back; $l = Last 'today title'
+ClearLog; Back; $l = Last 'today title'
 Check 'Back on another day -> Today' ($l -match 'title=Today') $l
-Clear; Back; Start-Sleep 1
+ClearLog; Back; Start-Sleep 1
 $top = "$((A shell dumpsys activity activities) | Select-String 'topResumedActivity' | Select-Object -First 1)".Trim()
 Check 'Back on Today -> leaves the app' ($top -notmatch $Package) $top
 Launch; Start-Sleep 3
@@ -91,19 +91,19 @@ Check '+ paused in background, resumes' ($fade -match 'app-running=False' -and $
 Swipe 200 1300 900 1300
 TapId 'D1.row.copy'; $u = Last 'undo-bar'
 Check 'past day + -> "Copied to today" bar' ($u -match 'Copied to today' -and $u -match 'undo=True') $u
-Clear; Tap 925 1893; $l = Last 'today title'
+ClearLog; Tap 925 1893; $l = Last 'today title'
 Check 'Undo -> copy removed again' ($null -ne $l) $l
 TapId 'D1.back'
 
 # 5 copy yesterday's lunch, then Undo
 TapId 'D1.20.copy'; $u = Last 'undo-bar'
 Check 'Copy yesterday''s lunch -> bar with Undo' ($u -match 'Copied' -and $u -match 'undo=True') $u
-Clear; Tap 925 1893; $l = Last 'today title'
+ClearLog; Tap 925 1893; $l = Last 'today title'
 Check 'Undo -> lunch removed again' ($null -ne $l) $l
 
 # 6 Create sheet closes four ways
 foreach ($way in 'X', 'dim', 'swipe', 'Back') {
-    Tap 540 2100; Clear
+    Tap 540 2100; ClearLog
     switch ($way) { 'X' { Tap 980 1488 } 'dim' { Tap 540 600 } 'swipe' { Swipe 540 1395 540 2150 } 'Back' { Back } }
     $s = Last 'sheet closed'
     Check "Create sheet closes by $way" ($s -match 'C1') $s
@@ -111,7 +111,7 @@ foreach ($way in 'X', 'dim', 'swipe', 'Back') {
 
 # 7 calendar closes by dim, swipe, Back
 foreach ($way in 'dim', 'swipe', 'Back') {
-    Tap 200 262; Start-Sleep -Milliseconds 400; Clear
+    Tap 200 262; Start-Sleep -Milliseconds 400; ClearLog
     switch ($way) { 'dim' { Tap 540 300 } 'swipe' { Swipe 540 652 540 1900 } 'Back' { Back } }
     $s = Last 'sheet (closed|closed-now)'
     Check "Calendar closes by $way" ($null -ne $s) $s

@@ -6,7 +6,7 @@
              Title="Profile"
              BackgroundColor="{StaticResource QC_PageBackground}">
 
-    <ScrollView>
+    <ScrollView Scrolled="OnScrolled">
         <VerticalStackLayout Padding="16,14,16,32" Spacing="14">
 
             <Border Style="{StaticResource QC_Card}">
@@ -17,25 +17,25 @@
 
                     <Grid ColumnDefinitions="*,110" ColumnSpacing="10">
                         <Label Text="Energy (kJ)" Style="{StaticResource QC_Body}" VerticalOptions="Center" />
-                        <Entry x:Name="TargetEnergy" Grid.Column="1" Style="{StaticResource QC_Entry}"
+                        <Entry x:Name="TargetEnergy" AutomationId="P1.1a" Grid.Column="1" Style="{StaticResource QC_Entry}"
                                Keyboard="Numeric" Placeholder="none" MaxLength="9"
                                Unfocused="OnTargetChanged" Completed="OnTargetCompleted" />
                     </Grid>
                     <Grid ColumnDefinitions="*,110" ColumnSpacing="10">
                         <Label Text="Protein (g)" Style="{StaticResource QC_Body}" VerticalOptions="Center" />
-                        <Entry x:Name="TargetProtein" Grid.Column="1" Style="{StaticResource QC_Entry}"
+                        <Entry x:Name="TargetProtein" AutomationId="P1.1b" Grid.Column="1" Style="{StaticResource QC_Entry}"
                                Keyboard="Numeric" Placeholder="none" MaxLength="9"
                                Unfocused="OnTargetChanged" Completed="OnTargetCompleted" />
                     </Grid>
                     <Grid ColumnDefinitions="*,110" ColumnSpacing="10">
                         <Label Text="Fat (g)" Style="{StaticResource QC_Body}" VerticalOptions="Center" />
-                        <Entry x:Name="TargetFat" Grid.Column="1" Style="{StaticResource QC_Entry}"
+                        <Entry x:Name="TargetFat" AutomationId="P1.1c" Grid.Column="1" Style="{StaticResource QC_Entry}"
                                Keyboard="Numeric" Placeholder="none" MaxLength="9"
                                Unfocused="OnTargetChanged" Completed="OnTargetCompleted" />
                     </Grid>
                     <Grid ColumnDefinitions="*,110" ColumnSpacing="10">
                         <Label Text="Carbs (g)" Style="{StaticResource QC_Body}" VerticalOptions="Center" />
-                        <Entry x:Name="TargetCarbs" Grid.Column="1" Style="{StaticResource QC_Entry}"
+                        <Entry x:Name="TargetCarbs" AutomationId="P1.1d" Grid.Column="1" Style="{StaticResource QC_Entry}"
                                Keyboard="Numeric" Placeholder="none" MaxLength="9"
                                Unfocused="OnTargetChanged" Completed="OnTargetCompleted" />
                     </Grid>
@@ -50,7 +50,7 @@
 
                     <Grid ColumnDefinitions="*,140" ColumnSpacing="10">
                         <Label Text="Week starts on" Style="{StaticResource QC_Body}" VerticalOptions="Center" />
-                        <Picker x:Name="WeekStartPicker" Grid.Column="1"
+                        <Picker x:Name="WeekStartPicker" AutomationId="P1.3a" Grid.Column="1"
                                 SelectedIndexChanged="OnWeekStartChanged">
                             <Picker.ItemsSource>
                                 <x:Array Type="{x:Type x:String}">
@@ -63,15 +63,15 @@
 
                     <Grid ColumnDefinitions="*,140" ColumnSpacing="10">
                         <Label Text="Breakfast ends" Style="{StaticResource QC_Body}" VerticalOptions="Center" />
-                        <TimePicker x:Name="BreakfastPicker" Grid.Column="1" Format="h:mm tt" />
+                        <TimePicker x:Name="BreakfastPicker" AutomationId="P1.2a" Grid.Column="1" Format="h:mm tt" />
                     </Grid>
                     <Grid ColumnDefinitions="*,140" ColumnSpacing="10">
                         <Label Text="Lunch ends" Style="{StaticResource QC_Body}" VerticalOptions="Center" />
-                        <TimePicker x:Name="LunchPicker" Grid.Column="1" Format="h:mm tt" />
+                        <TimePicker x:Name="LunchPicker" AutomationId="P1.2b" Grid.Column="1" Format="h:mm tt" />
                     </Grid>
                     <Grid ColumnDefinitions="*,140" ColumnSpacing="10">
                         <Label Text="Dinner ends" Style="{StaticResource QC_Body}" VerticalOptions="Center" />
-                        <TimePicker x:Name="DinnerPicker" Grid.Column="1" Format="h:mm tt" />
+                        <TimePicker x:Name="DinnerPicker" AutomationId="P1.2c" Grid.Column="1" Format="h:mm tt" />
                     </Grid>
 
                     <Label x:Name="RejectLabel"
@@ -86,7 +86,7 @@
                     <Label Text="Sample history" Style="{StaticResource QC_H2}" />
                     <Label Text="The charts are filled with sample entries and sample goals so the layout can be judged. Remove them once you have your own data."
                            Style="{StaticResource QC_Caption}" />
-                    <Button Text="Data Delete"
+                    <Button AutomationId="P1.4" Text="Data Delete"
                             Style="{StaticResource QC_ButtonGhost}"
                             TextColor="{StaticResource QC_Danger}"
                             HorizontalOptions="End" WidthRequest="148"
@@ -113,7 +113,7 @@
                 <VerticalStackLayout Spacing="6">
                     <Label Text="Controls and icons" Style="{StaticResource QC_H2}" />
                     <Label Text="Every button, chip and icon in the app on one page. For reference only." Style="{StaticResource QC_Caption}" />
-                    <Button Text="Open icon gallery" Style="{StaticResource QC_ButtonPrimary}" HorizontalOptions="End" WidthRequest="148" FontSize="13" Padding="6,0" Clicked="OnOpenIcons" />
+                    <Button AutomationId="P1.5a" Text="Open icon gallery" Style="{StaticResource QC_ButtonPrimary}" HorizontalOptions="End" WidthRequest="148" FontSize="13" Padding="6,0" Clicked="OnOpenIcons" />
                 </VerticalStackLayout>
             </Border>    </VerticalStackLayout>
 </ScrollView>

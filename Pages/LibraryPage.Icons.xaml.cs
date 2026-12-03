@@ -23,6 +23,7 @@ public partial class LibraryPage
     {
         var icon = FormShownIcon();
         FormIcon.Show(icon);
+        Console.WriteLine($"QCFOOD form-icon id={icon?.Id ?? 0} auto={_formIconId == 0}"); // read by tools\uitest.ps1
 
         FormIconName.Text = icon is null ? "No icon yet" : $"{icon.Name}  ({icon.Id})";
         FormIconHint.Text = _formIconId > 0

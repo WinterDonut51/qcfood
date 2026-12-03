@@ -71,6 +71,7 @@ public partial class LibraryPage
             {
                 var pencil = new Border
                 {
+                    AutomationId = category.IsSystem ? "L5.bag.edit" : "L5.edit",
                     WidthRequest = 34,
                     HeightRequest = 34,
                     BackgroundColor = Color.FromArgb("#F0EBFF"),
@@ -99,6 +100,7 @@ public partial class LibraryPage
                 {
                     var cross = new Border
                     {
+                        AutomationId = "L5.del",
                         WidthRequest = 34,
                         HeightRequest = 34,
                         BackgroundColor = Color.FromArgb("#FBE4E4"),

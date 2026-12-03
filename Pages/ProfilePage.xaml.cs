@@ -37,6 +37,7 @@ public partial class ProfilePage : ContentPage
 
         await QcDatabase.Instance.InitializeAsync();
         Load();
+        TestTrace.Page(this, "profile");
 
         await _targets.SaveTodayAsync();
     }
@@ -50,6 +51,17 @@ protected override bool OnBackButtonPressed()
         if (_tabs.CloseCreate()) return true;
         _ = Shell.Current.GoToAsync("//entry");
         return true;
+    }
+
+    // Test support: controls move when the page scrolls, so log where they are now.
+    private CancellationTokenSource? _scrollCts;
+
+    private async void OnScrolled(object? sender, ScrolledEventArgs e)
+    {
+        _scrollCts?.Cancel();
+        var cts = _scrollCts = new CancellationTokenSource();
+        try { await Task.Delay(250, cts.Token); } catch (TaskCanceledException) { return; }
+        TestTrace.Positions(this, 0);
     }
 
     private void Load()

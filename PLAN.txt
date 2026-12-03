@@ -54,6 +54,10 @@ Already built that later steps rely on: all 100 food icons with the verified
 Phone data is reference material: tests may clear it; the app refills itself
 with 9 sample foods, a demo recipe and 24 days of history.
 
+REV165 (2026-12-03) = Steps.txt Step 2 COMPLETE: the automatic tester
+(tools/uitest.ps1 + uitest.json, TestReport.html). Results: HANDOFF.txt 2.
+From Step 3 work step by step only (HANDOFF.txt section 8).
+
 REV164 (2026-12-03) = Steps.txt Step 1 COMPLETE. Rev163 tapped through: 27 of
 27 checks pass on the emulator and the phone (tools/step1-check.ps1). Fixed:
 day swipe (Controls/PageSwipe.cs, MainActivity), no dim area above the edit
@@ -63,10 +67,12 @@ sheet (SheetOverlay.Prepare.cs keeps 120 dp), long names under the copy +
 steps 3, 4, 6 and 7 below are now DONE on Today. Details: HANDOFF.txt 2.
 
 PRIORITY 1 - foundations
-Step 2  Automatic test system ..... STARTED (Rev164 log lines + step1-check)
-  - About 34 controls carry an AutomationId (target: every control, 120+).
-  - tools/uitest.json, tools/uitest.ps1 and TestReport.html do not exist.
-  - smoke.ps1 finds tabs by text; it predates the custom tab bar (recheck).
+Step 2  Automatic test system ............................ DONE (Rev165)
+  - Every screen labelled (AutomationId = map id, 114 code sites); the app
+    logs positions per page / sheet / Undo bar and anything wider than the
+    screen (Controls/TestTrace.cs).
+  - tools/uitest.json (132 checks, 23 pending), tools/uitest.ps1 (one
+    device, one retry, TestReport.html). smoke.ps1 uses the labels.
 Step 3  Tab bar + Create button ...................................... DONE
   - DONE: five tabs with labels, lilac patch, AppMap icons 601/602/605,
     History keeps its three bars (Controls/QcTabBar.cs); Shell tab bar
@@ -657,7 +663,8 @@ or keywords there, then regenerate.
 ------------------------------------------------------------------------------
 5.1 Every control gets AutomationId = its map id (D1.5, L4.Save, 601 ...).
     Built-in MAUI, no package. Tests find controls by id, not by position.
-    Today only TodayTitle has one (D1.1).
+    DONE Rev165: every screen; dynamic rows/chips get a shared id (L1.7.row,
+    D2.day.<n>), segment toggles add .<index> (L1.3.1 = Recipes).
 5.2 tools/uitest.json: every check as steps plus an expected result, written
     from section 2. About 120+ checks, one or more per numbered control.
     Must include: every sheet closes by X, dim area, swipe down and Back; the
@@ -669,10 +676,11 @@ or keywords there, then regenerate.
     all four charts; the Create button changes colour over time.
 5.3 tools/uitest.ps1 -Device emulator|phone: build with
     -p:EmbedAssembliesIntoApk=true, install, am start (never monkey), drive
-    with input tap/swipe, read with uiautomator dump, compare, screenshot on
+    with input tap/swipe, read the QCFOOD log lines, screenshot on
     failure, count crash.log entries before and after. Writes TestReport.html:
     pass/fail per check, screenshot beside each fail.
-5.4 Order every build: emulator first (Galaxy_S24_Sim, Quick Boot,
+5.4 Rev165 (Walter): ONE device per run - the phone if plugged in (inside
+    safe-test), else the emulator. Old rule: emulator first (Galaxy_S24_Sim, Quick Boot,
     -s emulator-5554), all checks must pass; then the phone (-s RFCX80L46YA)
     while the owner watches in scrcpy.
 5.5 Phone data: tools/safe-test.ps1 (BUILT, Rev162) backs up, pm clears, runs

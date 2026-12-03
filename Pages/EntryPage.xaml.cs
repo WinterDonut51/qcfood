@@ -350,6 +350,7 @@ public partial class EntryPage : ContentPage, IQueryAttributable
         // One line per redraw for the test scripts (adb logcat | QCFOOD); no effect on screen.
         Console.WriteLine($"QCFOOD today title={DayTitle} date={_viewDate:yyyy-MM-dd} sort={SortMode} " +
             $"cards={MealSections.Count} rows={MealSections.Sum(s => s.Rows.Count)} kj={totals.Kj:0}");
+        Console.WriteLine("QCFOOD page entry");
         TestTrace.Positions(this);
     }
 
